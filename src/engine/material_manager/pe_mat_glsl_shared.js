@@ -1,6 +1,6 @@
 /* =====================================================================
    Predator Engine · material manager · the material shader (material_manager/pe_mat_glsl_shared.js): PE_MAT_PATTERNS, PE_MAT_GLSL. v220.
-   One shader that can be any of the library's 800 materials (assets/pe_matlib_shared.js). No system in here: only shader text and the pattern table.
+   One shader that can be any of the library's 860 materials (assets/pe_matlib_shared.js). No system in here: only shader text and the pattern table.
    What it adds up, per pixel:
    base       a metal reflects in its own colour and has no body colour; a non-metal reflects white (how strongly comes from its index of refraction)
      and scatters its body colour. GGX highlight, Smith shadowing, Schlick Fresnel; stretched highlights for brushed surfaces (anisotropy).

@@ -51,7 +51,7 @@
         return K;
       const g = m.group || '', n = m.name || '', hit = m.hit, src = this.record(P.material) || {}, nm = src.name === n ? n : P.material, T = !!(src.ptg && P.texFrom !== 'Shader pattern'), A = [0, 0, 0, 0], B = [0, 0, 0, 0], C = [0, 0, 0, 0], D = [0, 0, .004, 0];
       const met = hit === 'metal' && m.glow <= 0 && m.film <= 0 && m.trans <= 0 && !(m.sheen > .3), coat = m.coat > .15;
-      if (P.lkWear > 0 && met && !coat && m.rough > .2 && /Metal|Paint|Vehicles/.test(g) && !/foil|leaf|wool|coin|brake|digger bucket/i.test(nm)) {
+      if (P.lkWear > 0 && met && !coat && m.rough > .2 && /Metal|Paint|Vehicles|Spacecraft/.test(g) && !/foil|leaf|wool|coin|brake|digger bucket/i.test(nm)) {
         A[0] = P.lkWear * (m.pattern === 'patches' || src.ptg === 'chippedpaint' ? .45 : /Metal/.test(g) ? .75 : 1);
         D[1] = m.metal < .5 && !(T && m.ptgMetal >= .5) ? 1 : 0;
       }

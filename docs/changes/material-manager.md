@@ -328,3 +328,9 @@ No setting or feature removed, no change to the picture: 18 views against v219 a
 
 Tested: kept parts against a forced redraw (at most one level), phone, tools, layout, whole app, engine log "errors recorded: 0".
 Not tested: a real phone. The 300-kind shader run was not repeated: the material shader's text did not change.
+
+## v221: 60 more materials, 860 in all (26 Dec 2026)
+
+30 for spacecraft (new group Spacecraft: rockets, heat shields, power, hulls, crew and landing) and 30 for vehicles (bodywork, wheels, engine, cabin, air, rail and water). Data only: no new shader or pattern. `mm_look.js` treats Spacecraft like Vehicles for edge wear.
+
+Checked: 860 unique ids and names, table valid, all 60 looked at on the sphere (17 changed after the first look) and seven more views on other shapes and rooms; 52 shader kinds, none failed; engine log "errors recorded: 0"; whole-app test passes.

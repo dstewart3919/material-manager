@@ -42,7 +42,7 @@ def one(s, pat, rep, what):
 tail = one(tail, r'const EFFECTS=\[[^\n]*\];\n', 'const CATEGORIES={};\nconst EFFECTS=[MaterialManagerFX];\n', 'the effect list')
 tail = one(tail, r"\nCATEGORIES\['three-particles'\][^\n]*\nCATEGORIES\['Effekseer'\][^\n]*\nCATEGORIES\['Fire & Smoke'\][^\n]*\n", '\n', 'the category lines')
 tail = one(tail, r"\[\['Effects',[^\n]*?\['Material Manager',mm,\(\)=>\{ location\.hash='material_manager'; \}\]\]\.forEach", "[['Material Manager',mm,()=>{ location.hash='material_manager'; }]].forEach", 'the mode switch')
-SEARCH = ('Material Manager for FX Lab: a WebGL material viewer. Pick one of eight shapes (sphere, torus, cube, pyramid, plane, cylinder, vase or cloth) and one of 800 real-world materials such as steel, oak, glass, '
+SEARCH = ('Material Manager for FX Lab: a WebGL material viewer. Pick one of eight shapes (sphere, torus, cube, pyramid, plane, cylinder, vase or cloth) and one of 860 real-world materials such as steel, oak, glass, '
           'concrete, gold or lava, then change any of its numbers with sliders and see it lit in 17 surroundings. Compare two side by side, recolour, share a link, save a picture or export a 3D model. A dark tool page with a 3D preview and a settings panel; '
           'also known as a material library, PBR material editor or shader ball viewer.')
 head = one(head, r'<title>[^<]*</title>', '<title>Material Manager · FX Lab</title>\n<meta name="claude:search" content="' + SEARCH + '">', 'the title')
