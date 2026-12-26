@@ -1,0 +1,407 @@
+/* =====================================================================
+   Predator Engine · material manager · the material shader (material_manager/pe_mat_glsl_shared.js): PE_MAT_PATTERNS, PE_MAT_GLSL. v212.
+   One shader that can be any of the library's hundred materials (assets/pe_matlib_shared.js). No system in here: only shader text and the pattern table.
+   What it adds up, per pixel:
+   base       a metal reflects in its own colour and has no body colour; a non-metal reflects white (how strongly comes from its index of refraction)
+  and scatters its body colour. GGX highlight, Smith shadowing, Schlick Fresnel; stretched highlights for brushed surfaces (anisotropy).
+   clear coat a second, sharp, colourless reflection on top (car paint, varnish, lacquer)
+   sheen      the soft glow at the edge of cloth          thin film   the angle-dependent rainbow of a soap bubble or pearl
+   subsurface light wraps round and shines through thin parts (skin, wax, milk, marble, snow), using how thick the shape is behind each pixel
+   see-through light bends going in and again coming out (the back of the shape is drawn first, so the shader knows where and how it leaves),
+  is tinted by how far it travelled inside (Beer–Lambert) and can split into colours (gems)
+   glow       light the surface gives off, all over or only in the pattern's cracks
+   pattern    21 patterns that move the colour, roughness, metalness, height (as a bump) and glow: PE_MAT_PATTERNS. Sixteen are solid (worked out from
+  the point in space, so they have no seam on any shape); five are laid out flat (brushed, brick, tiles, weave, carbon) and repeat exactly.
+   textures   instead of a pattern: the Parallax Texture Generator's tileable maps (colour, normal, occlusion, roughness, height), drawn with that tool's
+  parallax occlusion mapping: the view ray is walked down into the height map (occlusion, relief, steep or offset), the surface shadows
+  itself, the relief fades out with distance, low parts can hold puddles, rain darkens and smooths, and a fine grain appears close up.
+   mapping    how flat things are laid on the shape (uMap): by the shape's own texture coordinates, a whole number of times round wherever the surface
+  meets itself, or from three sides at once (no join and no pinching at a sphere's poles; right for textures without a direction).
+   Light comes from a prefiltered environment cube (reflections by roughness), an irradiance cube (soft light) and one key light with a shadow map.
+   PE_MAT_PATTERNS[name] = {id, f:[cells, slow noise, medium noise, fine noise] (how many per metre), uv (laid out flat), mult (repeats must be a multiple)}
+   PE_MAT_GLSL.vs / fs        the shape and its material          PE_MAT_GLSL.floorFs   the floor the shape stands on
+   PE_MAT_GLSL.bgFs           the backdrop                        PE_MAT_GLSL.backFs    the back of the shape: its normal and distance
+   PE_MAT_GLSL.depthFs        the key light's shadow map          PE_MAT_GLSL.lib       noise, patterns, the reflection maths and the light lookups
+   PE_MAT_GLSL.pom            the parallax walk on its own (the Parallax Texture Generator's, with this shader's names)
+   ===================================================================== */
+const PE_MAT_PATTERNS = {
+  none: { id: 0, f: [0, 0, 0, 0] },
+  brushed: { id: 1, f: [0, 0, 0, 0], uv: 1 },
+  pitted: { id: 2, f: [26, 14, 5, 70] },
+  patches: { id: 3, f: [0, 2.6, 11, 45] },
+  spangle: { id: 4, f: [7, 0, 0, 0] },
+  speckle: { id: 5, f: [16, 2.4, 9, 60] },
+  brick: { id: 6, f: [0, 0, 0, 0], uv: 1 },
+  veins: { id: 7, f: [0, 1.6, 6, 0] },
+  strata: { id: 8, f: [0, 1.4, 5, 55] },
+  wood: { id: 9, f: [0, 1.2, 4, 0] },
+  tiles: { id: 10, f: [0, 0, 0, 50], uv: 1 },
+  weave: { id: 11, f: [0, 0, 0, 0], uv: 1 },
+  fuzz: { id: 12, f: [9, 4, 0, 70] },
+  leather: { id: 13, f: [15, 2.5, 0, 80] },
+  flakes: { id: 14, f: [0, 0, 0, 380] },
+  carbon: { id: 15, f: [0, 0, 0, 0], uv: 1 },
+  cracks: { id: 16, f: [4.6, 5, 9, 0] },
+  grains: { id: 17, f: [0, 3, 2.2, 120] },
+  bark: { id: 18, f: [0, 1.5, 3, 40] },
+  ripples: { id: 19, f: [0, .8, 0, 0] },
+  cells: { id: 20, f: [14, 3, 0, 60] },
+  stones: { id: 21, f: [9, 0, 0, 40] }
+};
+const PE_MAT_GLSL = (() => {
+  const head = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube; precision highp sampler2DShadow;
+uniform vec4 uFast,uFast2;
+`;
+  /* uFast  = shadow: four probes first; relief shadow: fewer, wider reads; relief: cone-map jumps; layered noise: layers finer than a pixel left out
+     uFast2 = occlusion and roughness read from the colour and normal maps' fourth channels; relief steps limited by the pixels the ray crosses;
+        (for measuring) the picture is the count of relief steps
+     All 0: every shader works exactly as it did before v212. */
+  /* ---- noise, and the 21 patterns ---- */
+  const noise = `
+float mmH(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+vec3 mmH3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));
+  return fract(sin(p)*43758.5453123); }
+float mmN(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
+  return mix(mix(mix(mmH(i),mmH(i+vec3(1,0,0)),f.x),mix(mmH(i+vec3(0,1,0)),mmH(i+vec3(1,1,0)),f.x),f.y),
+    mix(mix(mmH(i+vec3(0,0,1)),mmH(i+vec3(1,0,1)),f.x),mix(mmH(i+vec3(0,1,1)),mmH(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float mmF(vec3 p,int oc){ float a=.5,s=0.,n=0.;
+  float fw=uFast.w>.5?max(max(fwidth(p.x),fwidth(p.y)),fwidth(p.z)):0.;   /* how many cells of this layer one pixel covers */
+  for(int i=0;i<6;i++){ if(i>=oc) break; float k=1.-smoothstep(.5,1.,fw);   /* a layer finer than a pixel is its own average, .5 */
+    if(k>0.) s+=a*mix(.5,mmN(p),k); else s+=a*.5;
+    n+=a; p=p*2.03+vec3(1.7,9.2,3.1); fw*=2.03; a*=.5; } return s/n; }
+/* flat noise that repeats: the lattice wraps every per cells, so a pattern built from it has no seam where it meets itself */
+float mmNp(vec2 x,vec2 per,float s){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); vec2 a=mod(i,per), b=mod(i+1.,per);
+  return mix(mix(mmH(vec3(a,s)),mmH(vec3(b.x,a.y,s)),f.x),mix(mmH(vec3(a.x,b.y,s)),mmH(vec3(b,s)),f.x),f.y); }
+float mmFp(vec2 x,vec2 per,float s){ return mmNp(x,per,s)*.5+mmNp(x*2.,per*2.,s+3.)*.3+mmNp(x*4.,per*4.,s+7.)*.2; }
+/* cells: x distance to the nearest centre, y to the second nearest, z a random number for the nearest cell */
+vec3 mmV(vec3 x){ vec3 i=floor(x), f=fract(x); float d1=8., d2=8., id=0.;
+  for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++) for(int c=-1;c<=1;c++){
+    vec3 g=vec3(float(a),float(b),float(c)), o=mmH3(i+g), r=g+o-f; float d=dot(r,r);
+    if(d<d1){ d2=d1; d1=d; id=o.x; } else if(d<d2) d2=d; }
+  return vec3(sqrt(d1),sqrt(d2),id); }
+`;
+  const pattern = `
+uniform int uPat; uniform vec4 uPatP,uPatF; uniform vec2 uPatR;
+/* what a pattern says about one point: h height 0..1, m how much of the second colour, v a brightness factor, e glow 0..1,
+   n a small tilt of the surface (flakes, sparkle), t 1 where the brushing direction turns a quarter (carbon weave) */
+struct MMPat{ float h; float m; float v; float e; vec3 n; float t; };
+MMPat mmPat0(){ MMPat P; P.h=.5; P.m=0.; P.v=1.; P.e=0.; P.n=vec3(0.); P.t=0.; return P; }
+bool mmFlat(){ return uPat==1||uPat==6||uPat==10||uPat==11||uPat==15; }
+/* the five patterns laid out flat. u counts tiles (one tile is a metre at pattern size 1); uPatR is how many tiles there are before the
+   surface meets itself, so every cell number wraps there and the two ends match. n3 is a fine solid noise for the grout. */
+MMPat mmPat2(vec2 u,float n3){
+  MMPat P=mmPat0(); float am=uPatP.y, va=uPatP.z;
+  if(uPat==1){ /* brushed: long fine scratches along u */
+    float a=mmNp(u*vec2(2.,46.),uPatR*vec2(2.,46.),3.), b=mmNp(u*vec2(5.,140.),uPatR*vec2(5.,140.),11.);
+    float k=1.-smoothstep(.25,.7,fwidth(u.y)*140.);
+    P.h=.5+(a-.5)*.2+(b-.5)*.12*k; P.v=1.+((a-.5)*.7+(b-.5)*.5*k)*.3*am; }
+  else if(uPat==6){ /* brick: courses in running bond, mortar between */
+    vec2 b=u*vec2(3.,6.), per=uPatR*vec2(3.,6.); float row=floor(b.y); b.x+=.5*mod(row,2.); vec2 f=fract(b), id=mod(floor(b),per);
+    float w=.035+.05*am, d=min(min(f.x,1.-f.x)*2.,min(f.y,1.-f.y)), mo=1.-smoothstep(w,w+.035,d);
+    float r=mmH(vec3(id,7.)), g=mmFp(u*vec2(27.,54.)+r*9.,uPatR*vec2(27.,54.),2.);
+    P.m=mo; P.v=mix(.78+.4*r,1.,mo)*(.9+.2*g); P.h=mix(.75+.2*g,.2+.2*g,mo); }
+  else if(uPat==10){ /* tiles: square tiles, grout between */
+    vec2 b=u*4.; vec2 f=fract(b), id=mod(floor(b),uPatR*4.); float d=min(min(f.x,1.-f.x),min(f.y,1.-f.y)), w=.02+.03*am;
+    float gr=1.-smoothstep(w,w+.02,d);
+    P.m=gr; P.v=mix(.97+.06*mmH(vec3(id,3.)),.9+.2*n3,gr); P.h=mix(.6+.4*smoothstep(w,w+.09,d),.2,gr); }
+  else if(uPat==11){ /* weave: threads over and under; variant 1: twill (denim), 2: satin */
+    float th=va<1.5?48.:50.; vec2 b=u*th; vec2 id=floor(b), f=fract(b), fw=fwidth(b); float k=1.-smoothstep(.12,.9,max(fw.x,fw.y));
+    float ov=va<.5?mod(id.x+id.y,2.):va<1.5?step(mod(id.x+id.y,4.),2.5):step(mod(id.x*2.+id.y,5.),3.5);
+    float a=sin(f.x*3.14159), c=sin(f.y*3.14159), avg=va<.5?.5:va<1.5?.75:.8; /* too fine to see: the threads blend into their average */
+    P.h=mix(.6,mix(c*(.55+.3*a),a*(.7+.3*c),ov),k); P.m=mix(1.-avg,1.-ov,k)*am;
+    P.v=(.9+.14*P.h)*(.95+.1*mmNp(u*18.,uPatR*18.,1.)); }
+  else if(uPat==15){ /* carbon: a 2 by 2 twill of flat tows; each tow reflects along its own fibres */
+    vec2 b=u*28.; vec2 id=floor(b), f=fract(b); float ov=step(mod(id.x+id.y,4.),1.5);
+    vec2 q=ov>.5?vec2(b.x*36.,id.y):vec2(b.y*36.,id.x), qp=ov>.5?uPatR*vec2(1008.,28.):uPatR.yx*vec2(1008.,28.);
+    float fl=mmNp(q,qp,1.);
+    P.t=ov; P.h=(ov>.5?sin(f.x*3.14159):sin(f.y*3.14159))*.6+fl*.2; P.m=(1.-ov)*am; P.v=.88+.24*fl; }
+  return P; }
+/* the sixteen solid patterns: p is the point in the shape's own space */
+MMPat mmPattern(vec3 p){
+  MMPat P=mmPat0();
+  float sc=uPatP.x, am=uPatP.y, va=uPatP.z, tm=uPatP.w; vec3 q=p*sc;
+  vec3 V=uPatF.x>0.?mmV(q*uPatF.x):vec3(1.,1.,0.);
+  float n1=uPatF.y>0.?mmF(q*uPatF.y,5):.5, n2=uPatF.z>0.?mmF(q*uPatF.z,3):.5, n3=uPatF.w>0.?mmN(q*uPatF.w):.5;
+  if(uPat==2){ /* pitted: fine grain with small pits (cast metal, plaster, rubber, paper) */
+    float pit=smoothstep(.34,.0,V.x)*step(.45,V.z);
+    P.h=n1*.6+n3*.4-pit*1.6*am; P.m=clamp(pit*am*2.,0.,1.); P.v=.92+.16*n2; }
+  else if(uPat==3){ /* patches: rust, patina, scale; the second colour spreads from the low spots */
+    float k=(n1*.7+n2*.3)*1.15, a=1.-am; P.m=smoothstep(a-.1,a+.1,k);
+    P.h=.45+P.m*(.2+.5*n3); P.v=1.+(n2-.5)*.6*P.m; }
+  else if(uPat==4){ /* spangle: zinc crystals, each a little brighter or darker and tilted its own way */
+    P.v=1.+(V.z-.5)*.5*am; P.n=(mmH3(vec3(V.z*91.,V.z*37.,1.))-.5)*.16*am; P.h=.5+.15*smoothstep(.0,.06,V.y-V.x); }
+  else if(uPat==5){ /* speckle: blotchy stone with flecks (concrete, asphalt, granite); variant 1: big chips (terrazzo) */
+    float th=1.-am*.8;
+    float fl=va>.5?step(1.-am,V.z)*smoothstep(.02,.1,V.y-V.x):smoothstep(th,th+.12,V.z)*smoothstep(.55,.2,V.x);
+    P.m=fl; P.v=(.86+.28*n1)*(va>.5?(.72+.56*fract(V.z*7.3)):1.);
+    P.h=n1*.5+n3*.3-(va>.5?0.:.7*smoothstep(.8,1.,n2*1.3)*(1.-fl)); }
+  else if(uPat==7){ /* veins: marble, jade, the white cracks inside ice */
+    float t=dot(q,vec3(.8,.45,.3))+(n1-.5)*2.6+(n2-.5)*.5, v1=pow(1.-abs(sin(t*3.14159)),9.);
+    float t2=dot(q,vec3(-.5,.9,1.3))+(n1-.5)*3.4+(n2-.5)*.9, v2=pow(1.-abs(sin(t2*3.14159)),18.)*.55;
+    P.m=clamp((v1+v2)*am*1.5+(n1-.5)*.5*am,0.,1.); P.v=.94+.12*n2; P.h=.5-.3*P.m; }
+  else if(uPat==8){ /* strata: layers laid down one on another (sandstone, slate, limestone) */
+    float y=q.y*7.+(n1-.5)*5., band=mmN(vec3(y,3.7,1.3))*.6+mmN(vec3(y*3.1,9.1,4.))*.4;
+    P.m=clamp((band-.5)*am*3.2+.5,0.,1.)*min(1.,am*2.); P.v=.92+.16*n2; P.h=band*.5+n3*.5; }
+  else if(uPat==9){ /* wood: growth rings round the trunk, seen where the surface cuts them; variant 1: bamboo */
+    float fib=mmN(vec3(q.x*70.,q.y*2.5,q.z*70.));
+    if(va>.5){ float node=1.-smoothstep(.0,.035,abs(fract(q.y*.9+.3)-.5));
+      P.m=clamp(node*.85+(fib-.35)*.6*am,0.,1.); P.h=.5+node*.4-fib*.2; P.v=.95+.1*n2; }
+    else { vec2 c=q.xz+vec2(.37,.21); float r=length(c)*6.+(n1-.5)*2.4+q.y*.25, ring=fract(r);
+      float late=smoothstep(.45,.9,ring)*(1.-smoothstep(.93,1.,ring));
+      P.m=clamp(late*am*1.4+(fib-.5)*.35,0.,1.); P.v=.93+.14*n2; P.h=.5-late*.35+(fib-.5)*.3; } }
+  else if(uPat==12){ /* fuzz: fibres standing up (felt, velvet, moss); variant 1: tufts (carpet, turf) */
+    float tuft=va>.5?1.-smoothstep(.0,.75,V.x):n3;
+    P.h=tuft*.6+n3*.4; P.m=clamp((n1-.5)*2.4*am+.5*am,0.,1.); P.v=.88+.24*mix(n3,tuft,.5);
+    P.n=(mmH3(floor(q*uPatF.w))-.5)*.14; }
+  else if(uPat==13){ /* leather: creases between raised cells, fine pores */
+    float cr=1.-smoothstep(.0,.13,V.y-V.x); P.h=1.-cr*.7+(n3-.5)*.12; P.m=cr*am; P.v=.9+.2*n1; }
+  else if(uPat==14){ /* flakes: metal flakes under a clear coat, each catching the light its own way */
+    vec3 r=mmH3(floor(q*uPatF.w)+.5); P.n=(r-.5)*.8*am*step(.55,r.z); P.v=1.+(r.y-.5)*.35*am; }
+  else if(uPat==16){ /* cracks: plates with gaps between (dried mud; lava, where the gaps glow) */
+    float w=.05+.25*am, cr=1.-smoothstep(.0,w,V.y-V.x);
+    P.e=pow(cr,1.5)*(.75+.25*sin(tm*1.3+V.z*40.))+.2*smoothstep(.45,.9,n2)*cr; P.m=cr; P.h=1.-cr; P.v=.85+.3*n1*(1.-cr); }
+  else if(uPat==17){ /* grains: sand, soil, snow; variant 1 adds sparkle */
+    P.h=n3*.55+n1*.45; P.m=smoothstep(.55,.8,mmN(q*uPatF.w*.61+7.))*am*1.5; P.v=.86+.28*n2;
+    if(va>.5){ vec3 r=mmH3(floor(q*uPatF.w*1.7)); P.n=(r-.5)*.22*step(.9,r.z); } }
+  else if(uPat==18){ /* bark: deep furrows running up the trunk */
+    float f1=abs(mmN(vec3(q.x*5.+n1*2.,q.y*.9,q.z*5.+n1*2.))*2.-1.), rg=pow(f1,.6);
+    P.h=rg*.8+n3*.2; P.m=(1.-rg)*am; P.v=.85+.3*n2; }
+  else if(uPat==19){ /* ripples: a liquid surface, moving */
+    float a=sin(q.x*5.+tm*1.1+n1*5.)+sin(q.z*4.3-tm*.9+n1*4.)+sin((q.x+q.z)*3.1+q.y*4.+tm*.7); P.h=.5+a*.24*am; }
+  else if(uPat==20){ /* cells: beads pressed together (styrofoam); variant 1: granules (cork); 2: pores (bone, sponge) */
+    float edge=smoothstep(.0,.22,V.y-V.x);
+    if(va<.5){ P.h=edge*(1.-V.x*.6); P.v=.93+.1*edge; }
+    else if(va<1.5){ P.h=edge*.7+n3*.3; P.m=step(1.-am*.75,V.z)*.9; P.v=.8+.4*fract(V.z*5.7); }
+    else { float po=smoothstep(.32,.1,V.x)*step(.5,V.z); P.h=1.-po; P.m=clamp(po*am*2.,0.,1.); P.v=.94+.12*n1; } }
+  else if(uPat==21){ /* stones: gravel, rounded stones packed together */
+    float gap=1.-smoothstep(.02,.12,V.y-V.x); P.h=1.-smoothstep(.0,.75,V.x)-gap*.3;
+    P.m=clamp(gap*.8+step(1.-am*.5,V.z)*.7,0.,1.); P.v=(.8+.4*fract(V.z*9.1))*(.92+.16*n3)*(1.-.35*gap); }
+  return P; }
+`;
+  /* ---- the Parallax Texture Generator's parallax occlusion mapping (github: parallax-texture-generator, src/main.js), with this shader's names.
+     V and L are the view and light directions in the texture's own frame (x along u, y along v, z out of the surface); depth is in tiles.
+     uTex = depth, normal strength, height-map size in texels, the mip level where the relief has faded out
+     uPom = method (0 normal map only, 1 offset, 2 steep, 3 occlusion, 4 relief), steps head-on, steps at grazing angles, self-shadow hardness (0 off)
+     uWet = puddle water level, rain wetness, fine grain close up, occlusion strength        uCav = crevice shading put into the colour
+     uTint = what the colour map is multiplied by to bring its average to the material's own colour (1 = as baked) ---- */
+  const pom = `
+uniform sampler2D uTAlb,uTNrm,uTOrh,uTH,uTCone; uniform vec4 uTex,uPom,uWet,uCone; uniform float uCav; uniform vec3 uTint;
+vec2 mmGX,mmGY; float mmDep,mmFk,mmLod,mmPx,mmIt;
+/* uTCone: a half-size map baked beside the heights. Red: how far across the map a ray may go for each unit it is above green, without meeting anything
+   (uCone.x = that distance at red 1). Green: a level (in steps of uCone.y) no lower than anything around that texel. uCone.z: one and a half texels. */
+float mmHt(vec2 uv){ return textureGrad(uTH,uv,mmGX,mmGY).r; }
+vec2 mmPom(vec2 uv,vec3 V,out float dh){
+  dh=1.-mmHt(uv); int me=int(uPom.x+.5);
+  if(me==0||mmDep<1e-4) return uv;
+  if(me==1) return uv-V.xy*dh*mmDep;                               /* offset, limited */
+  float n=max(2.,floor(mix(uPom.z,uPom.y,clamp(V.z,0.,1.))*mix(.3,1.,mmFk)));
+  vec2 dv=V.xy/max(V.z,.15)*mmDep; float R=length(dv);                 /* how far the ray moves across the map on its way to the bottom */
+  if(uFast2.y>.5) n=min(n,max(4.,ceil(R*uTex.z/mmPx*2.)));             /* never more than two steps for each pixel it crosses (mmPx: texels a pixel, the finer way) */
+  float ld=1./n; vec2 du=dv/n, c=uv; float cur=0., d=dh;
+  for(int i=0;i<200;i++){ if(cur>=d||float(i)>=n) break; float m=1.;
+    /* the first two steps may be long ones: as many whole steps as the cone map says are clear, so the same points are tested as without it */
+    if(uFast.z>.5&&i<2&&mmLod<2.){ vec2 cn=textureLod(uTCone,c,0.).rg; float g=(1.-cur)-floor(cn.g*255.+.5)*uCone.y, c0=cn.r*uCone.x;
+      if(g>0.&&c0>0.) m=max(1.,floor((c0*g*R/(R+c0)-uCone.z*exp2(max(mmLod,0.)))*n/max(R,1e-6))); }
+    c-=du*m; d=1.-mmHt(c); cur+=ld*m; mmIt+=1.; }
+  if(me==3){ vec2 pc=c+du; float af=d-cur, bf=(1.-mmHt(pc))-cur+ld, w=af/(af-bf+1e-6);   /* occlusion: the crossing, interpolated */
+    c=mix(c,pc,w); dh=cur-ld*w; return c; }
+  if(me==4){ vec2 dd=du; float dl=ld;                            /* relief: the crossing, by halving */
+    for(int i=0;i<6;i++){ dd*=.5; dl*=.5; d=1.-mmHt(c); if(cur>d){ c+=dd; cur-=dl; } else { c-=dd; cur+=dl; } } }
+  dh=cur; return c; }
+float mmPomSh(vec2 uv,float h0,vec3 L){
+  if(L.z<=0.) return 0.;
+  if(mmDep<1e-4) return 1.;
+  float n=floor((12.+20.*(1.-L.z))*mix(.4,1.,mmFk)); bool fast=uFast.y>.5;
+  if(fast) n=clamp(floor(n*.4),5.,12.);                                /* fewer steps, each reading a level of the height map as wide as the step */
+  float dh=(1.-h0)/n; if(dh<1e-4) return 1.;
+  vec2 du=L.xy/max(L.z,.15)*mmDep*dh, p=uv+du; float hh=h0+dh, s=0., lw=max(mmLod,log2(length(du)*uTex.z+1e-6));
+  for(int i=0;i<40;i++){ if(float(i)>=n||s>=1.) break; float df=(fast?textureLod(uTH,p,lw).r:mmHt(p))-hh;
+    if(df>0.) s=max(s,df*uPom.w*(1.-float(i)/n)); p+=du; hh+=dh; }
+  return 1.-clamp(s,0.,1.); }
+/* one lay of the maps (weight w): where the view ray lands, then colour, normal, occlusion, roughness, self-shadow and puddle there */
+struct MMS{ vec3 alb; vec3 n; float ao; float ro; float sh; float wet; };
+void mmLay(inout MMS S,float w,vec2 uv,vec2 gx,vec2 gy,vec3 T,vec3 B,vec3 Ng,vec3 V,vec3 L){
+  mmGX=gx; mmGY=gy; float lod=log2(max(length(gx),length(gy))*uTex.z+1e-8);
+  mmLod=lod; mmPx=max(min(length(gx),length(gy))*uTex.z,1e-4); mmFk=1.-smoothstep(uTex.w,uTex.w+1.5,lod); mmDep=uTex.x*mmFk;   /* the relief fades out where the height map is seen small */
+  vec3 Vt=normalize(vec3(dot(V,T),dot(V,B),max(dot(V,Ng),1e-3)));
+  float dh; vec2 t=mmPom(uv,Vt,dh);
+  vec4 a4=textureGrad(uTAlb,t,gx,gy), n4=textureGrad(uTNrm,t,gx,gy); vec3 a=a4.rgb, tn=n4.xyz*2.-1.; vec2 m2;
+  if(uFast2.x>.5) m2=vec2(n4.a,a4.a); else m2=textureGrad(uTOrh,t,gx,gy).rg;   /* occlusion and roughness ride in the fourth channels: one read fewer */
+  tn.xy*=uTex.y; float sh=1.;
+  if(uPom.w>0.&&uPom.x>1.5){ vec3 Lt=normalize(vec3(dot(L,T),dot(L,B),dot(L,Ng))); if(Lt.z>0.) sh=mmPomSh(t,1.-dh,Lt); }
+  float wet=uWet.x>0.?smoothstep(1.-uWet.x-.012,1.-uWet.x+.002,dh):0.;
+  a*=uTint*(1.-min(.55,(1.-m2.r)*uCav));                              /* crevices a little darker, as scanned textures have them */
+  S.alb+=a*w; S.n+=normalize(T*tn.x+B*tn.y+Ng*tn.z)*w; S.ao+=clamp(1.-(1.-m2.r)*uWet.w,0.,1.)*w; S.ro+=m2.g*w; S.sh+=sh*w; S.wet+=wet*w; }
+`;
+  /* ---- the light: environment, key light, shadow ---- */
+  const light = `
+uniform samplerCube uEnv,uIrr; uniform float uEnvLod,uEnvI; uniform vec2 uEnvR;
+uniform vec3 uKeyD,uKeyC; uniform float uKeySpec;
+uniform sampler2DShadow uSh; uniform mat4 uShM; uniform vec4 uShP;
+vec3 mmRot(vec3 d){ return vec3(d.x*uEnvR.x-d.z*uEnvR.y,d.y,d.x*uEnvR.y+d.z*uEnvR.x); }
+vec3 mmEnv(vec3 d,float rough){ return textureLod(uEnv,mmRot(d),rough*uEnvLod).rgb*uEnvI; }
+vec3 mmIrr(vec3 n){ return texture(uIrr,mmRot(n)).rgb*uEnvI; }
+/* the key light's shadow: uShP = on, one texel, softness in texels, bias along the normal */
+float mmShadow(vec3 P,vec3 N){ if(uShP.x<.5) return 1.;
+  vec4 s=uShM*vec4(P+N*uShP.w,1.); vec3 q=s.xyz/s.w*.5+.5; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||q.z>1.) return 1.;
+  const vec2 pk[12]=vec2[12](vec2(-.326,-.406),vec2(-.840,-.074),vec2(-.696,.457),vec2(-.203,.621),vec2(.962,-.195),vec2(.473,-.480),
+    vec2(.519,.767),vec2(.185,-.893),vec2(.507,.064),vec2(.896,.412),vec2(-.322,-.933),vec2(-.792,-.598));
+  float lit=0., r=uShP.y*uShP.z, zc=q.z-.0012;
+  if(uFast.x>.5){ /* four of the twelve, far apart, first: all lit or all dark settles it; in between, the other eight make the same sum as before */
+    lit=texture(uSh,vec3(q.xy+pk[1]*r,zc))+texture(uSh,vec3(q.xy+pk[4]*r,zc))+texture(uSh,vec3(q.xy+pk[6]*r,zc))+texture(uSh,vec3(q.xy+pk[10]*r,zc));
+    if(lit<=0.||lit>=4.) return lit*.25;
+    for(int i=0;i<12;i++){ if(i==1||i==4||i==6||i==10) continue; lit+=texture(uSh,vec3(q.xy+pk[i]*r,zc)); }
+    return lit/12.; }
+  for(int i=0;i<12;i++) lit+=texture(uSh,vec3(q.xy+pk[i]*r,zc)); return lit/12.; }
+`;
+  const brdf = `
+float mmD(float a,float nh){ float a2=a*a, d=nh*nh*(a2-1.)+1.; return a2/(3.14159265*d*d+1e-7); }
+float mmVis(float a,float nv,float nl){ float a2=a*a, gv=nl*sqrt(nv*nv*(1.-a2)+a2), gl=nv*sqrt(nl*nl*(1.-a2)+a2); return .5/max(gv+gl,1e-5); }
+float mmDa(float at,float ab,float th,float bh,float nh){ float a2=at*ab; vec3 v=vec3(ab*th,at*bh,a2*nh); float w=a2/max(dot(v,v),1e-7);
+  return min(a2*w*w*.3183099,1e4); }
+float mmVa(float at,float ab,float tv,float bv,float tl,float bl,float nv,float nl){
+  float lv=nl*length(vec3(at*tv,ab*bv,nv)), ll=nv*length(vec3(at*tl,ab*bl,nl)); return min(.5/max(lv+ll,1e-5),10.); }
+vec2 mmDfg(float r,float nv){ const vec4 c0=vec4(-1.,-.0275,-.572,.022), c1=vec4(1.,.0425,1.04,-.04); vec4 q=r*c0+c1;
+  float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y; return vec2(-1.04,1.04)*a+q.zw; }
+float mmDc(float r,float nh){ float inv=1./max(r*r,1e-3), s2=max(1.-nh*nh,.0078125); return (2.+inv)*pow(s2,inv*.5)/6.2831853; }
+float mmVn(float nv,float nl){ return clamp(1./(4.*(nl+nv-nl*nv)),0.,1.); }
+/* a thin film: how much of each colour a film this thick (nanometres) reflects at this angle (two reflections half a wave apart) */
+vec3 mmFilm(float c,float nm){ float ct=sqrt(1.-(1.-c*c)/1.7689); vec3 ph=16.7133*nm*ct/vec3(650.,532.,450.); return .5-.5*cos(ph); }
+`;
+  const vary = 'vec3 vP,vN,vO,vNo; ';
+  const vs = head + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUv; layout(location=3) in vec4 aT;
+uniform mat4 uVP,uM; out ${vary}out vec4 vT; out vec2 vUv;
+invariant gl_Position;
+void main(){ vec4 w=uM*vec4(aP,1.); vP=w.xyz; mat3 m=mat3(uM); vN=m*aN; vNo=aN; vT=vec4(m*aT.xyz,aT.w); vUv=aUv; vO=aP; gl_Position=uVP*w; }`;
+  const fs = head + `in ${vary}in vec4 vT; in vec2 vUv; out vec4 o;
+uniform mat4 uVP,uM; uniform vec3 uEye; uniform vec2 uRes; uniform vec4 uMap;
+uniform vec3 uBase,uBase2; uniform vec4 uSurf,uSurf2,uCoat,uSheen,uSss,uTrans,uAbsorb,uEmit,uFx;
+uniform int uTexOn,uBackOn,uOut; uniform sampler2D uBack; uniform float uExpo;
+${noise}${pattern}${pom}${light}${brdf}
+vec3 mmBump(vec3 N,float h){ vec3 dx=dFdx(vP), dy=dFdy(vP); float hx=dFdx(h), hy=dFdy(h);
+  vec3 r1=cross(dy,N), r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-g); }
+/* Fresnel, with the thin film's colours mixed in when the material has one */
+vec3 mmFr(vec3 f0,float c){ vec3 F=f0+(1.-f0)*pow(1.-c,5.);
+  if(uFx.y>0.) F=mix(F,mmFilm(c,uFx.z)*(.45+.55*pow(1.-c,3.)),uFx.y); return F; }
+/* light that went through the shape: in at the front (bent by ior), out at the back (bent again, or bounced inside if it cannot leave) */
+vec3 mmThrough(vec3 N,vec3 V,float ior,float rough,out float d){
+  d=.03; if(uAbsorb.a>.5) return mmEnv(-V,rough);
+  vec3 t1=refract(-V,N,1./ior), N2=-N;
+  if(uBackOn==1){ vec4 bk=texture(uBack,gl_FragCoord.xy/uRes); float df=length(uEye-vP);
+    if(bk.a>0.){ d=max(bk.a-df,.03); N2=normalize(bk.xyz);
+      vec4 c2=uVP*vec4(vP+t1*d,1.); vec4 b2=texture(uBack,c2.xy/c2.w*.5+.5); if(b2.a>0.) N2=normalize(b2.xyz); } }
+  vec3 t2=refract(t1,-N2,ior); if(dot(t2,t2)<.01) t2=reflect(t1,-N2);
+  return mmEnv(t2,rough); }
+/* a direction lying in the surface, as near to d as the surface allows */
+vec3 mmFlatT(vec3 d,vec3 N){ vec3 t=d-N*dot(d,N); return t*inversesqrt(max(dot(t,t),1e-8)); }
+void main(){
+  vec3 V=normalize(uEye-vP); float side=gl_FrontFacing?1.:-1.; vec3 Ng=normalize(vN)*side;
+  vec3 T0=normalize(vT.xyz-Ng*dot(vT.xyz,Ng)), B0=cross(Ng,T0)*vT.w*side;
+  /* uMap = repeats along u, along v, tiles a metre, 1 when laid from three sides. From three sides: the shape's own x, y and z planes, each the
+     right way round for the side it is seen from; the weights keep one lay nearly everywhere and blend only close to where two are equal. */
+  bool tri=uMap.w>.5; vec2 uvm=vUv*uMap.xy, gmx=dFdx(uvm), gmy=dFdy(uvm);
+  vec3 No=normalize(vNo)*side, sg=vec3(No.x<0.?-1.:1.,No.y<0.?-1.:1.,No.z<0.?-1.:1.), an=abs(No);
+  vec3 tw=clamp((an-(max(an.x,max(an.y,an.z))-.14))/.14,0.,1.); tw/=tw.x+tw.y+tw.z;
+  float km=uMap.z; vec3 dOx=dFdx(vO)*km, dOy=dFdy(vO)*km, Oq=vO*km;
+  vec2 pX=vec2(-sg.x*Oq.z,Oq.y)+.37, pY=vec2(Oq.x,-sg.y*Oq.z)+.71, pZ=vec2(sg.z*Oq.x,Oq.y);
+  mat3 M3=mat3(uM);
+  vec3 TX=mmFlatT(M3*vec3(0.,0.,-sg.x),Ng), BX=mmFlatT(M3*vec3(0.,1.,0.),Ng), TY=mmFlatT(M3*vec3(1.,0.,0.),Ng), BY=mmFlatT(M3*vec3(0.,0.,-sg.y),Ng);
+  vec3 TZ=mmFlatT(M3*vec3(sg.z,0.,0.),Ng), BZ=BX;
+  MMPat pt=mmPat0();
+  if(uTexOn!=1&&uPat!=0){
+    if(mmFlat()){ float n3=uPatF.w>0.?mmN(vO*uPatP.x*uPatF.w):.5;
+      if(!tri) pt=mmPat2(uvm,n3);
+      else { MMPat a=mmPat2(pX,n3), b=mmPat2(pY,n3), c=mmPat2(pZ,n3);
+        pt.h=a.h*tw.x+b.h*tw.y+c.h*tw.z; pt.m=a.m*tw.x+b.m*tw.y+c.m*tw.z; pt.v=a.v*tw.x+b.v*tw.y+c.v*tw.z;
+        pt.t=tw.x>tw.y&&tw.x>tw.z?a.t:tw.y>tw.z?b.t:c.t; T0=mmFlatT(TX*tw.x+TY*tw.y+TZ*tw.z,Ng); B0=cross(Ng,T0); } }
+    else pt=mmPattern(vO); }
+  vec3 base=mix(uBase,uBase2,pt.m)*pt.v; float rough=mix(uSurf.y,uSurf2.x,pt.m), metal=mix(uSurf.x,uSurf2.y,pt.m), ao=1., psh=1., wet=0.; vec3 N=Ng;
+  float gz=smoothstep(.03,.32,dot(Ng,V)); /* bumps fade out towards the silhouette, where a bump worked out from screen neighbours goes wild */
+  vec3 hot=vec3(0.);
+  if(uTexOn==1){ /* the baked maps */
+    MMS S; S.alb=vec3(0.); S.n=vec3(0.); S.ao=0.; S.ro=0.; S.sh=0.; S.wet=0.;
+    if(!tri) mmLay(S,1.,uvm,gmx,gmy,T0,B0,Ng,V,uKeyD);
+    else {
+      if(tw.x>0.) mmLay(S,tw.x,pX,vec2(-sg.x*dOx.z,dOx.y),vec2(-sg.x*dOy.z,dOy.y),TX,BX,Ng,V,uKeyD);
+      if(tw.y>0.) mmLay(S,tw.y,pY,vec2(dOx.x,-sg.y*dOx.z),vec2(dOy.x,-sg.y*dOy.z),TY,BY,Ng,V,uKeyD);
+      if(tw.z>0.) mmLay(S,tw.z,pZ,vec2(sg.z*dOx.x,dOx.y),vec2(sg.z*dOy.x,dOy.y),TZ,BZ,Ng,V,uKeyD); }
+    base=S.alb; rough=clamp(S.ro,.03,1.); psh=S.sh; wet=S.wet; metal=uSurf2.z; N=normalize(S.n);
+    ao=mix(S.ao,1.,uSss.a*.7);                                   /* light under the surface fills the hollows (snow, wax, marble) */
+    hot=base*smoothstep(.03,.15,base.r-base.b*2.)*3.;            /* where the colour map itself is red-hot */
+    /* a fine grain that only shows close up, where the maps run out of detail (rough surfaces only) */
+    float px=max(length(dFdx(vP)),length(dFdy(vP))), gk=uWet.z*smoothstep(.0007,.00025,px)*smoothstep(.25,.7,rough)*(1.-wet);
+    float gn=mmN(vO*900.)*.65+mmN(vO*2300.)*.35*smoothstep(.0003,.0001,px);
+    if(uWet.z>0.){ N=normalize(mix(N,mmBump(N,gn*.00045*gk),gz)); base*=1.+(gn-.5)*.22*gk; }
+    /* water: puddles in the low parts lie flat, dark and smooth; rain darkens and smooths everything a little */
+    N=normalize(mix(N,Ng,wet)); base*=mix(1.,.6,uWet.y)*mix(1.,.42,wet); rough=mix(rough*mix(1.,.45,uWet.y),.03,wet); }
+  if(uTexOn!=1&&uPat!=0&&uFx.w>0.) N=normalize(mix(Ng,mmBump(Ng,pt.h*uFx.w*.03),gz));
+  vec3 Nb=N; if(dot(pt.n,pt.n)>0.) Nb=normalize(N+(T0*pt.n.x+B0*pt.n.y)*gz);
+  rough=clamp(rough,.02,1.); float a=max(rough*rough,.0015), nv=max(dot(Nb,V),1e-4);
+  vec3 f0=mix(vec3(uSurf.z*uSurf.w),base,metal), dif=base*(1.-metal); float trans=uTrans.x*(1.-metal);
+  vec3 L=uKeyD, H=normalize(L+V); float nl=max(dot(Nb,L),0.), nh=max(dot(Nb,H),0.), vh=max(dot(V,H),0.);
+  float sh=mmShadow(vP,Ng)*psh; vec3 E=uKeyC*nl*sh, Fh=mmFr(f0,vh), Fv=mmFr(f0,nv);
+  vec3 T=T0, B=B0; if(pt.t>.5){ T=B0; B=-T0; }
+  /* how thick the shape is behind this pixel (for light under the surface and for tinting what comes through) */
+  float thick=.03; if(uBackOn==1){ vec4 bk=texture(uBack,gl_FragCoord.xy/uRes); if(bk.a>0.) thick=max(bk.a-length(uEye-vP),.03); }
+  /* key light: highlight (only for a small, sharp light: a soft box is in the environment cube already) and body colour */
+  vec3 spec=vec3(0.);
+  if(uKeySpec>0.){ if(abs(uFx.x)>.01){ float at=max(a*(1.+uFx.x),.0015), ab=max(a*(1.-uFx.x),.0015);
+      spec=Fh*mmDa(at,ab,dot(T,H),dot(B,H),nh)*mmVa(at,ab,dot(T,V),dot(B,V),dot(T,L),dot(B,L),nv,nl); }
+    else spec=Fh*mmD(a,nh)*mmVis(a,nv,nl); }
+  float kd=1.-max(Fv.r,max(Fv.g,Fv.b));
+  vec3 body=E*dif*.3183099*kd+dif*mmIrr(Nb)*ao*kd;
+  /* light under the surface: wraps past the shadow line and shines through thin parts */
+  if(uSss.a>0.){ float w=uSss.a*(1.-metal); float wrap=max((dot(Nb,L)+.6)/1.6,0.);
+    vec3 thru=uSss.rgb*exp(-thick*2.2*(1.05-uSss.rgb));
+    body=mix(body,dif*kd*(uKeyC*sh*mix(nl,wrap,.7)*.3183099*mix(vec3(1.),uSss.rgb,.35*(1.-nl))+mmIrr(Nb)*ao),w);
+    body+=w*dif*thru*(uKeyC*(max(dot(-Nb,L),0.)*.5+.5*pow(max(dot(V,-L),0.),3.))*.3183099+mmIrr(-Nb)*.45); }
+  vec3 col=body;
+  /* see-through: what is behind, bent, tinted by the distance inside; colours split a little in gems */
+  if(trans>0.){ float d; vec3 tc;
+    if(uTrans.w>0.){ float k=.012*uTrans.w; tc.r=mmThrough(Nb,V,uTrans.y*(1.-k),rough,d).r; tc.b=mmThrough(Nb,V,uTrans.y*(1.+k),rough,d).b;
+      tc.g=mmThrough(Nb,V,uTrans.y,rough,d).g; }
+    else tc=mmThrough(Nb,V,uTrans.y,rough,d);
+    tc*=pow(max(uAbsorb.rgb,vec3(1e-4)),vec3(d/max(uTrans.z,.01)))*base;
+    col=mix(col,tc*(1.-Fv),trans); }
+  /* reflections of the room, bent along the brushing where there is any */
+  vec3 Nr=Nb; if(abs(uFx.x)>.01){ vec3 ad=uFx.x>=0.?B:T, at2=cross(ad,V), an2=cross(at2,ad);
+    Nr=normalize(mix(Nb,an2,abs(uFx.x)*clamp(5.*rough,0.,1.))); }
+  vec2 dfg=mmDfg(rough,nv); vec3 Fe=uFx.y>0.?mix(f0*dfg.x+dfg.y,Fv,uFx.y):f0*dfg.x+dfg.y;
+  float so=clamp(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao,0.,1.);
+  col+=mmEnv(reflect(-V,Nr),rough)*Fe*so+E*spec*uKeySpec;
+  /* cloth sheen */
+  if(uSheen.r+uSheen.g+uSheen.b>0.) col+=(E*uSheen.rgb*mmDc(clamp(uSheen.a,.07,1.),nh)*mmVn(nv,nl)+mmIrr(Nb)*uSheen.rgb*pow(1.-nv,3.)*.7*ao)*(1.-wet);
+  /* clear coat: its own sharp reflection on the smooth top surface; what is underneath loses that much light */
+  if(uCoat.x>0.){ float ca=max(uCoat.y*uCoat.y,.0015), cv=max(dot(N,V),1e-4), cl=max(dot(N,L),0.), ch=max(dot(N,H),0.);
+    float Fc=(.04+.96*pow(1.-vh,5.))*uCoat.x, Fce=(.04+.96*pow(1.-cv,5.))*uCoat.x;
+    col=col*(1.-Fce)+uKeyC*cl*sh*Fc*mmD(ca,ch)*mmVis(ca,cv,cl)*uKeySpec+mmEnv(reflect(-V,N),uCoat.y)*Fce; }
+  /* glow: uEmit.a 0 all over, 1 in the pattern's cracks, 2 where the second colour is not. Under baked maps a masked glow follows the map's
+     own hot colours instead (lava), as strong as the material's glow. */
+  if(uTexOn==1&&uEmit.a>.5) col+=hot*dot(uEmit.rgb,vec3(.5));
+  else col+=uEmit.rgb*(uEmit.a<.5?1.:uEmit.a<1.5?pt.e:1.-pt.m);
+  if(uOut==1){ col*=uExpo; col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.); col=pow(col,vec3(1./2.2)); }
+  if(uFast2.z>.5) col=vec3(mmIt);                               /* for measuring: the picture is the number of relief steps taken */
+  o=vec4(col,1.); }`;
+  /* the floor: a matte studio floor that takes the key light's shadow and a soft contact shade, and fades into the backdrop */
+  const floorFs = head + `in vec3 vP; out vec4 o; uniform vec3 uEye,uFloorC; uniform vec4 uObj,uFloorP; uniform int uBgMode; uniform vec3 uBgC;
+${light}
+vec3 mmBg(vec3 d){ return uBgMode==1?uBgC*(.55+.45*smoothstep(-.3,.6,d.y)):mmEnv(d,uFloorP.y); }
+void main(){ vec3 V=normalize(uEye-vP), N=vec3(0.,1.,0.); float sh=mix(1.,mmShadow(vP,N),uFloorP.w), nl=max(uKeyD.y,0.);
+  vec3 D=uObj.xyz-vP; float d=length(D); float occ=clamp(uObj.w*uObj.w/max(d*d,1e-3),0.,1.)*max(D.y/d,0.);
+  float ao=1.-uFloorP.z*occ; vec3 col=uFloorC*(mmIrr(N)*ao+uKeyC*nl*sh*.3183099);
+  float fr=.04+.96*pow(1.-max(V.y,0.),5.); col+=mmEnv(reflect(-V,N),.6)*fr*.3*ao;
+  float k=smoothstep(uFloorP.x,uFloorP.x*.3,length(vP.xz-uObj.xz)); o=vec4(mix(mmBg(-V),col,k),1.); }`;
+  const floorVs = head + `layout(location=0) in vec2 aPos; uniform mat4 uVP; uniform vec4 uObj; uniform float uSize; out vec3 vP;
+void main(){ vP=vec3(aPos.x*uSize+uObj.x,0.,aPos.y*uSize+uObj.z); gl_Position=uVP*vec4(vP,1.); }`;
+  /* the backdrop: the environment (blurred or sharp), or a plain colour */
+  const bgFs = head + `in vec2 vUv; out vec4 o; uniform mat4 uIVP; uniform vec3 uEye,uBgC; uniform int uBgMode; uniform float uBgBlur;
+${light}
+void main(){ vec4 p=uIVP*vec4(vUv*2.-1.,1.,1.); vec3 d=normalize(p.xyz/p.w-uEye);
+  o=vec4(uBgMode==1?uBgC*(.55+.45*smoothstep(-.3,.6,d.y)):mmEnv(d,uBgBlur),1.); }`;
+  /* the back of the shape: which way it faces and how far away it is (the see-through and subsurface maths read this) */
+  const backFs = head + `in ${vary}in vec4 vT; in vec2 vUv; out vec4 o; uniform vec3 uEye;
+void main(){ o=vec4(normalize(vN),length(uEye-vP)); }`;
+  const depthFs = head + `in ${vary}in vec4 vT; in vec2 vUv; out vec4 o; void main(){ o=vec4(1.); }`;
+  return { head, noise, pattern, pom, light, brdf, vs, fs, floorVs, floorFs, bgFs, backFs, depthFs, lib: noise + pattern + pom + light + brdf };
+})();
