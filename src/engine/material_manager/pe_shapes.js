@@ -1,10 +1,12 @@
 /* =====================================================================
    Predator Engine · material manager · the shape tool (material_manager/pe_shapes.js): PE_SHAPES. v207.
-   Five simple shapes to put a material on: sphere, torus, square (a cube with slightly rounded edges), pyramid and plane.
+   Eight shapes to put a material on: sphere, torus, square (a cube with slightly rounded edges), pyramid, plane, cylinder, vase and a cloth hanging over
+   a ball. seg: segments round, for shapes that are round; sym: looks the same however it is turned; prof: the outline [radius, height] of a turned shape;
+   faces: the first vertex of each part that has texture coordinates of its own (their 0..1 squares lie on top of each other).
    Every shape comes with what a material needs to be judged: positions, normals, texture coordinates and tangents (the direction the texture's
    u runs in, for brushed metal, weaves and normal maps), all about the same size (they fit a ball of radius 1.2) and sitting on the floor (y = 0).
    No system in here and nothing runs at load: plain numbers, so the engine, a tool or a worker thread can use it.
-   PE_SHAPES.ids / names                 the five shapes, in menu order
+   PE_SHAPES.ids / names                 the shapes, in menu order
    PE_SHAPES.make(id, detail)            {id, pos, nrm, uv, tan, idx, verts, tris, size:[u,v], wrap:[u,v], base:[u,v], near, centre:[x,y,z], radius, twoSided}; detail 0 low, 1 medium, 2 high
    PE_SHAPES.pack(geo)                   one Float32Array, 12 numbers a vertex: position 3, normal 3, uv 2, tangent 4 (w = which way the bitangent points)
    PE_SHAPES.upload(gl, geo)             a vertex array for WebGL2 (locations 0 position, 1 normal, 2 uv, 3 tangent): {vao, count, type, draw(), dispose()}
@@ -13,8 +15,8 @@
    (PE_SHAPES.repeats does that sum). base is how many times a flat pattern repeats along u and v at pattern size 1. near is the closest the camera may come to the centre without entering the shape.
    ===================================================================== */
 const PE_SHAPES = {
-  ids: ['sphere', 'torus', 'cube', 'pyramid', 'plane'],
-  names: ['Sphere', 'Torus', 'Square (cube)', 'Pyramid', 'Plane'],
+  ids: ['sphere', 'torus', 'cube', 'pyramid', 'plane', 'cylinder', 'vase', 'cloth'],
+  names: ['Sphere', 'Torus', 'Square (cube)', 'Pyramid', 'Plane', 'Cylinder', 'Vase', 'Cloth'],
   idOf(name) {
     const i = this.names.indexOf(name);
     return i < 0 ? (this.ids.includes(name) ? name : 'sphere') : this.ids[i];
@@ -53,7 +55,7 @@ const PE_SHAPES = {
     for (let i = 0; i < n; i++)
       r = Math.max(r, Math.hypot(A.pos[i * 3] - centre[0], A.pos[i * 3 + 1] - centre[1], A.pos[i * 3 + 2] - centre[2]));
     return { id, pos: new Float32Array(A.pos), nrm: new Float32Array(A.nrm), uv: new Float32Array(A.uv), tan: new Float32Array(A.tan),
-      idx: n > 65535 ? new Uint32Array(A.idx) : new Uint16Array(A.idx), verts: n, tris: A.idx.length / 3, centre, radius: r, size: [1, 1], wrap: [false, false], base: [1, 1], near: r + .2, twoSided: false, ...extra };
+      idx: n > 65535 ? new Uint32Array(A.idx) : new Uint16Array(A.idx), verts: n, tris: A.idx.length / 3, centre, radius: r, size: [1, 1], wrap: [false, false], base: [1, 1], near: r + .2, twoSided: false, seg: 0, sym: false, prof: null, faces: null, ...extra };
   },
   sphere(detail = 1) {
     const nu = [32, 64, 128, 256][detail], nv = nu / 2, A = this._acc(), R = 1;
@@ -112,7 +114,7 @@ const PE_SHAPES = {
           A.quad(a, a + 1, a + n + 2, a + n + 1);
         }
     }
-    return this._done('cube', A, { size: [2 * h, 2 * h], base: [2 * h, 2 * h], near: 1.32 });
+    return this._done('cube', A, { size: [2 * h, 2 * h], base: [2 * h, 2 * h], near: 1.32, faces: [0, 1, 2, 3, 4, 5].map(k => k * (n + 1) * (n + 1)) });
   },
   /* four sloping faces on a square base */
   pyramid() {
@@ -130,7 +132,7 @@ const PE_SHAPES = {
     }
     const q = [A.v(C[0], [0, -1, 0], [1, 0, 0], [0, 1]), A.v(C[3], [0, -1, 0], [1, 0, 0], [0, 0]), A.v(C[2], [0, -1, 0], [1, 0, 0], [1, 0]), A.v(C[1], [0, -1, 0], [1, 0, 0], [1, 1])];
     A.quad(q[0], q[1], q[2], q[3]);
-    return this._done('pyramid', A, { size: [2 * b, 2 * b], base: [2 * b, 2 * b], near: 1.4 });
+    return this._done('pyramid', A, { size: [2 * b, 2 * b], base: [2 * b, 2 * b], near: 1.4, faces: [0, 3, 6, 9, 12] });
   },
   /* a flat sheet standing up, leaning back a little: the swatch you would hold up to the light. Both sides are drawn */
   plane(detail = 1) {
@@ -164,10 +166,12 @@ const PE_SHAPES = {
         uv: p => [(p[0] * t[0] + p[2] * t[2]) / (2 * b) + .5, p[1] / H * L / (2 * b)] });
     }
     faces.push({ n: D, t: [1, 0, 0], v: [C[0], C[3], C[2], C[1]], o: [N[3], N[2], N[1], N[0]], vn: [0, 3, 2, 1].map(k => nrm([N[k][0] + N[(k + 3) % 4][0], N[k][1] + N[(k + 3) % 4][1] - 1, N[k][2] + N[(k + 3) % 4][2]])), uv: p => [p[0] / (2 * b) + .5, p[2] / (2 * b) + .5] });
+    const starts = [];
     for (const f of faces) {
+      starts.push(A.pos.length / 3);
       const put = (p, n) => {
         const q = add(p, n, r), k = f.t[0] * n[0] + f.t[1] * n[1] + f.t[2] * n[2];
-        return A.v(q, n, nrm([f.t[0] - n[0] * k, f.t[1] - n[1] * k, f.t[2] - n[2] * k]), f.uv(q), f.n === D ? -1 : 1);
+        return A.v(q, n, nrm([f.t[0] - n[0] * k, f.t[1] - n[1] * k, f.t[2] - n[2] * k]), f.uv(q));
       };
       const m = f.v.length, mid = f.o.map(o => mixN(f.n, o, .5)), mids = f.v.map(p => put(p, f.n));
       A.idx.push(mids[0], mids[1], mids[2]);
@@ -194,7 +198,148 @@ const PE_SHAPES = {
           }
       }
     }
-    return this._done('pyramid', A, { size: [2 * b, 2 * b], base: [2 * b, 2 * b], near: 1.4 });
+    return this._done('pyramid', A, { size: [2 * b, 2 * b], base: [2 * b, 2 * b], near: 1.4, faces: starts });
+  },
+  /* a turned shape: an outline of [radius, height] points spun round the upright axis. u runs round, v along the outline */
+  _lathe(A, prof, nu) {
+    const n = prof.length, at = A.pos.length / 3, len = [0];
+    for (let j = 1; j < n; j++)
+      len.push(len[j - 1] + Math.hypot(prof[j][0] - prof[j - 1][0], prof[j][1] - prof[j - 1][1]));
+    for (let j = 0; j < n; j++) {
+      const p = prof[Math.max(0, j - 1)], q = prof[Math.min(n - 1, j + 1)], dr = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dr, dy) || 1, nr = prof[j][2] != null ? prof[j][2] : dy / l, ny = prof[j][3] != null ? prof[j][3] : -dr / l;
+      for (let i = 0; i <= nu; i++) {
+        const a = i / nu * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+        A.v([prof[j][0] * c, prof[j][1], prof[j][0] * s], [nr * c, ny, nr * s], [-s, 0, c], [i / nu, len[j] / len[n - 1]], -1);
+      }
+    }
+    for (let j = 0; j < n - 1; j++)
+      for (let i = 0; i < nu; i++) {
+        const a = at + j * (nu + 1) + i, b = a + nu + 1;
+        A.idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+    return len[n - 1];
+  },
+  /* a tin with softly rounded rims; the two ends are flat discs with their own texture coordinates, so nothing pinches */
+  cylinder(detail = 1) {
+    const nu = [32, 96, 160, 256][detail], A = this._acc(), R = .74, H = 1.6, b = .05, K = [3, 5, 7, 8][detail], prof = [];
+    for (let k = 0; k <= K; k++) {
+      const a = k / K * Math.PI / 2, s = Math.sin(a), c = Math.cos(a);
+      prof.push([R - b + b * s, b - b * c, s, -c]);
+    }
+    for (let k = 0; k <= K; k++) {
+      const a = k / K * Math.PI / 2, s = Math.sin(a), c = Math.cos(a);
+      prof.push([R - b + b * c, H - b + b * s, c, s]);
+    }
+    const L = this._lathe(A, prof, nu), U = 2 * Math.PI * R, faces = [0];
+    for (const up of [1, -1]) {
+      faces.push(A.pos.length / 3);
+      const y = up > 0 ? H : 0, r = R - b, mid = A.v([0, y, 0], [0, up, 0], [1, 0, 0], [.5, .5]);
+      for (let i = 0; i <= nu; i++) {
+        const a = i / nu * Math.PI * 2, x = r * Math.cos(a), z = r * Math.sin(a), k = A.v([x, y, z], [0, up, 0], [1, 0, 0], [x / U + .5, -up * z / L + .5]);
+        if (i)
+          A.idx.push(...(up > 0 ? [mid, k, k - 1] : [mid, k - 1, k]));
+      }
+    }
+    return this._done('cylinder', A, { size: [U, L], wrap: [true, false], base: [U, L], near: 1.32, seg: nu, sym: true, faces, prof: [[0, 0], ...prof.map(p => [p[0], p[1]]), [0, H]] });
+  },
+  /* a thrown pot, open at the top: belly, neck, a rolled lip and the inside wall, so a material shows on hollow and bulging curves at once */
+  vase(detail = 1) {
+    const nu = [32, 96, 160, 256][detail], n = this.dense ? [4, 7, 12, 16][detail] : 16, tol = this.dense ? 0 : [.004, .0008, .0004, .0002][detail], A = this._acc(), P = [[0, 0], [.2, 0], [.42, .005], [.53, .05], [.7, .32], [.8, .66], [.74, 1.02], [.52, 1.34], [.37, 1.55], [.36, 1.72], [.46, 1.88], [.485, 1.905], [.48, 1.93], [.455, 1.925], [.42, 1.89], [.31, 1.72], [.32, 1.55], [.47, 1.33], [.68, 1.0], [.74, .66], [.64, .34], [.46, .1], [.2, .06], [0, .06]];
+    let prof = [];
+    const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    for (let i = 0; i < P.length - 1; i++)
+      for (let k = 0; k < n; k++) {
+        const q = [i - 1, i, i + 1, i + 2].map(j => P[Math.max(0, Math.min(P.length - 1, j))]), t = k / n;
+        prof.push([Math.max(0, cr(q[0][0], q[1][0], q[2][0], q[3][0], t)), Math.max(0, cr(q[0][1], q[1][1], q[2][1], q[3][1], t))]);
+      }
+    prof.push(P[P.length - 1]);
+    if (tol) {
+      /* points are kept where the outline bends and dropped where it is nearly straight; each keeps the direction the full outline has there */
+      const m = prof.length - 1, dir = prof.map((p, i) => {
+        const a = prof[Math.max(0, i - 1)], b = prof[Math.min(m, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
+      }), keep = new Set([0, m]), cut = (i, j) => {
+        let w = 0, k = -1;
+        const dx = prof[j][0] - prof[i][0], dy = prof[j][1] - prof[i][1], l = Math.hypot(dx, dy) || 1;
+        for (let q = i + 1; q < j; q++) {
+          const e = Math.abs((prof[q][0] - prof[i][0]) * dy - (prof[q][1] - prof[i][1]) * dx) / l;
+          if (e > w) {
+            w = e;
+            k = q;
+          }
+        }
+        if (k > 0 && (w > tol || l > .3)) {
+          keep.add(k);
+          cut(i, k);
+          cut(k, j);
+        }
+      };
+      cut(0, m);
+      prof = prof.map((p, i) => [p[0], p[1], ...dir[i]]).filter((p, i) => keep.has(i));
+    }
+    prof[0].splice(2, 2, 0, -1);
+    prof[prof.length - 1].splice(2, 2, 0, 1);
+    const L = this._lathe(A, prof, nu);
+    return this._done('vase', A, { size: [2 * Math.PI * .7, L], wrap: [true, false], base: [4, 4], near: 1.4, seg: nu, sym: true, prof: P });
+  },
+  /* a round cloth thrown over a ball: smooth on top, falling in folds that deepen towards the hem. Flat texture coordinates, so a weave runs straight
+     across it as it does on real cloth. Both sides are drawn */
+  /* true: the vase and the cloth as they were made before v219 (more points; every direction worked out from scratch) */
+  dense: false,
+  cloth(detail = 1) {
+    const nu = [64, 144, 224, 320][detail], nr = [16, 36, 56, 80][detail], A = this._acc(), a = .66, S = 1.75, sm = (x, p, q) => {
+      const t = Math.max(0, Math.min(1, (x - p) / (q - p)));
+      return t * t * (3 - 2 * t);
+    };
+    const bend = 1.38, at = (s, th) => {
+      const f = Math.min(s / a, bend), over = Math.max(0, s - bend * a), k = sm(s, .55, S), w = 7 * th + .55 * Math.sin(2 * th + 1) + .3 * Math.sin(3 * th);
+      const r0 = a * Math.sin(f) + over * (.13 + .12 * k), y = a * Math.cos(f) - over * .985, r = r0 + .15 * k * k * (Math.cos(w) + .35 * Math.cos(2 * w + 1.2 * k)) + .05 * k * Math.sin(2 * th + .4);
+      return [r * Math.cos(th), y + .03 * k * Math.cos(w), r * Math.sin(th)];
+    };
+    if (!this.dense) {
+      /* the points first, then each direction from its neighbours on the grid */
+      const G = new Float64Array((nr + 1) * nu * 3), g = (j, i) => (j * nu + (i + nu) % nu) * 3, e = 2 * Math.PI / nu;
+      for (let j = 0; j <= nr; j++)
+        for (let i = 0; i < nu; i++)
+          G.set(at(Math.max(j / nr, 1e-4) * S, i * e), g(j, i));
+      for (let j = 0; j <= nr; j++) {
+        const s = Math.max(j / nr, 1e-4) * S, j0 = Math.max(0, j - 1), j1 = Math.min(nr, j + 1), ds = (j1 - j0) * S / nr;
+        for (let i = 0; i <= nu; i++) {
+          const c = Math.cos(i * e), sn = Math.sin(i * e), p = g(j, i), a = g(j0, i), b = g(j1, i), q0 = g(j, i - 1), q1 = g(j, i + 1), Ps = [0, 1, 2].map(k => (G[b + k] - G[a + k]) / ds), Pt = [0, 1, 2].map(k => (G[q1 + k] - G[q0 + k]) / (2 * Math.sin(e)) / s);
+          let N = j ? [Ps[2] * Pt[1] - Ps[1] * Pt[2], Ps[0] * Pt[2] - Ps[2] * Pt[0], Ps[1] * Pt[0] - Ps[0] * Pt[1]] : [0, 1, 0], l = Math.hypot(N[0], N[1], N[2]);
+          N = N.map(v => v / l);
+          let T = j ? Ps.map((v, k) => c * v - sn * Pt[k]) : [1, 0, 0];
+          const d = T[0] * N[0] + T[1] * N[1] + T[2] * N[2];
+          T = T.map((v, k) => v - N[k] * d);
+          l = Math.hypot(T[0], T[1], T[2]);
+          A.v([G[p], G[p + 1], G[p + 2]], N, [T[0] / l, T[1] / l, T[2] / l], [.5 + s * c / (2 * S), .5 + s * sn / (2 * S)], -1);
+        }
+      }
+    }
+    for (let j = 0; this.dense && j <= nr; j++)
+      for (let i = 0; i <= nu; i++) {
+        const s = Math.max(j / nr, 1e-4) * S, th = i / nu * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th), e = 2e-3, p = at(s, th), p1 = at(s + e, th), p0 = at(Math.max(s - e, 0), th), q1 = at(s, th + e), q0 = at(s, th - e);
+        const ds = Math.min(e, s) + e, Ps = p1.map((v, k) => (v - p0[k]) / ds), Pt = q1.map((v, k) => (v - q0[k]) / (2 * e) / Math.max(s, 1e-4));
+        let N = j ? [Ps[2] * Pt[1] - Ps[1] * Pt[2], Ps[0] * Pt[2] - Ps[2] * Pt[0], Ps[1] * Pt[0] - Ps[0] * Pt[1]] : [0, 1, 0];
+        let l = Math.hypot(...N);
+        N = N.map(v => v / l);
+        let T = j ? Ps.map((v, k) => c * v - sn * Pt[k]) : [1, 0, 0];
+        const d = T[0] * N[0] + T[1] * N[1] + T[2] * N[2];
+        T = T.map((v, k) => v - N[k] * d);
+        l = Math.hypot(...T);
+        A.v(p, N, T.map(v => v / l), [.5 + s * c / (2 * S), .5 + s * sn / (2 * S)], -1);
+      }
+    for (let j = 0; j < nr; j++)
+      for (let i = 0; i < nu; i++) {
+        const p = j * (nu + 1) + i, q = p + nu + 1;
+        A.idx.push(p, p + 1, q, p + 1, q + 1, q);
+      }
+    const prof = [];
+    for (let k = 0; k <= 14; k++) {
+      const p = at(k / 14 * S, 1.1);
+      prof.push([Math.hypot(p[0], p[2]), p[1] - at(S, 1.1)[1]]);
+    }
+    return this._done('cloth', A, { size: [2 * S, 2 * S], base: [2 * S, 2 * S], near: 1.35, twoSided: true, seg: nu, prof });
   },
   /* detail 3 is finer still, for a round outline when the shape fills the screen (Finish: rounder outline). round: rounded edges on the pyramid */
   make(id, detail = 1, round = false) {
@@ -202,7 +347,7 @@ const PE_SHAPES = {
     detail = Math.max(0, Math.min(3, detail | 0));
     if (id === 'pyramid' && round)
       return this.pyramidRound(detail);
-    return id === 'torus' ? this.torus(detail) : id === 'cube' ? this.cube(detail) : id === 'pyramid' ? this.pyramid() : id === 'plane' ? this.plane(detail) : this.sphere(detail);
+    return id === 'torus' ? this.torus(detail) : id === 'cube' ? this.cube(detail) : id === 'pyramid' ? this.pyramid() : id === 'plane' ? this.plane(detail) : id === 'cylinder' || id === 'vase' || id === 'cloth' ? this[id](detail) : this.sphere(detail);
   },
   /* how many times something `tile` metres across repeats over the shape (or: `raw` repeats, made to fit): a whole number (a multiple of `mult`)
      wherever the surface meets itself */

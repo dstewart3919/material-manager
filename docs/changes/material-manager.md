@@ -272,3 +272,45 @@ Tested: every distinct combination of shader switches in the library (300) built
 The phone test failed about 2 runs in 5 at first: a tap on the bottom bar within half a second of a swipe got a finger down and up from the browser but no click, so the library stayed shut. It was seen only on this version (previous version: no failures in 5 runs). The bar now presses the button itself when no click follows: 16 of 16 after that, and 20 quick taps gave 20 steps.
 Not tested: a real phone or graphics chip.
 Limits: fuzz is only at the outline, not over the front; its shadow is the plain shape's. Stones cut by the height join can have a ragged edge. Lights through glass follow the key light only.
+
+## v218: ten tools (26 Dec 2026)
+
+New files: `mm_tools.js` (the dots on the bottom bar), `mm_export.js`. Changed: `pe_shapes.js` (three shapes), `mm_look*.js` (cheaper fuzz, shade under the new shapes, edge wear on the cylinder), one-line changes in `material_manager.js` and `mm_phone.js`.
+
+1. Compare: two materials on the same shape with a divider to drag. Costs nothing when off; about 58% more a frame while on and moving (116 to 183 ms, software renderer), nothing while still.
+2. Undo and redo: 60 steps of anything in the panel except the camera; also Ctrl+Z.
+3. Colours: 24 colours and the original. Tints a texture, a clear material's inside or a glow.
+4. Similar: the twelve nearest materials by look.
+5. Picture: the view without buttons, at its size or twice that.
+6. Share: a link or code, and a box to open one. Values from a code are checked against the setting they are for; names lose anything that could be markup.
+7. Export: a zip with model.glb, maps, material.json and three.js code. About 0.35 s at 512 px and 1.2 s at 1024 px when the view is still.
+8. Shapes: cylinder, vase, cloth.
+9. Clean view: hides all buttons until the picture is tapped.
+10. Fuzz a third cheaper: from 39% to 26% more a frame, five materials.
+
+Tested: every tool by touch at 390 by 800 and by mouse at 1280 by 760, no errors; a shared link opens the same settings; damaged and hostile codes refused or cleaned. Six exported models checked by a separate script (file structure, surfaces facing outwards, texture directions, pictures decode). 17 views of the old shapes with fuzz off: identical to v217. Phone, button and flow tests, engine page (errors recorded: 0).
+Not tested: the exported model in Blender, Unity or three.js itself; saving a file inside the Claude app; a real phone.
+Limits: export leaves out light under the surface, the bumps of drawn patterns, and the Finish settings; the README in the zip says which.
+
+## v219: ten for speed (26 Dec 2026)
+
+New file: `mm_speed.js`. Every part has a switch in the Speed folder. All off: 4 views identical to v218; nothing else differs but texture timing.
+
+| Setting | What | Result (software renderer, 390 by 800) |
+| --- | --- | --- |
+| Compare: half each | each side draws its own part | 175 to 110 ms with the rest |
+| Keep floor and background | drawn once under a round shape; for other shapes only the floor near them is redrawn | with the next two, 25% off a frame |
+| Smooth edges at the shape only | four samples only in the shape's box | |
+| Lighter finishing | one full-screen copy and the widest blur step fewer | |
+| Cheaper relief reads | the height map's level worked out once a search | no gain measured here; same picture |
+| Ground worked out once | for a view standing still | about 3% |
+| Quicker start | quick background first; the big shader and one unused one not built | first picture 2.95 s to 1.26 s |
+| Keep last surroundings | five rooms, four blurs | going back: 900 ms to 80 ms |
+| Lighter vase and cloth | vase points only where it bends; cloth directions from its neighbours; made shapes kept | vase again 158 to 126 ms, cloth again 155 to 104 ms |
+| Half rate when calm | on touch screens, after 1.5 s without a touch | 60 to 30 frames a second, same turning speed |
+
+Nine cases, ms a frame: turning 970 to 732 (25% less), camera moving 966 to 821 (15% less).
+
+Checked: kept parts against a full redraw in 11 cases: 5 the same, 6 with one level of rounding. Against v218 in 24 views: at most 4 levels out of 255 apart from thin edges on the vase. Fewer relief steps were tried and dropped: 3% for visible stairs in lava. All 300 kinds of material drawn without errors; phone test 3 of 3; tools, buttons, effect switching, engine page.
+Exports now pause the view: a turning shape made them several times slower.
+Not tested: a real phone or graphics chip.

@@ -2,12 +2,12 @@
    Predator Engine · material manager · skies, focus and glow (material_manager/mm_sky.js): twelve more rooms for MM_ENV, and the display half of
    MaterialManagerFX. v216.   @after engine/material_manager/mm_env.js
    rooms       MM_ENV gets twelve painted places beside its five simple ones. A room is one function of direction, sky(d), so the backdrop, the
-         reflections, the light through glass and the soft light on matte things all come from the same place and always agree.
+     reflections, the light through glass and the soft light on matte things all come from the same place and always agree.
    focus       the backdrop is out of focus the way a lens does it: every direction averaged over a disc, bright lights kept bright, so lamps turn into
-         discs. Worked out once into a cube when the room or the blur changes, one read a pixel after that. Blur 0 draws the room directly, sharp.
+     discs. Worked out once into a cube when the room or the blur changes, one read a pixel after that. Blur 0 draws the room directly, sharp.
    floor       smooth things reflect the floor they stand on, with the shape's shadow on it (one shadow read); glowing things light it
    glow        the material shader writes how much of a pixel is its own light into the fourth channel; the bloom's first pass spreads that light
-         whatever its brightness, and everything else only above the usual threshold
+     whatever its brightness, and everything else only above the usual threshold
    picker      a button on the bottom bar opens the rooms with a small picture of each (mm_sky_pics.js, made once from the same shaders)
    ===================================================================== */
 {
@@ -298,11 +298,7 @@ void main(){ vec3 N=faceDir(gl_FragCoord.xy); if(uRad<.002){ o=vec4(textureLod(u
       const P = state[this.id].fx, k = P.glowBloom;
       if (this.stillNow || !(k > 0) || typeof PP === 'undefined')
         return was.ownPost.call(this, sc, post, t, light);
-      if (!this.preE)
-        this.preE = frag(`uniform sampler2D uSrc;uniform vec2 uTexel;uniform float uThresh,uKnee,uEmB;
-          void main(){ vec2 d=uTexel; vec4 a=texture(uSrc,vUv-d), b=texture(uSrc,vUv+d), c=texture(uSrc,vUv+vec2(d.x,-d.y)), e=texture(uSrc,vUv+vec2(-d.x,d.y)); vec3 s=(a.rgb+b.rgb+c.rgb+e.rgb)*.25;
-            float em=max((a.a+b.a+c.a+e.a)*.25-1.,0.), br=max(s.r,max(s.g,s.b)), k=clamp(br-uThresh+uKnee,0.,2.*uKnee), f=clamp(em/max(br,1e-3),0.,1.); k=k*k/(4.*uKnee+1e-4);
-            o=vec4(min(s*max(k,br-uThresh)/max(br,1e-4)*(1.-f)+s*f*uEmB,vec3(24.)),1.); }`);
+      this.preMake();
       const old = PP.pre;
       gl.useProgram(this.preE.p);
       gl.uniform1f(this.preE.u.uEmB, k * 1.4);
@@ -313,6 +309,13 @@ void main(){ vec3 N=faceDir(gl_FragCoord.xy); if(uRad<.002){ o=vec4(textureLod(u
       finally {
         PP.pre = old;
       }
+    },
+    preMake() {
+      if (!this.preE)
+        this.preE = frag(`uniform sampler2D uSrc;uniform vec2 uTexel;uniform float uThresh,uKnee,uEmB;
+          void main(){ vec2 d=uTexel; vec4 a=texture(uSrc,vUv-d), b=texture(uSrc,vUv+d), c=texture(uSrc,vUv+vec2(d.x,-d.y)), e=texture(uSrc,vUv+vec2(-d.x,d.y)); vec3 s=(a.rgb+b.rgb+c.rgb+e.rgb)*.25;
+            float em=max((a.a+b.a+c.a+e.a)*.25-1.,0.), br=max(s.r,max(s.g,s.b)), k=clamp(br-uThresh+uKnee,0.,2.*uKnee), f=clamp(em/max(br,1e-3),0.,1.); k=k*k/(4.*uKnee+1e-4);
+            o=vec4(min(s*max(k,br-uThresh)/max(br,1e-4)*(1.-f)+s*f*uEmB,vec3(24.)),1.); }`);
     },
     nav(P) {
       was.nav.call(this, P);

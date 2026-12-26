@@ -4,8 +4,8 @@
    Twenty things that make a material look more like the real one for little work. Each has a setting in the Finish folder; all of them off is the
    picture of v216, pixel for pixel. A material pays only for the ones that suit it (lookU decides), because its fitted shader leaves the rest out.
    on the floor      ground that fits each room, a shadow that softens with distance, shade under the real shape (worked out once a shape, on the
-     processor), a mirror image in smooth floors (the shape drawn again at half size), light bent through clear shapes (20,736 rays, only when
-     something moved)
+   processor), a mirror image in smooth floors (the shape drawn again at half size), light bent through clear shapes (20,736 rays, only when
+   something moved)
    on the shape      edge wear, smudges, slow colour variation, rough body light, skin, calm films, glints, holes, fuzz, moving glow, rounded edges
    in the picture    a finer shape when it fills the screen, relief without step lines, three lays joined by height, a little noise against bands
    ===================================================================== */
@@ -36,8 +36,8 @@
       return this._schema = out;
     } });
   const Z = [0, 0, 0, 0], RE = {
-    fuzz: [[/^seal|grass pavers|bitumen|waxed|powder|leather|rocks$|alien|cliff$/i, null], [/grass|meadow/i, [.085, 30, 9, .5]], [/fur\b|sheepskin|tarantula|bumblebee|chick down/i, [.075, 58, 9, .3]], [/coat \(chest|fawn coat|dalmatian|zebra|cow hide|hide \(mossy/i, [.022, 75, 5, .2]],
-      [/moss\b|mossy/i, [.035, 60, 6, 0]], [/carpet|towel|moquette|steel wool/i, [.03, 62, 6, .1]], [/wool|fleece|tweed/i, [.022, 85, 5, .1]], [/felt|velvet|suede|moleskin/i, [.01, 110, 4, 0]]],
+    fuzz: [[/^seal|grass pavers|bitumen|waxed|powder|leather|rocks$|alien|cliff$/i, null], [/grass|meadow/i, [.085, 30, 7, .5]], [/fur\b|sheepskin|tarantula|bumblebee|chick down/i, [.075, 58, 7, .3]], [/coat \(chest|fawn coat|dalmatian|zebra|cow hide|hide \(mossy/i, [.022, 75, 5, .2]],
+      [/moss\b|mossy/i, [.035, 60, 5, 0]], [/carpet|towel|moquette|steel wool/i, [.03, 62, 5, .1]], [/wool|fleece|tweed/i, [.022, 85, 4, .1]], [/felt|velvet|suede|moleskin/i, [.01, 110, 3, 0]]],
     skin: /skin\b(?! \()|human skin|lips|tongue|tissue|flesh|pig skin/i, hole: /^chain-link|^lace|^sports mesh|^perforated (metal|sheet)|^bar grating/i,
     vary: /Stone|Wood|Ground|Roads|Walls|Organic|Interior/
   };
@@ -72,8 +72,9 @@
       if (P.lkFlow !== false && m.glow > 0 && (hit === 'lava' || m.pattern === 'cracks' || m.pattern === 'nebula'))
         C[1] = /lightning/i.test(nm) ? 3 : hit === 'lava' || /galaxy|nebula|ghost/i.test(nm) ? 1 : 2;
       C[2] = P.lkJit !== false && T ? 1 : 0;
-      D[0] = { cube: 1, pyramid: 2, plane: 3 }[sh] || 0;
-      const f = [A[0], A[1], A[2], A[3], B[0], B[1], B[2], B[3], C[0], C[1], C[2]];
+      C[3] = P.spRelief !== false && T ? 1 : 0;
+      D[0] = { cube: 1, pyramid: 2, plane: 3, cylinder: 4 }[sh] || 0;
+      const f = [A[0], A[1], A[2], A[3], B[0], B[1], B[2], B[3], C[0], C[1], C[2], C[3]];
       let fz = null;
       if (P.lkFuzz > 0)
         for (const [r, v] of RE.fuzz)
@@ -90,7 +91,7 @@
     },
     /* the fitted shader's switches, written in as true or false */
     lookSub(m, sub) {
-      const K = this.lookU(m), names = ['uLkA.x', 'uLkA.y', 'uLkA.z', 'uLkA.w', 'uLkB.x', 'uLkB.y', 'uLkB.z', 'uLkB.w', 'uLkC.x', 'uLkC.y', 'uLkC.z'];
+      const K = this.lookU(m), names = ['uLkA.x', 'uLkA.y', 'uLkA.z', 'uLkA.w', 'uLkB.x', 'uLkB.y', 'uLkB.z', 'uLkB.w', 'uLkC.x', 'uLkC.y', 'uLkC.z', 'uLkC.w'];
       MM_LOOK_GLSL.flags.forEach((f, i) => sub(`#define ${f} (${names[i]}>0.)`, `#define ${f} ${K.on[i]}`));
     },
     matU(m, t) {
@@ -161,9 +162,9 @@
     update(dt, t, P) {
       was.update.call(this, dt, t, P);
       const g = this.mesh && this.mesh.geo;
-      if (!g || P.lkRound === false || this.fineId === g.id || (g.id !== 'sphere' && g.id !== 'torus') || typeof canvas === 'undefined')
+      if (!g || P.lkRound === false || this.fineId === g.id || (g.id !== 'sphere' && g.id !== 'torus' && !g.seg) || typeof canvas === 'undefined')
         return;
-      const px = g.radius / Math.max(P.camDist * Math.tan(P.fov * Math.PI / 360), .1) * canvas.height / 2, n = g.id === 'sphere' ? Math.sqrt(g.verts * 2) : Math.sqrt(g.verts * 2.9);
+      const px = g.radius / Math.max(P.camDist * Math.tan(P.fov * Math.PI / 360), .1) * canvas.height / 2, n = g.seg ? g.seg : g.id === 'sphere' ? Math.sqrt(g.verts * 2) : Math.sqrt(g.verts * 2.9);
       if (px * (1 - Math.cos(Math.PI / n)) > .3) {
         this.fineId = g.id;
         this.build(P);
@@ -203,10 +204,10 @@
     /* ---------- the shade under the shape: from each spot of floor, how much of the sky the shape leaves free ---------- */
     aoFor(geo) {
       const id = geo.id;
-      if (this.lkAoT && this.lkAoT.id === id)
-        return this.lkAoT;
-      if (this.lkAoT)
-        gl.deleteTexture(this.lkAoT.tex);
+      /* 16 KB a shape: every one that has been worked out is kept */
+      const kept = this.lkAoK || (this.lkAoK = new Map());
+      if (kept.has(id))
+        return kept.get(id);
       const N = 128, E = 2.8, D = new Uint8Array(N * N), cs = Math.cos(.26), sn = Math.sin(.26), H = Math.hypot, A = Math.abs, X = Math.max;
       const sd = id === 'torus' ? (x, y, z) => H(H(x, y - 1.12) - .78, z) - .34 : id === 'cube' ? (x, y, z) => {
         const a = A(x) - .8, b = A(y - .8) - .8, c = A(z) - .8;
@@ -221,8 +222,44 @@
         const r = Math.sqrt((i + .5) / n), a = i * 2.39996323;
         R.push([r * Math.cos(a), Math.sqrt(1 - r * r), r * Math.sin(a)]);
       }
+      /* a turned shape is the same all the way round: one line of spots from the middle out, spun */
+      if (geo.prof) {
+        const Q = geo.prof, ln = new Float32Array(97), dist = (r, y) => {
+          let m = 1e9;
+          for (let k = 1; k < Q.length; k++) {
+            const ax = Q[k - 1][0], ay = Q[k - 1][1], bx = Q[k][0] - ax, by = Q[k][1] - ay, t = Math.max(0, Math.min(1, ((r - ax) * bx + (y - ay) * by) / (bx * bx + by * by || 1))), dx = r - ax - bx * t, dy = y - ay - by * t;
+            m = Math.min(m, dx * dx + dy * dy);
+          }
+          return Math.sqrt(m) - .004;
+        };
+        for (let i = 0; i <= 96; i++) {
+          const x = i / 96 * E * 1.42;
+          let free = 0;
+          for (const d of R) {
+            let t = .004, f = 1;
+            for (let k = 0; k < 22; k++) {
+              const s = dist(H(x + d[0] * t, d[2] * t), .003 + d[1] * t);
+              f = Math.min(f, X(0, s) * 9 / t);
+              if (s < .003) {
+                f = 0;
+                break;
+              }
+              t += X(s, .006);
+              if (t > 4 || d[1] * t > 2.4)
+                break;
+            }
+            free += f;
+          }
+          ln[i] = free / n;
+        }
+        for (let j = 0; j < N; j++)
+          for (let i = 0; i < N; i++) {
+            const q = Math.min(H((i + .5) / N * 2 - 1, (j + .5) / N * 2 - 1) / 1.42 * 96, 95.99), k = Math.floor(q);
+            D[j * N + i] = Math.round(255 * (ln[k] + (ln[k + 1] - ln[k]) * (q - k)));
+          }
+      }
       const half = id !== 'plane';
-      for (let j = 0; j < (half ? N / 2 : N); j++)
+      for (let j = 0; j < (geo.prof ? 0 : half ? N / 2 : N); j++)
         for (let i = 0; i < N / 2; i++) {
           const x = ((i + .5) / N * 2 - 1) * E, z = ((j + .5) / N * 2 - 1) * E;
           let free = 0;
@@ -254,7 +291,9 @@
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
         gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.bindTexture(gl.TEXTURE_2D, null);
-      return this.lkAoT = { id, tex, E };
+      const made = { id, tex, E };
+      kept.set(id, made);
+      return made;
     },
     /* ---------- before the scene: light through a clear shape, and the shape as a smooth floor shows it ---------- */
     before(P, C, MU, tex, O, w, h) {
@@ -344,8 +383,8 @@
       const P = state[this.id].fx, E = this.env;
       if (E.none)
         return;
-      const f = [P.lkFloor !== false, P.lkShadow !== false, P.lkAo !== false, !!this.lkC, !!this.lkM, P.lkGlint > 0], any = f.slice(0, 5).some(Boolean);
-      const names = ['LF_GROUND', 'LF_SOFT', 'LF_AO', 'LF_CAUS', 'LF_MIR', 'LF_GLINT'], G = PE_MAT_GLSL;
+      const f = [P.lkFloor !== false, P.lkShadow !== false, P.lkAo !== false, !!this.lkC, !!this.lkM, P.lkGlint > 0, !!this.gcOn, P.spUnder !== false], any = f.slice(0, 5).some(Boolean);
+      const names = ['LF_GROUND', 'LF_SOFT', 'LF_AO', 'LF_CAUS', 'LF_MIR', 'LF_GLINT', 'LF_GC', 'LF_NEAR'], G = PE_MAT_GLSL;
       const X = any && this.lkProg('floor' + E.kind + f.map(v => v ? 1 : 0).join(''), () => G.look.floorFs.replace('const int uKind=0;', `const int uKind=${E.kind};\n` + names.map((n, i) => `#define ${n} ${f[i]}\n`).join('')), G.floorVs);
       if (!X)
         return was.drawFloor.call(this, cam, L, C, m, bgMode, blur);
@@ -358,7 +397,7 @@
       const D = this.lkDst || { w: canvas.width, h: canvas.height };
       use(X, { uVP: cam.VP, uEye: cam.eye, uObj: [cam.c[0], cam.c[1], cam.c[2], cam.r], uSize: 30, uFloorC: E.floor, uFloorP: [E.fade || 22, blur, .6, q ? 1 : 1 - .7 * m.trans * (1 - m.metal)], uBgMode: { i: bgMode }, uBgC: C.bgC, ...L.U,
         uShM: C.shM, uShP: C.shP, uFast: F.uFast, uFast2: F.uFast2, uGlowC: this.glowOf(m), uShK: [Math.min(.14, 2.6 * ang / (2 * R)), 13.5 * ang / (2 * R), 0, 0], uAoT: ao || this.white, uAoR: [Math.cos(a), Math.sin(a)], uAoE: ao ? ao.E : 1,
-        uMir: this.lkM || this.white, uMirP: [1 / D.w, 1 / D.h, this.lkM ? this.lkM.h / (2 * Math.tan(P.fov * Math.PI / 360) * P.camDist) * .55 : 0, 0], uCau: q ? q.T : this.white, uCauP: q ? q.p : Z, uCauC: [0, 0, 0, q ? q.k : 0], uLkD: [0, 0, E.kind === 11 ? .006 : .004, 0] });
+        uMir: this.lkM || this.white, uMirP: [1 / D.w, 1 / D.h, this.lkM ? this.lkM.h / (2 * Math.tan(P.fov * Math.PI / 360) * P.camDist) * .55 : 0, 0], uCau: q ? q.T : this.white, uCauP: q ? q.p : Z, uCauC: [0, 0, 0, q ? q.k : 0], uLkD: [0, 0, E.kind === 11 ? .006 : .004, 0], ...(this.gcOn ? { uG0: this.gc.T[0], uG1: this.gc.T[1] } : null) });
       this.bindLight(X);
       if (X.u.uShD != null) {
         gl.activeTexture(gl.TEXTURE0 + 12);

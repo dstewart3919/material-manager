@@ -23,7 +23,7 @@
    ===================================================================== */
 const MaterialManagerFX = {
   id: 'material_manager', name: 'Material Manager', tag: '800 known materials · shape tool · every material shader',
-  blurb: 'Pick a shape and a material. The library holds 300 real materials, each with its look (colour, metal, roughness, how it bends and tints light, coat, sheen, glow, pattern) and its feel (density, friction, bounce). Every number is a slider: change one and save it as your own. Drag to orbit, pinch or scroll to zoom.',
+  blurb: 'Pick a shape and a material. The library holds 800 real materials, each with its look (colour, metal, roughness, how it bends and tints light, coat, sheen, glow, pattern) and its feel (density, friction, bounce). Every number is a slider: change one and save it as your own. Drag to orbit, pinch or scroll to zoom.',
   postDefaults: { renderScale: 1, bloom: .3, bloomThresh: 1.6, vignette: .15, grain: 0, tonemap: 'PBR Neutral' },
   MASKS: ['All over', 'In the cracks', 'Where the second colour is not'],
   HITS: ['metal', 'concrete', 'wood', 'glass', 'plastic', 'rubber', 'ceramic', 'cloth', 'flesh', 'dirt', 'water', 'ice', 'snow', 'lava'],
@@ -247,9 +247,13 @@ const MaterialManagerFX = {
     this.curMat = P.material;
     const sid = PE_SHAPES.idOf(P.shape), det = this.detailOf ? this.detailOf(P) : ['Low', 'Medium', 'High'].indexOf(P.detail), rnd = P.lkEdge !== false, key = sid + det + rnd;
     if (!this.mesh || this.meshKey !== key) {
-      if (this.mesh)
-        this.mesh.dispose();
-      this.mesh = PE_SHAPES.upload(gl, PE_SHAPES.make(sid, det < 0 ? 1 : det, rnd));
+      if (this.meshFor)
+        this.mesh = this.meshFor(sid, det < 0 ? 1 : det, rnd);
+      else {
+        if (this.mesh)
+          this.mesh.dispose();
+        this.mesh = PE_SHAPES.upload(gl, PE_SHAPES.make(sid, det < 0 ? 1 : det, rnd));
+      }
       this.meshKey = key;
     }
     if (!this.env || this.env.name !== P.env || this.env.S !== this.roomSize(P)) {
@@ -440,7 +444,7 @@ const MaterialManagerFX = {
   layOf(S, rec, geo, tex) {
     /* a texture has a size in metres; a pattern keeps the repeats it has always had on each shape (geo.base at pattern size 1) */
     const sc = Math.max(S.scale || 1, .01), tile = tex ? Math.max(S.tile || 1, .05) : geo.size[0] / (geo.base[0] * sc), mode = S.mapping || 'Auto';
-    const tri = mode === 'From three sides' || (mode === 'Auto' && !!tex && !!(rec && rec.ptgIso) && geo.id === 'sphere');
+    const tri = mode === 'From three sides' || (mode === 'Auto' && !!tex && !!(rec && rec.ptgIso) && (geo.id === 'sphere' || geo.sym));
     const raw = tex ? [geo.size[0] / tile, geo.size[1] / tile] : [geo.base[0] * sc, geo.base[1] * sc];
     const rep = mode === 'Texture coordinates, any repeat' ? raw : PE_SHAPES.repeats(geo, null, [1, 1], raw);
     return { tri, rep, uMap: [rep[0], rep[1], 1 / tile, tri ? 1 : 0], uPatR: tri ? [64, 64] : [Math.ceil(rep[0] - 1e-4), Math.ceil(rep[1] - 1e-4)] };
@@ -567,6 +571,9 @@ const MaterialManagerFX = {
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     if (o.back && needBack) {
+      /* the back is read from outside the shape's box too: all of it is drawn */
+      if (this.scOn)
+        gl.disable(gl.SCISSOR_TEST);
       target(o.back);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -574,6 +581,8 @@ const MaterialManagerFX = {
       gl.cullFace(gl.FRONT);
       use(this.p.back, { uVP: cam.VP, uM: M, uEye: cam.eye });
       mesh.draw();
+      if (this.scOn)
+        gl.enable(gl.SCISSOR_TEST);
     }
     target(dst);
     if (two)
@@ -589,7 +598,7 @@ const MaterialManagerFX = {
     if (!o.out)
       this.fitNow = prog !== this.p.mat;
     /* 3: a shape that covers itself (the torus) has its depth laid down first, so each pixel is shaded once */
-    const pre = F.pre && !o.out && !holes && mesh.geo.id === 'torus';
+    const pre = F.pre && !o.out && !holes && (mesh.geo.id === 'torus' || mesh.geo.id === 'vase');
     if (pre) {
       gl.colorMask(false, false, false, false);
       use(this.p.depth, { uVP: cam.VP, uM: M });
@@ -704,7 +713,7 @@ const MaterialManagerFX = {
     const M = this.model(this.spinA);
     /* the key light's view of the shape, into the shadow map. 4: only when that view, the shape or its turn has changed (a ball looks the same turned) */
     if (shOn) {
-      const a = this.mesh.geo.id === 'sphere' ? 0 : this.spinA, K = this.shK || (this.shK = new Float64Array(16));
+      const a = this.mesh.geo.id === 'sphere' || this.mesh.geo.sym ? 0 : this.spinA, K = this.shK || (this.shK = new Float64Array(16));
       const hk = this.holeKey(P, m, MU, tex);
       let same = F.shKeep && this.shMesh === this.mesh && this.shA === a && this.shHole === hk;
       for (let i = 0; same && i < 16; i++)
@@ -734,10 +743,15 @@ const MaterialManagerFX = {
     const bgMode = this.skyMode(P), blur = .42, floorOn = P.floor && cam.eye[1] > .02;
     const O = { spin: this.spinA, M, back: TS.backT, shM: C.shM, shP: C.shP, tex, S: P, rec: C.rec, msaa: !!ms, main: 1 };
     this.before(P, C, MU, tex, O, w, h);
-    let lay;
-    target(dst);
-    gl.disable(gl.BLEND);
-    if (F.bgLast) {
+    /* v219 (mm_speed.js): the floor and the backdrop laid down apart, and kept while they do not change; only the shape's part of the screen has four samples */
+    let lay = this.under ? this.under(P, C, MU, O, ms, rt, w, h, bgMode, blur, floorOn) : null;
+    const laid = !!lay;
+    if (!laid) {
+      target(dst);
+      gl.disable(gl.BLEND);
+    }
+    if (laid) { }
+    else if (F.bgLast) {
       /* 7: the shape, then the floor, then the backdrop at the far end of the depth range: nothing is shaded and then covered */
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
@@ -771,7 +785,9 @@ const MaterialManagerFX = {
     /* to the effect's target (stretched back up when fewer pixels were drawn) */
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
-    if (ms) {
+    if (laid)
+      this.finalBlit(P, rt, out);
+    else if (ms) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms.fb);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, rt.fb);
       gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);

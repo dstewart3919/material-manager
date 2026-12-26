@@ -86,8 +86,13 @@ vec3 room(vec3 d){ float h=max(d.y,0.), gnd=smoothstep(.02,-.08,d.y);
     if (this.p)
       return this.p;
     const H = '#version 300 es\nprecision highp float; precision highp int; precision highp samplerCube;\nin vec2 vUv; out vec4 o;\n';
+    const src = H + this.glsl + 'void main(){ o=vec4(room(faceDir(gl_FragCoord.xy)),1.); }';
+    let gen = null;
     this.p = {
-      gen: program(H + this.glsl + 'void main(){ o=vec4(room(faceDir(gl_FragCoord.xy)),1.); }'),
+      /* all the rooms in one shader: built only if asked for (mm_sky.js has one for each room) */
+      get gen() {
+        return gen || (gen = program(src));
+      },
       /* uMode 0: the room as a surface of roughness uRough reflects it (GGX lobe round the mirror direction); 1: the soft light a matte surface gets */
       pre: program(H + `uniform samplerCube uSrc; uniform float uRough,uSrcSize,uSize,uMode; uniform int uFace;
 vec3 faceDir(vec2 fc){ vec2 st=fc/uSize*2.-1.; float s=st.x,t=st.y; vec3 d;

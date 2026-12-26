@@ -379,7 +379,7 @@ Object.assign(MaterialManagerFX, {
     let V = C.get(key);
     if (!V) {
       /* where shaders cannot be built in the background, wait until the material has stayed the same for a moment, so a slider being dragged does not stutter */
-      if (!this.kpsc) {
+      if (!this.kpsc && this.p.mat) {
         if (this.fitWant !== key) {
           this.fitWant = key;
           this.fitSince = now;

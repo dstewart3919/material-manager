@@ -290,7 +290,7 @@ uniform sampler2D uTAlb,uTNrm,uTOrh,uTH,uTCone; uniform vec4 uTex,uPom,uWet,uCon
 vec2 mmGX,mmGY; float mmDep,mmFk,mmLod,mmPx,mmIt;
 /* uTCone: a half-size map baked beside the heights. Red: how far across the map a ray may go for each unit it is above green, without meeting anything
    (uCone.x = that distance at red 1). Green: a level (in steps of uCone.y) no lower than anything around that texel. uCone.z: one and a half texels. */
-float mmHt(vec2 uv){ return textureGrad(uTH,uv,mmGX,mmGY).r; }
+float mmHt(vec2 uv){ return LK_STEP?textureLod(uTH,uv,mmLod).r:textureGrad(uTH,uv,mmGX,mmGY).r; }   /* the level is the same for the whole search: worked out once */
 vec2 mmPom(vec2 uv,vec3 V,out float dh){
   dh=1.-mmHt(uv); int me=int(uPom.x+.5);
   if(me==0||mmDep<1e-4) return uv;

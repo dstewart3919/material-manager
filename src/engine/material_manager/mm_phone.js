@@ -3,8 +3,8 @@
    @after engine/material_manager/mm_fast.js
    Settings are in the Speed folder (Finer materials and Smoother fine patterns change the picture a little for the better; the rest do not when still).
    automatic quality   watches the time between drawn frames; under about 40 a second it draws moving frames smaller, then with fewer relief steps and
-       no 4x smoothing. A still picture is always drawn in full. If going smaller does not help (a browser that is held to 30), it
-       goes back to full and leaves it.
+   no 4x smoothing. A still picture is always drawn in full. If going smaller does not help (a browser that is held to 30), it
+   goes back to full and leaves it.
    frame cap           60 or 30 drawn frames a second while things move, for a cooler phone
    phone textures      a 256 px set first, then 512; on a phone with little memory (or one that has lost its graphics) fewer workers and a smaller cache
    shaders by need     the one-for-all shader is not built at the start: the fitted one is, and the big one only when the library needs it
@@ -45,7 +45,7 @@ const MM_LS = {
       F.auto = P.spAuto !== false;
       F.cap = P.spCap === '30' ? 30 : P.spCap === '60' ? 60 : 0;
       F.quick = P.spTex !== false;
-      F.uFast2[3] = P.spConvex !== false && P.shadows && this.mesh && this.mesh.geo.id !== 'torus' ? 1 : 0;
+      F.uFast2[3] = P.spConvex !== false && P.shadows && this.mesh && !['torus', 'vase', 'cloth'].includes(this.mesh.geo.id) ? 1 : 0;
       return F;
     },
     matU(m, t) {
@@ -117,7 +117,7 @@ const MM_LS = {
     /* ---------- shaders by need ---------- */
     progs(G) {
       const P = typeof state !== 'undefined' && state[this.id] ? state[this.id].fx : {};
-      const lazy = P.spSplit !== false && P.spFit !== false && P.spBg !== false && !!gl.getExtension('KHR_parallel_shader_compile');
+      const lazy = P.spSplit !== false && P.spFit !== false && P.spBg !== false && (P.spStart !== false || !!gl.getExtension('KHR_parallel_shader_compile'));
       const p = was.progs.call(this, lazy ? Object.assign({}, G, { noMat: 1 }) : G);
       this.matX = null;
       return p;

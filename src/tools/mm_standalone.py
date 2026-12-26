@@ -33,7 +33,7 @@ if '--ptg' in sys.argv:
     i = ne65.index('const PTG_MAKE=function(self,postMessage){'); j = ne65.index('\n', ne65.index('const PTG=PTG_MAKE(', i))
     ptg = ne65[i:j] + '\n'
 mode = ''.join(rd(f) + '\n' for f in ['engine/assets/pe_matlib_shared.js', 'engine/material_manager/pe_shapes.js', 'engine/material_manager/mm_look_glsl_shared.js', 'engine/material_manager/pe_mat_glsl_shared.js', 'engine/material_manager/mm_env.js',
-                                      'engine/material_manager/mm_shader_catalog.js', 'engine/material_manager/material_manager.js', 'engine/material_manager/mm_fast.js', 'engine/material_manager/mm_phone.js', 'engine/material_manager/mm_sky_pics.js', 'engine/material_manager/mm_sky.js', 'engine/material_manager/mm_look.js'])
+                                      'engine/material_manager/mm_shader_catalog.js', 'engine/material_manager/material_manager.js', 'engine/material_manager/mm_fast.js', 'engine/material_manager/mm_phone.js', 'engine/material_manager/mm_sky_pics.js', 'engine/material_manager/mm_sky.js', 'engine/material_manager/mm_look.js', 'engine/material_manager/mm_tools.js', 'engine/material_manager/mm_export.js', 'engine/material_manager/mm_speed.js'])
 def one(s, pat, rep, what):
     out, n = re.subn(pat, lambda m: rep, s, count=1, flags=re.S)
     assert n == 1, what
@@ -41,8 +41,8 @@ def one(s, pat, rep, what):
 tail = one(tail, r'const EFFECTS=\[[^\n]*\];\n', 'const CATEGORIES={};\nconst EFFECTS=[MaterialManagerFX];\n', 'the effect list')
 tail = one(tail, r"\nCATEGORIES\['three-particles'\][^\n]*\nCATEGORIES\['Effekseer'\][^\n]*\nCATEGORIES\['Fire & Smoke'\][^\n]*\n", '\n', 'the category lines')
 tail = one(tail, r"\[\['Effects',[^\n]*?\['Material Manager',mm,\(\)=>\{ location\.hash='material_manager'; \}\]\]\.forEach", "[['Material Manager',mm,()=>{ location.hash='material_manager'; }]].forEach", 'the mode switch')
-SEARCH = ('Material Manager for FX Lab: a WebGL material viewer. Pick a shape (sphere, torus, cube, pyramid or plane) and one of 800 real-world materials such as steel, oak, glass, '
-          'concrete, gold or lava, then change any of its numbers with sliders and see it lit in a studio or outdoors. A dark tool page with a 3D preview and a settings panel; '
+SEARCH = ('Material Manager for FX Lab: a WebGL material viewer. Pick one of eight shapes (sphere, torus, cube, pyramid, plane, cylinder, vase or cloth) and one of 800 real-world materials such as steel, oak, glass, '
+          'concrete, gold or lava, then change any of its numbers with sliders and see it lit in 17 surroundings. Compare two side by side, recolour, share a link, save a picture or export a 3D model. A dark tool page with a 3D preview and a settings panel; '
           'also known as a material library, PBR material editor or shader ball viewer.')
 head = one(head, r'<title>[^<]*</title>', '<title>Material Manager · FX Lab</title>\n<meta name="claude:search" content="' + SEARCH + '">', 'the title')
 # shown inside a Claude artifact, the settings survive a new version of the page (they are also kept in the browser, as on any FX Lab page)

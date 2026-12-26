@@ -3,16 +3,16 @@
    @after engine/material_manager/pe_shapes.js
    Only text; mm_look.js decides what is on for which material and pe_mat_glsl_shared.js calls it.
    MM_LOOK_GLSL.mat     functions the material shader calls. Each has a switch, LK_NAME, read from uLkA..uLkD; a fitted shader has true or false there
-     instead, so a material pays only for what it uses. All zero: the shader works as it did in v216.
-     uLkA = edge wear, smudges, slow colour variation, join by height          uLkB = rough body light, skin, calm films, glints
-     uLkC = holes, moving glow (1 lava, 2 embers and plasma, 3 lightning), relief start by pixel, spare
-     uLkD = shape (1 cube, 2 pyramid, 3 plane, 0 no edges), worn to bare metal, smallest glint (m), spare
+   instead, so a material pays only for what it uses. All zero: the shader works as it did in v216.
+   uLkA = edge wear, smudges, slow colour variation, join by height          uLkB = rough body light, skin, calm films, glints
+   uLkC = holes, moving glow (1 lava, 2 embers and plasma, 3 lightning), relief start by pixel, cheaper relief reads
+   uLkD = shape (1 cube, 2 pyramid, 3 plane, 4 cylinder, 0 no edges), worn to bare metal, smallest glint (m), spare
    MM_LOOK_GLSL.floor   the floor: ground for each room, soft-with-distance shadow, shade under the real shape, mirror, light through glass
    MM_LOOK_GLSL.shellVs / shellFs   the fuzz at the outline     .holeFs   the shadow map for shapes with holes
    MM_LOOK_GLSL.lmapVs / lmapFs / splatVs / splatFs   light bent through a clear shape and gathered on the floor
    ===================================================================== */
 const MM_LOOK_GLSL = {
-  flags: ['LK_WEAR', 'LK_SMUDGE', 'LK_VARY', 'LK_HJOIN', 'LK_ROUGH', 'LK_SKIN', 'LK_FILM', 'LK_GLINT', 'LK_HOLE', 'LK_FLOW', 'LK_JIT'],
+  flags: ['LK_WEAR', 'LK_SMUDGE', 'LK_VARY', 'LK_HJOIN', 'LK_ROUGH', 'LK_SKIN', 'LK_FILM', 'LK_GLINT', 'LK_HOLE', 'LK_FLOW', 'LK_JIT', 'LK_STEP'],
   decl: `uniform vec4 uLkA,uLkB,uLkC,uLkD;
 #define LK_WEAR (uLkA.x>0.)
 #define LK_SMUDGE (uLkA.y>0.)
@@ -25,6 +25,7 @@ const MM_LOOK_GLSL = {
 #define LK_HOLE (uLkC.x>0.)
 #define LK_FLOW (uLkC.y>0.)
 #define LK_JIT (uLkC.z>0.)
+#define LK_STEP (uLkC.w>0.)
 `,
   mat: `
 /* how far this point is from the shape's nearest edge, in metres (9: it has none) */
@@ -32,6 +33,7 @@ float mmEdge(vec3 p,vec2 uv){ vec3 d;
   if(uLkD.x<.5) return 9.;
   if(uLkD.x<1.5) d=.8-abs(p-vec3(0.,.8,0.));
   else if(uLkD.x<2.5) d=vec3((1.1475-.85*p.y-1.35*abs(p.x))*.62684,p.y,(1.1475-.85*p.y-1.35*abs(p.z))*.62684);
+  else if(uLkD.x>3.5) return max(.74-length(p.xz),min(p.y,1.6-p.y));
   else { vec2 e=min(uv,1.-uv)*2.; return min(e.x,e.y); }
   return max(min(d.x,d.y),min(max(d.x,d.y),d.z)); }
 /* worn edges and high spots, dirt in the low ones. h: height here, 0..1 */
@@ -72,7 +74,7 @@ float mmFlow(vec3 p,float t){ float k=uLkC.y;
 `,
   /* ---------------------------------------------------------------- the floor. const int uKind is the room */
   floor: `
-uniform sampler2D uShD,uAoT,uMir,uCau; uniform vec4 uShK,uCauP,uCauC,uMirP; uniform vec2 uAoR; uniform float uAoE;
+uniform sampler2D uShD,uAoT,uMir,uCau,uG0,uG1; uniform vec4 uShK,uCauP,uCauC,uMirP; uniform vec2 uAoR; uniform float uAoE;
 struct GND{ vec3 c; float h; float r; float g; float s; };   /* colour, height (m), roughness, how much it mirrors, sparkle */
 float gFd(vec2 p,float cells){ return 1.-smoothstep(.25,.8,max(length(dFdx(p)),length(dFdy(p)))*cells); }
 float gH(vec2 p){ vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
@@ -113,12 +115,14 @@ float softShadow(vec3 P){ if(uShP.x<.5) return 1.; vec4 s=uShM*vec4(P,1.); vec3 
   if(n>6.5&&w<R*.5){ float c4=0.; for(int i=0;i<4;i++){ float t=1.5707963*float(i); c4+=texture(uSh,vec3(q.xy+M*vec2(cos(t),sin(t))*w,q.z-.0012)); } if(c4<=0.) return 0.; }   /* all dark round about */
   for(int i=0;i<12;i++){ float r=sqrt((float(i)+.5)*.0833333), t=2.39996323*float(i); vec2 o=M*vec2(cos(t),sin(t))*r*w; l+=texture(uSh,vec3(q.xy+o,q.z-.0012)); }
   return l*.0833333; }
-void main(){ vec3 V=normalize(uEye-vP); vec2 c=vP.xz-uObj.xz; GND G; 
+void main(){ vec3 V=normalize(uEye-vP); vec2 c=vP.xz-uObj.xz; GND G; vec3 N=vec3(0.,1.,0.);
+  if(LF_GC){ ivec2 at=ivec2(gl_FragCoord.xy); vec4 g0=texelFetch(uG0,at,0), g1=texelFetch(uG1,at,0); G.c=g0.rgb; G.g=g0.a; G.r=g1.z; G.s=g1.w; G.h=0.; N=vec3(g1.x,sqrt(max(1.-dot(g1.xy,g1.xy),0.)),g1.y); }   /* worked out once for this view (mm_speed.js) */
+  else {
   if(LF_GROUND) G=ground(vP.xz); else { G.c=uFloorC; G.h=0.; G.r=.24; G.g=uKind==0?.36:uKind==10||uKind==4||uKind==16?.6:0.; G.s=0.; }
-  vec3 dx=dFdx(vP), dy=dFdy(vP); float hx=dFdx(G.h), hy=dFdy(G.h), det=dx.x*dy.z-dx.z*dy.x; vec3 N=vec3(0.,1.,0.);
-  if(abs(det)>1e-12){ vec2 g=vec2(hx*dy.z-hy*dx.z,hy*dx.x-hx*dy.x)/det; N=normalize(vec3(-g.x,1.,-g.y)); }
+  vec3 dx=dFdx(vP), dy=dFdy(vP); float hx=dFdx(G.h), hy=dFdy(G.h), det=dx.x*dy.z-dx.z*dy.x;
+  if(abs(det)>1e-12){ vec2 g=vec2(hx*dy.z-hy*dx.z,hy*dx.x-hx*dy.x)/det; N=normalize(vec3(-g.x,1.,-g.y)); } }
   float sh=mix(1.,LF_SOFT?softShadow(vP):mmShadow(vP,vec3(0.,1.,0.)),uFloorP.w), nl=max(dot(N,uKeyD),0.), ao, oc;
-  if(LF_AO){ vec2 q=vec2(c.x*uAoR.x-c.y*uAoR.y,c.x*uAoR.y+c.y*uAoR.x)/uAoE; float k=1.-smoothstep(.8,1.,max(abs(q.x),abs(q.y))); ao=mix(1.,texture(uAoT,q*.5+.5).r,k); oc=1.-ao; }
+  if(LF_AO){ vec2 q=vec2(c.x*uAoR.x-c.y*uAoR.y,c.x*uAoR.y+c.y*uAoR.x)/uAoE; float k=1.-smoothstep(.8,1.,LF_NEAR?length(q):max(abs(q.x),abs(q.y))); ao=mix(1.,texture(uAoT,q*.5+.5).r,k); oc=1.-ao; }
   else { vec3 D=uObj.xyz-vP; float d=length(D); oc=clamp(uObj.w*uObj.w/max(d*d,1e-3),0.,1.)*max(D.y/d,0.); ao=1.-uFloorP.z*oc; }
   vec3 key=uKeyC*nl*sh*.3183099;
   if(LF_CAUS){ vec2 q=(vP.xz-uCauP.xy)/uCauP.z*.5+.5; if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) key+=uKeyC*max(uKeyD.y,0.)*.3183099*min(textureLod(uCau,q,uCauP.w).rgb,vec3(30.))*uCauC.a; }
@@ -136,15 +140,15 @@ void main(){ vec3 V=normalize(uEye-vP); vec2 c=vP.xz-uObj.xz; GND G;
   shellVs: `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUv; layout(location=3) in vec4 aT;
 uniform mat4 uVP,uM; uniform vec4 uFz; uniform vec3 uEye; out vec3 vP,vN,vO,vNo; out vec2 vUv; out float vH;
-void main(){ vH=(float(gl_InstanceID)+1.)/uFz.y; vec3 p=aP+aN*uFz.x*vH; p.y-=uFz.w*uFz.x*vH*vH; vec4 w=uM*vec4(p,1.); vP=w.xyz; vN=mat3(uM)*aN; vNo=aN; vUv=aUv; vO=aP; gl_Position=dot(normalize(vN),normalize(uEye-vP))>.62?vec4(0.,0.,-9.,1.):uVP*w; }`,
+void main(){ vH=(uFz.y-float(gl_InstanceID))/uFz.y;   /* the tips first: what they cover is then never worked out */ vec3 p=aP+aN*uFz.x*vH; p.y-=uFz.w*uFz.x*vH*vH; vec4 w=uM*vec4(p,1.); vP=w.xyz; vN=mat3(uM)*aN; vNo=aN; vUv=aUv; vO=aP; gl_Position=dot(normalize(vN),normalize(uEye-vP))>.46?vec4(0.,0.,-9.,1.):uVP*w; }`,
   shellFs: `
-void main(){ vec3 V=normalize(uEye-vP), N=normalize(vN); float nv=dot(N,V); if(nv>.44||nv<-.3) discard;
+void main(){ vec3 V=normalize(uEye-vP), N=normalize(vN); float nv=dot(N,V); if(nv>.35||nv<-.3) discard;
   vec3 c=(vO+vec3(sin(vO.y*31.+vO.z*17.),0.,cos(vO.y*27.+vO.x*19.))*uFz.x*.35*vH*vH)*uFz.z, r=mmH3(floor(c)); vec3 q=fract(c)-.5-(r-.5)*.5;
-  float len=.45+.55*r.y, w=.5*(1.-vH/len), d=length(q), a=vH>len?0.:1.-smoothstep(w,w+.12,d); a*=smoothstep(.44,.22,nv+.18*(r.z-.5)); if(a<.12) discard;
+  float len=.45+.55*r.y; if(vH>len) discard; float w=.5*(1.-vH/len), d=length(q), a=1.-smoothstep(w,w+.12,d); a*=smoothstep(.35,.16,nv+.16*(r.z-.5)); if(a<.12) discard;
   vec3 base; if(uTexOn==1){ vec3 n=abs(vNo), sg=vec3(vNo.x<0.?-1.:1.,vNo.y<0.?-1.:1.,vNo.z<0.?-1.:1.), O=vO*uMap.z; vec2 t=uMap.w<.5?vUv*uMap.xy:n.x>n.y&&n.x>n.z?vec2(-sg.x*O.z,O.y)+.37:n.y>n.z?vec2(O.x,-sg.y*O.z)+.71:vec2(sg.z*O.x,O.y); base=textureLod(uTAlb,t,3.).rgb*uTint; }
   else if(uPat==12) base=mix(uBase,uBase2,r.z*.55)*(.9+.2*r.x); else { MMPat pt=mmPattern(vO); base=mix(uBase,uBase2,pt.m)*pt.v; }
-  float l=dot(N,uKeyD), sh=smoothstep(-.35,.45,l); vec3 col=base*(uKeyC*sh*.3183099*max((l+.4)/1.4,0.)+mmIrr(N))*mix(.74,1.12,vH)*(.8+.4*r.x);
-  col+=mmIrr(N)*uSheen.rgb*.35*vH; o=vec4(col,min(a*1.3,1.)); }`,
+  float l=dot(N,uKeyD), sh=smoothstep(-.35,.45,l); vec3 ir=mmIrr(N), col=base*(uKeyC*sh*.3183099*max((l+.4)/1.4,0.)+ir)*mix(.74,1.12,vH)*(.8+.4*r.x);
+  col+=ir*uSheen.rgb*.35*vH; o=vec4(col,min(a*1.3,1.)); }`,
   /* the shadow map's shader for a shape with holes */
   holeFs: `
 void main(){ vec2 u=vUv*uMap.xy; if(uTexOn==1){ if(texture(uTH,u).r<uLkC.x*.5) discard; } else if(mmPat2(u,.5).m>.5) discard; o=vec4(1.); }`,
