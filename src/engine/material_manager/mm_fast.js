@@ -374,7 +374,7 @@ Object.assign(MaterialManagerFX, {
     const S = o.S || m, pat = T ? 0 : (PE_MAT_PATTERNS[m.pattern] || PE_MAT_PATTERNS.none).id, back = o.back && (m.trans > 0 || m.sss > 0) ? 1 : 0;
     const me = T ? Math.max(0, ['Normal map only', 'Offset', 'Steep', 'Occlusion', 'Relief'].indexOf(S.pomMethod || 'Occlusion')) : 0;
     const coat = m.coat > 0, sss = m.sss > 0, trans = m.trans > 0, sheen = m.sheen > 0, aniso = Math.abs(m.aniso) > .01, ks = this.env.keySpec > 0, grain = !!T && S.grain > 0, psh = !!T && !!S.selfShadow && me >= 2;
-    const key = pat + me * 64 + 512 * ((T ? 1 : 0) + (tri ? 2 : 0) + back * 4 + (coat ? 8 : 0) + (sss ? 16 : 0) + (trans ? 32 : 0) + (sheen ? 64 : 0) + (aniso ? 128 : 0) + (ks ? 256 : 0) + (grain ? 512 : 0) + (psh ? 1024 : 0));
+    const key = pat + me * 64 + 512 * ((T ? 1 : 0) + (tri ? 2 : 0) + back * 4 + (coat ? 8 : 0) + (sss ? 16 : 0) + (trans ? 32 : 0) + (sheen ? 64 : 0) + (aniso ? 128 : 0) + (ks ? 256 : 0) + (grain ? 512 : 0) + (psh ? 1024 : 0)) + '|' + this.lookKey(m);
     const C = this.fits || (this.fits = new Map()), now = performance.now();
     let V = C.get(key);
     if (!V) {
@@ -402,6 +402,7 @@ Object.assign(MaterialManagerFX, {
       for (const [used, text] of off)
         if (!used)
           sub(text, text.endsWith('{') ? 'if(false){' : 'if(false)');
+      this.lookSub(m, sub);
       V = { X: ok ? this.progLater(src, PE_MAT_GLSL.vs) : { bad: 1, err: 'the shader text has changed' }, used: now, told: 0 };
       C.set(key, V);
       if (C.size > 14) {

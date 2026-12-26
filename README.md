@@ -12,6 +12,8 @@ Live: https://dstewart3919.github.io/material-manager/
 - **Baked textures with relief** for 216 of the materials, from the Parallax Texture Generator, tiled without seams.
 - **Library browser** with a picture of every material.
 - **On-screen controls**: shape arrows at the top, previous / next at the bottom; tap the count for the library.
+- **17 surroundings**: studio, outdoors, mountain lake, city at night, deep space and more, from the picture button on the bottom bar. Background, reflections and light all come from the same place, with a blur slider and bloom for glowing materials.
+- **Finish folder**: twenty things that make materials look more real: ground to match each place, soft shadows, mirror floors, light through glass, worn edges, fingerprints, fuzz, real holes, glints, moving glow. Each can be turned off.
 - **On a phone**: quality that adjusts itself, a frame cap, search, favourites, recent, and swipes on the name or the bottom bar.
 - **Speed folder**: twenty settings that do less work for the same picture, each one switchable.
 
@@ -27,7 +29,7 @@ Live: https://dstewart3919.github.io/material-manager/
 | Path | What |
 | --- | --- |
 | `index.html` | The app, one file. This is what the live link serves. |
-| `src/engine/material_manager/` | The mode: shapes, the shader, the mode itself, the speed half, the studio rooms, the list of shaders found in FX Lab. |
+| `src/engine/material_manager/` | The mode: shapes, the shader, the mode itself, the speed half, the surroundings, the finish, the list of shaders found in FX Lab. |
 | `src/engine/assets/` | The material library (800 rows) and its engine system. |
 | `src/tools/` | Checks and builders: library table, seam check, shader scan, the one-file page builder, the library smoke test. |
 | `src/fx-lab-index-hooks.patch` | The six lines FX Lab's page needs for the mode's button. |

@@ -3,8 +3,8 @@
    @after engine/material_manager/mm_fast.js
    Settings are in the Speed folder (Finer materials and Smoother fine patterns change the picture a little for the better; the rest do not when still).
    automatic quality   watches the time between drawn frames; under about 40 a second it draws moving frames smaller, then with fewer relief steps and
-             no 4x smoothing. A still picture is always drawn in full. If going smaller does not help (a browser that is held to 30), it
-             goes back to full and leaves it.
+       no 4x smoothing. A still picture is always drawn in full. If going smaller does not help (a browser that is held to 30), it
+       goes back to full and leaves it.
    frame cap           60 or 30 drawn frames a second while things move, for a cooler phone
    phone textures      a 256 px set first, then 512; on a phone with little memory (or one that has lost its graphics) fewer workers and a smaller cache
    shaders by need     the one-for-all shader is not built at the start: the fitted one is, and the big one only when the library needs it
@@ -238,7 +238,8 @@ const MM_LS = {
       this.favEl.setAttribute('aria-label', this.favEl.title);
       this.favEl.setAttribute('aria-pressed', on);
     },
-    /* a sideways swipe of 40 px or more: left = next, right = previous; the tap that would have followed is dropped */
+    /* a sideways swipe of 40 px or more: left = next, right = previous; the tap that would have followed is dropped (by the fingers' own
+       times, so a tap made while the page was busy is not lost) */
     swipe(el) {
       let x0 = null, y0 = 0, done = 0;
       el.addEventListener('pointerdown', e => {
@@ -252,15 +253,43 @@ const MM_LS = {
         x0 = null;
         if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5)
           return;
-        done = performance.now();
+        done = e.timeStamp;
         this.step(dx < 0 ? 1 : -1);
       };
       window.addEventListener('pointerup', end);
       window.addEventListener('pointercancel', () => {
         x0 = null;
       });
+      /* a browser may send no click for a tap made just after a swipe. If a finger went down and up on a button without moving and no click has come a
+         moment later, the button is pressed here; should the browser's own click still come, that one is dropped */
+      let tap = null, tx = 0, ty = 0, timer = 0, made = -1e9;
+      el.addEventListener('pointerdown', e => {
+        tap = e.pointerType === 'touch' ? e.target.closest('button') : null;
+        tx = e.clientX;
+        ty = e.clientY;
+      }, true);
+      el.addEventListener('pointerup', e => {
+        const b = tap;
+        tap = null;
+        if (!b || Math.hypot(e.clientX - tx, e.clientY - ty) > 10 || e.target.closest('button') !== b)
+          return;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          b.click();
+          made = performance.now();
+        }, 120);
+      }, true);
       el.addEventListener('click', e => {
-        if (performance.now() - done < 350) {
+        if (e.isTrusted) {
+          clearTimeout(timer);
+          if (performance.now() - made < 500) {
+            made = -1e9;
+            e.stopPropagation();
+            e.preventDefault();
+            return;
+          }
+        }
+        if (e.isTrusted && e.timeStamp - done < 350) {
           e.stopPropagation();
           e.preventDefault();
         }

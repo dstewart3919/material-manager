@@ -1,5 +1,5 @@
 /* =====================================================================
-   Predator Engine · material manager · the Material Manager mode (material_manager/material_manager.js): MaterialManagerFX. v215.
+   Predator Engine · material manager · the Material Manager mode (material_manager/material_manager.js): MaterialManagerFX. v217.
    The fourth top-level mode of FX Lab (beside Effects, Game Engine and WebGPU Engine): one shape, one material, a room to reflect, and the library to pick from.
    What is in it:
    the shape tool     sphere, torus, square (cube), pyramid, plane (PE_SHAPES, pe_shapes.js)
@@ -107,7 +107,10 @@ const MaterialManagerFX = {
         env: { v: MM_ENV.names[0], options: MM_ENV.names, label: 'Room', rebuild: 1, keep: 1 }, envRot: { v: 0, min: -180, max: 180, step: 1, label: 'Turn the room°', keep: 1, norand: 1 },
         envI: { v: 1, min: 0, max: 4, step: .01, label: 'Room brightness', keep: 1, norand: 1 }, keyI: { v: 1, min: 0, max: 4, step: .01, label: 'Key light', keep: 1, norand: 1 },
         shadows: { v: true, label: 'Shadow', keep: 1 }, shadowSoft: { v: 1, min: .2, max: 4, step: .05, label: 'Shadow softness', keep: 1, norand: 1 },
-        backdrop: { v: 'Room, blurred', options: ['Room, blurred', 'Room, sharp', 'Plain'], label: 'Backdrop', keep: 1 }, bgColor: { type: 'color', v: '#1c1e23', label: 'Plain backdrop colour', keep: 1 },
+        backdrop: { v: 'Room, blurred', options: ['Room, blurred', 'Room, sharp', 'Room, very soft', 'Plain'], label: 'Backdrop', keep: 1 },
+        focus: { v: .2, min: 0, max: 1, step: .01, label: 'Background blur', keep: 1, norand: 1 }, glowBloom: { v: 1, min: 0, max: 3, step: .05, label: 'Glow of lit materials', keep: 1, norand: 1 },
+        gndRefl: { v: true, label: 'Floor in reflections', keep: 1, norand: 1 }, gndGlow: { v: true, label: 'Glow lights the floor', keep: 1, norand: 1 },
+        skyHi: { v: true, label: 'Sharper reflections', rebuild: 1, keep: 1, norand: 1 }, bgColor: { type: 'color', v: '#1c1e23', label: 'Plain backdrop colour', keep: 1 },
         floor: { v: true, label: 'Floor', keep: 1 }
       },
       View: {
@@ -178,7 +181,7 @@ const MaterialManagerFX = {
         float mn=min(lm,min(min(la,lb),min(lc,ld))), mx=max(lm,max(max(la,lb),max(lc,ld))); vec2 dir=vec2(-((la+lb)-(lc+ld)),(la+lc)-(lb+ld));
         float rd=1./(min(abs(dir.x),abs(dir.y))+max((la+lb+lc+ld)*.03125,.0078)); dir=clamp(dir*rd,-8.,8.)*uTx;
         vec3 r1=.5*(texture(uSrc,vUv+dir*(1./3.-.5)).rgb+texture(uSrc,vUv+dir*(2./3.-.5)).rgb), r2=r1*.5+.25*(texture(uSrc,vUv-dir*.5).rgb+texture(uSrc,vUv+dir*.5).rgb);
-        float l2=dot(r2/(1.+r2),W); o=vec4(l2<mn||l2>mx?r1:r2,1.); }`);
+        float l2=dot(r2/(1.+r2),W); o=vec4(l2<mn||l2>mx?r1:r2,texture(uSrc,vUv).a); }`);
     /* a square for the floor */
     this.quad = gl.createVertexArray();
     gl.bindVertexArray(this.quad);
@@ -242,20 +245,22 @@ const MaterialManagerFX = {
     if (!first && (fresh || P.material !== this.curMat))
       this.apply(P, P.material);
     this.curMat = P.material;
-    const sid = PE_SHAPES.idOf(P.shape), det = ['Low', 'Medium', 'High'].indexOf(P.detail), key = sid + det;
+    const sid = PE_SHAPES.idOf(P.shape), det = this.detailOf ? this.detailOf(P) : ['Low', 'Medium', 'High'].indexOf(P.detail), rnd = P.lkEdge !== false, key = sid + det + rnd;
     if (!this.mesh || this.meshKey !== key) {
       if (this.mesh)
         this.mesh.dispose();
-      this.mesh = PE_SHAPES.upload(gl, PE_SHAPES.make(sid, det < 0 ? 1 : det));
+      this.mesh = PE_SHAPES.upload(gl, PE_SHAPES.make(sid, det < 0 ? 1 : det, rnd));
       this.meshKey = key;
     }
-    if (!this.env || this.env.name !== P.env) {
+    if (!this.env || this.env.name !== P.env || this.env.S !== this.roomSize(P)) {
+      const first1 = !this.env;
       if (this.env)
         this.env.dispose();
-      this.env = MM_ENV.build(P.env);
-      this.thumbs.clear();
-      this.thumbFill();
-      this.thumbLoad();
+      this.env = MM_ENV.build(P.env, this.roomSize(P));
+      if (first1) {
+        this.thumbFill();
+        this.thumbLoad();
+      }
     }
     this.info(P);
     /* on a narrow screen the fourth mode button starts off the edge: bring it into view once on entering */
@@ -280,7 +285,7 @@ const MaterialManagerFX = {
       this.el.hidden = true;
     if (this.navEl)
       this.navEl.hidden = this.shapeEl.hidden = true;
-    for (const id of ['mmLib', 'mmCat', 'mmJson', 'mmSave']) {
+    for (const id of ['mmSky', 'mmLib', 'mmCat', 'mmJson', 'mmSave']) {
       const m = document.getElementById(id);
       if (m)
         m.hidden = true;
@@ -556,7 +561,7 @@ const MaterialManagerFX = {
   },
   /* the shape with a material: back (when the material lets light through), then the picture into dst */
   drawShape(mesh, m, MU, cam, L, dst, o) {
-    const M = o.M || this.model(o.spin), needBack = m.trans > 0 || m.sss > 0, two = mesh.geo.twoSided, F = this.F || {};
+    const M = o.M || this.model(o.spin), needBack = m.trans > 0 || m.sss > 0, holes = MU.uLkC && MU.uLkC[0] > 0, two = mesh.geo.twoSided || holes, F = this.F || {};
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LESS);
     gl.depthMask(true);
@@ -584,7 +589,7 @@ const MaterialManagerFX = {
     if (!o.out)
       this.fitNow = prog !== this.p.mat;
     /* 3: a shape that covers itself (the torus) has its depth laid down first, so each pixel is shaded once */
-    const pre = F.pre && !o.out && mesh.geo.id === 'torus';
+    const pre = F.pre && !o.out && !holes && mesh.geo.id === 'torus';
     if (pre) {
       gl.colorMask(false, false, false, false);
       use(this.p.depth, { uVP: cam.VP, uM: M });
@@ -618,7 +623,13 @@ const MaterialManagerFX = {
     U.uExpo = o.expo || 1;
     use(prog, U);
     this.bindLight(prog);
+    /* a shape with holes: their edges are smoothed by the 4x samples (what is behind shows through part of a pixel) */
+    const a2c = holes && o.msaa;
+    if (a2c)
+      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     mesh.draw();
+    if (a2c)
+      gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     if (pre)
       gl.depthFunc(gl.LESS);
     return lay;
@@ -633,7 +644,7 @@ const MaterialManagerFX = {
   drawFloor(cam, L, C, m, bgMode, blur) {
     const F = this.F, E = this.env, ctr = cam.c;
     /* a see-through shape throws a paler shadow */
-    use(this.p.floor, { uVP: cam.VP, uEye: cam.eye, uObj: [ctr[0], ctr[1], ctr[2], cam.r], uSize: 30, uFloorC: E.floor, uFloorP: [22, blur, .6, 1 - .7 * m.trans * (1 - m.metal)], uBgMode: { i: bgMode }, uBgC: C.bgC, ...L.U,
+    use(this.p.floor, { uVP: cam.VP, uEye: cam.eye, uObj: [ctr[0], ctr[1], ctr[2], cam.r], uSize: 30, uFloorC: E.floor, uFloorP: [E.fade || 22, blur, .6, 1 - .7 * m.trans * (1 - m.metal)], uBgMode: { i: bgMode }, uBgC: C.bgC, ...L.U,
       uShM: C.shM, uShP: C.shP, uFast: F.uFast, uFast2: F.uFast2 });
     this.bindLight(this.p.floor);
     gl.bindVertexArray(this.quad);
@@ -670,7 +681,7 @@ const MaterialManagerFX = {
     }
     /* 1 and 17: when nothing that shows has changed for two frames, nothing is drawn and the picture on the screen stays. Only two patterns move by
        themselves (ripples, and the glow in cracks). A frame is still drawn every two seconds, in case the browser has let go of the picture. */
-    const pid = (PE_MAT_PATTERNS[m.pattern] || PE_MAT_PATTERNS.none).id, anim = !tex && (pid === 19 || ((pid === 16 || pid === 30) && m.glow > 0));
+    const pid = (PE_MAT_PATTERNS[m.pattern] || PE_MAT_PATTERNS.none).id, anim = (!tex && (pid === 19 || ((pid === 16 || pid === 30) && m.glow > 0))) || MU.uLkC[1] > 0;
     this.animWas = anim;
     if (!this.shapeReady(P, C, tex, TS.backT, now)) {
       if (!this.drawnAt)
@@ -694,13 +705,15 @@ const MaterialManagerFX = {
     /* the key light's view of the shape, into the shadow map. 4: only when that view, the shape or its turn has changed (a ball looks the same turned) */
     if (shOn) {
       const a = this.mesh.geo.id === 'sphere' ? 0 : this.spinA, K = this.shK || (this.shK = new Float64Array(16));
-      let same = F.shKeep && this.shMesh === this.mesh && this.shA === a;
+      const hk = this.holeKey(P, m, MU, tex);
+      let same = F.shKeep && this.shMesh === this.mesh && this.shA === a && this.shHole === hk;
       for (let i = 0; same && i < 16; i++)
         same = K[i] === C.shM[i];
       if (!same) {
         K.set(C.shM);
         this.shMesh = this.mesh;
         this.shA = a;
+        this.shHole = hk;
         target(this.sh);
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LESS);
@@ -709,13 +722,18 @@ const MaterialManagerFX = {
         gl.disable(gl.CULL_FACE);
         gl.enable(gl.POLYGON_OFFSET_FILL);
         gl.polygonOffset(2, 4);
-        use(this.p.depth, { uVP: C.shM, uM: M });
-        this.mesh.draw();
+        if (!hk || !this.holeShadow(P, m, MU, tex, C, M)) {
+          use(this.p.depth, { uVP: C.shM, uM: M });
+          this.mesh.draw();
+          if (hk)
+            this.shHole = 'wait';
+        }
         gl.disable(gl.POLYGON_OFFSET_FILL);
       }
     }
-    const bgMode = P.backdrop === 'Plain' ? 1 : 0, blur = P.backdrop === 'Room, sharp' ? 0 : .42, floorOn = P.floor && cam.eye[1] > .02;
-    const O = { spin: this.spinA, M, back: TS.backT, shM: C.shM, shP: C.shP, tex, S: P, rec: C.rec };
+    const bgMode = this.skyMode(P), blur = .42, floorOn = P.floor && cam.eye[1] > .02;
+    const O = { spin: this.spinA, M, back: TS.backT, shM: C.shM, shP: C.shP, tex, S: P, rec: C.rec, msaa: !!ms, main: 1 };
+    this.before(P, C, MU, tex, O, w, h);
     let lay;
     target(dst);
     gl.disable(gl.BLEND);
@@ -759,10 +777,11 @@ const MaterialManagerFX = {
       gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-      pass(PP.blit, { uSrc: rt.T[0] }, out);
+      this.finalBlit(P, rt, out);
     }
-    else
+    else {
       pass(this.fxaa, { uSrc: rt.T[0], uTx: [1 / w, 1 / h] }, out);
+    }
     gl.bindVertexArray(quadVAO);
     gl.cullFace(gl.BACK);
     this.stat = `${this.mesh.geo.tris} triangles · ${2 + shOn + (m.trans > 0 || m.sss > 0 ? 1 : 0)} passes · ${ms ? 'MSAA ' + ms.n + 'x' : 'FXAA'}${tex ? ' · baked ' + tex.res + ' px' : ''}${this.layNow ? ' · ' + this.layNow : ''}` +
@@ -1012,6 +1031,9 @@ const MaterialManagerFX = {
 .mmBar{position:fixed;z-index:3;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:#111218d9;border:1px solid var(--line);box-shadow:0 4px 18px #0008;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #mmNav{transform:translateX(-50%)}
 #mmNav button[data-fav]{min-width:44px;font-size:20px;color:#cfcbc5}#mmNav button[data-fav].on{color:var(--acc)}#mmNav button[data-lib]{min-width:78px}#mmNav{touch-action:none}
+#mmNav button[data-sky]{min-width:44px;color:#cfcbc5;padding:0;display:flex;align-items:center;justify-content:center}
+#mmSky .mmc img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block;margin:0 0 6px}#mmSky .mmc{padding:6px}#mmSky .mmc.on{border-color:var(--acc)}
+.mmFoc{display:flex;align-items:center;gap:12px;margin:4px 0 14px;color:#cfcbc5}.mmFoc input{flex:1;height:32px;accent-color:var(--acc)}
 #mmInfo b{pointer-events:auto;touch-action:none}
 #mmFind{width:100%;box-sizing:border-box;margin:0 0 12px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0d12;color:#fff;font:500 16px Inter,system-ui,sans-serif}
 #mmNone{margin:6px 2px;color:#a9a59f;font-size:13px}#mmNone:empty{display:none}

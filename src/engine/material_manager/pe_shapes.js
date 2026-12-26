@@ -56,7 +56,7 @@ const PE_SHAPES = {
       idx: n > 65535 ? new Uint32Array(A.idx) : new Uint16Array(A.idx), verts: n, tris: A.idx.length / 3, centre, radius: r, size: [1, 1], wrap: [false, false], base: [1, 1], near: r + .2, twoSided: false, ...extra };
   },
   sphere(detail = 1) {
-    const nu = [32, 64, 128][detail], nv = nu / 2, A = this._acc(), R = 1;
+    const nu = [32, 64, 128, 256][detail], nv = nu / 2, A = this._acc(), R = 1;
     for (let j = 0; j <= nv; j++)
       for (let i = 0; i <= nu; i++) {
         const th = j / nv * Math.PI, ph = i / nu * Math.PI * 2, st = Math.sin(th), n = [st * Math.cos(ph), Math.cos(th), st * Math.sin(ph)];
@@ -71,7 +71,7 @@ const PE_SHAPES = {
   },
   /* a ring standing upright (its hole faces the viewer), so both the outside and the inside curve show */
   torus(detail = 1) {
-    const nu = [48, 96, 160][detail], nv = [16, 32, 56][detail], A = this._acc(), R = .78, r = .34;
+    const nu = [48, 96, 160, 288][detail], nv = [16, 32, 56, 96][detail], A = this._acc(), R = .78, r = .34;
     for (let j = 0; j <= nv; j++)
       for (let i = 0; i <= nu; i++) {
         const u = i / nu * Math.PI * 2, v = j / nv * Math.PI * 2, cu = Math.cos(u), su = Math.sin(u), cv = Math.cos(v), sv = Math.sin(v);
@@ -86,7 +86,7 @@ const PE_SHAPES = {
   },
   /* the "square": a cube; bevel rounds its edges a little so they catch a highlight the way a real edge does (0 = razor sharp) */
   cube(detail = 1, bevel = .06) {
-    const n = bevel > 0 ? [6, 10, 16][detail] : 1, A = this._acc(), h = .8, inner = h - bevel;
+    const n = bevel > 0 ? [6, 10, 16, 16][detail] : 1, A = this._acc(), h = .8, inner = h - bevel;
     const F = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
     /* grid lines bunch up at the rounded edge, so the bevel is smooth and the flat middle stays two triangles wide */
     const line = k => {
@@ -134,7 +134,7 @@ const PE_SHAPES = {
   },
   /* a flat sheet standing up, leaning back a little: the swatch you would hold up to the light. Both sides are drawn */
   plane(detail = 1) {
-    const n = [1, 8, 24][detail], A = this._acc(), w = 1, lean = .26, c = Math.cos(lean), s = Math.sin(lean);
+    const n = [1, 8, 24, 24][detail], A = this._acc(), w = 1, lean = .26, c = Math.cos(lean), s = Math.sin(lean);
     for (let j = 0; j <= n; j++)
       for (let i = 0; i <= n; i++) {
         const x = (i / n * 2 - 1) * w, y = j / n * 2 * w;
@@ -147,9 +147,61 @@ const PE_SHAPES = {
       }
     return this._done('plane', A, { size: [2 * w, 2 * w], base: [2 * w, 2 * w], near: .5, twoSided: true });
   },
-  make(id, detail = 1) {
+  /* the same pyramid with its edges and corners rounded (radius b): every edge catches a line of light, as real ones do. Each face is a flat middle, a
+     strip along each edge as far as half way round to the next face, and a patch at each corner; neighbours meet at the same points, so there are no gaps */
+  pyramidRound(detail = 1, r = .045) {
+    const A = this._acc(), b = .85, H = 1.35, L = Math.hypot(b, H), K = [2, 4, 6, 8][detail], ny = b / L, nz = H / L, d = b * H / L;
+    const ya = (d - r) / ny, c = (d - r - ny * r) / nz, add = (p, n, k) => [p[0] + n[0] * k, p[1] + n[1] * k, p[2] + n[2] * k], nrm = v => {
+      const l = Math.hypot(v[0], v[1], v[2]);
+      return v.map(x => x / l);
+    };
+    const mixN = (p, q, t) => nrm(p.map((x, i) => x + (q[i] - x) * t)), top = [0, ya, 0], C = [[-c, r, c], [c, r, c], [c, r, -c], [-c, r, -c]], N = [[0, ny, nz], [nz, ny, 0], [0, ny, -nz], [-nz, ny, 0]], D = [0, -1, 0];
+    const faces = [];
+    for (let k = 0; k < 4; k++) {
+      const l = (k + 3) % 4, n = (k + 1) % 4, t = nrm([C[n][0] - C[k][0], 0, C[n][2] - C[k][2]]);
+      /* the corners in order, and the face on the other side of the edge that starts at each */
+      faces.push({ n: N[k], t, v: [C[k], C[n], top], o: [D, N[n], N[l]], vn: [nrm([N[k][0] + D[0] + N[l][0], N[k][1] + D[1] + N[l][1], N[k][2] + D[2] + N[l][2]]), nrm([N[k][0] + N[n][0], N[k][1] + D[1] + N[n][1], N[k][2] + N[n][2]]), [0, 1, 0]],
+        uv: p => [(p[0] * t[0] + p[2] * t[2]) / (2 * b) + .5, p[1] / H * L / (2 * b)] });
+    }
+    faces.push({ n: D, t: [1, 0, 0], v: [C[0], C[3], C[2], C[1]], o: [N[3], N[2], N[1], N[0]], vn: [0, 3, 2, 1].map(k => nrm([N[k][0] + N[(k + 3) % 4][0], N[k][1] + N[(k + 3) % 4][1] - 1, N[k][2] + N[(k + 3) % 4][2]])), uv: p => [p[0] / (2 * b) + .5, p[2] / (2 * b) + .5] });
+    for (const f of faces) {
+      const put = (p, n) => {
+        const q = add(p, n, r), k = f.t[0] * n[0] + f.t[1] * n[1] + f.t[2] * n[2];
+        return A.v(q, n, nrm([f.t[0] - n[0] * k, f.t[1] - n[1] * k, f.t[2] - n[2] * k]), f.uv(q), f.n === D ? -1 : 1);
+      };
+      const m = f.v.length, mid = f.o.map(o => mixN(f.n, o, .5)), mids = f.v.map(p => put(p, f.n));
+      A.idx.push(mids[0], mids[1], mids[2]);
+      if (m === 4)
+        A.idx.push(mids[0], mids[2], mids[3]);
+      for (let i = 0; i < m; i++) {
+        const j = (i + 1) % m, h = (i + m - 1) % m;
+        let a0 = mids[i], a1 = mids[j];
+        for (let s = 1; s <= K; s++) {
+          const n = mixN(f.n, mid[i], s / K), b0 = put(f.v[i], n), b1 = put(f.v[j], n);
+          A.quad(a0, b0, b1, a1);
+          a0 = b0;
+          a1 = b1;
+        }
+        /* the corner: from the face's own direction towards the corner's */
+        const g = [];
+        for (let y = 0; y <= K; y++)
+          for (let x = 0; x <= K; x++)
+            g.push(put(f.v[i], mixN(mixN(f.n, mid[h], x / K), mixN(mid[i], f.vn[i], x / K), y / K)));
+        for (let y = 0; y < K; y++)
+          for (let x = 0; x < K; x++) {
+            const q = y * (K + 1) + x;
+            A.quad(g[q], g[q + 1], g[q + K + 2], g[q + K + 1]);
+          }
+      }
+    }
+    return this._done('pyramid', A, { size: [2 * b, 2 * b], base: [2 * b, 2 * b], near: 1.4 });
+  },
+  /* detail 3 is finer still, for a round outline when the shape fills the screen (Finish: rounder outline). round: rounded edges on the pyramid */
+  make(id, detail = 1, round = false) {
     id = this.idOf(id);
-    detail = Math.max(0, Math.min(2, detail | 0));
+    detail = Math.max(0, Math.min(3, detail | 0));
+    if (id === 'pyramid' && round)
+      return this.pyramidRound(detail);
     return id === 'torus' ? this.torus(detail) : id === 'cube' ? this.cube(detail) : id === 'pyramid' ? this.pyramid() : id === 'plane' ? this.plane(detail) : this.sphere(detail);
   },
   /* how many times something `tile` metres across repeats over the shape (or: `raw` repeats, made to fit): a whole number (a multiple of `mult`)

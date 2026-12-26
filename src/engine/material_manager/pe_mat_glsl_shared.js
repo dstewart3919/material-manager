@@ -64,7 +64,7 @@ const PE_MAT_GLSL = (() => {
   const head = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube; precision highp sampler2DShadow;
 uniform vec4 uFast,uFast2;
-`;
+${MM_LOOK_GLSL.decl}`;
   /* uFast  = shadow: four probes first; relief shadow: fewer, wider reads; relief: cone-map jumps; layered noise: layers finer than a pixel left out
      uFast2 = occlusion and roughness read from the colour and normal maps' fourth channels; relief steps limited by the pixels the ray crosses;
     (for measuring) the picture is the count of relief steps
@@ -299,6 +299,7 @@ vec2 mmPom(vec2 uv,vec3 V,out float dh){
   vec2 dv=V.xy/max(V.z,.15)*mmDep; float R=length(dv);                 /* how far the ray moves across the map on its way to the bottom */
   if(uFast2.y>.5) n=min(n,max(4.,ceil(R*uTex.z/mmPx*2.)));             /* never more than two steps for each pixel it crosses (mmPx: texels a pixel, the finer way) */
   float ld=1./n; vec2 du=dv/n, c=uv; float cur=0., d=dh;
+  if(LK_JIT){ float j=.02+.96*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); c-=du*j; cur=ld*j; d=1.-mmHt(c); }   /* each pixel starts part of a step in: no step lines */
   for(int i=0;i<200;i++){ if(cur>=d||float(i)>=n) break; float m=1.;
     /* the first two steps may be long ones: as many whole steps as the cone map says are clear, so the same points are tested as without it */
     if(uFast.z>.5&&i<2&&mmLod<2.){ vec2 cn=textureLod(uTCone,c,0.).rg; float g=(1.-cur)-floor(cn.g*255.+.5)*uCone.y, c0=cn.r*uCone.x;
@@ -320,7 +321,7 @@ float mmPomSh(vec2 uv,float h0,vec3 L){
     if(df>0.) s=max(s,df*uPom.w*(1.-float(i)/n)); p+=du; hh+=dh; }
   return 1.-clamp(s,0.,1.); }
 /* one lay of the maps (weight w): where the view ray lands, then colour, normal, occlusion, roughness, self-shadow and puddle there */
-struct MMS{ vec3 alb; vec3 n; float ao; float ro; float sh; float wet; };
+struct MMS{ vec3 alb; vec3 n; float ao; float ro; float sh; float wet; float h; };
 void mmLay(inout MMS S,float w,vec2 uv,vec2 gx,vec2 gy,vec3 T,vec3 B,vec3 Ng,vec3 V,vec3 L){
   mmGX=gx; mmGY=gy; float lod=log2(max(length(gx),length(gy))*uTex.z+1e-8);
   mmLod=lod; mmPx=max(min(length(gx),length(gy))*uTex.z,1e-4); mmFk=1.-smoothstep(uTex.w,uTex.w+1.5,lod); mmDep=uTex.x*mmFk;   /* the relief fades out where the height map is seen small */
@@ -332,7 +333,7 @@ void mmLay(inout MMS S,float w,vec2 uv,vec2 gx,vec2 gy,vec3 T,vec3 B,vec3 Ng,vec
   if(uPom.w>0.&&uPom.x>1.5){ vec3 Lt=normalize(vec3(dot(L,T),dot(L,B),dot(L,Ng))); if(Lt.z>0.) sh=mmPomSh(t,1.-dh,Lt); }
   float wet=uWet.x>0.?smoothstep(1.-uWet.x-.012,1.-uWet.x+.002,dh):0.;
   a*=uTint*(1.-min(.55,(1.-m2.r)*uCav));                              /* crevices a little darker, as scanned textures have them */
-  S.alb+=a*w; S.n+=normalize(T*tn.x+B*tn.y+Ng*tn.z)*w; S.ao+=clamp(1.-(1.-m2.r)*uWet.w,0.,1.)*w; S.ro+=m2.g*w; S.sh+=sh*w; S.wet+=wet*w; }
+  S.alb+=a*w; S.n+=normalize(T*tn.x+B*tn.y+Ng*tn.z)*w; S.ao+=clamp(1.-(1.-m2.r)*uWet.w,0.,1.)*w; S.ro+=m2.g*w; S.sh+=sh*w; S.wet+=wet*w; S.h+=(1.-dh)*w; }
 `;
   /* ---- the light: environment, key light, shadow ---- */
   const light = `
@@ -354,6 +355,14 @@ float mmShadow(vec3 P,vec3 N){ if(uShP.x<.5) return 1.;
     for(int i=0;i<12;i++){ if(i==1||i==4||i==6||i==10) continue; lit+=texture(uSh,vec3(q.xy+pk[i]*r,zc)); }
     return lit/12.; }
   for(int i=0;i<12;i++) lit+=texture(uSh,vec3(q.xy+pk[i]*r,zc)); return lit/12.; }
+`;
+  /* the floor as a smooth surface sees it: its colour, its light and the shape's shadow at the spot the reflected ray lands on (one shadow read) */
+  const ground = `
+uniform vec4 uGndC,uGndP;
+vec3 mmEnvP(vec3 P,vec3 d,float r){ vec3 e=mmEnv(d,r); if(uGndC.a<.5||d.y>-.004) return e;
+  vec2 q=P.xz+d.xz*(max(P.y,0.)/-d.y); float R=length(q), k=smoothstep(uGndP.x,uGndP.x*.3,R)*smoothstep(0.,.04+r*.7,-d.y); if(k<=0.) return e;
+  float sh=1.; if(uShP.x>.5){ vec4 s=uShM*vec4(q.x,.012,q.y,1.); vec3 v=s.xyz/s.w*.5+.5; if(v.x>0.&&v.x<1.&&v.y>0.&&v.y<1.&&v.z<1.) sh=texture(uSh,vec3(v.xy,v.z-.0012)); }
+  float oc=1.-.6*exp(-R*R*1.6); return mix(e,uGndC.rgb*(mmIrr(vec3(0.,1.,0.))*oc+uKeyC*max(uKeyD.y,0.)*sh*.3183099),k); }
 `;
   const brdf = `
 float mmD(float a,float nh){ float a2=a*a, d=nh*nh*(a2-1.)+1.; return a2/(3.14159265*d*d+1e-7); }
@@ -378,21 +387,22 @@ void main(){ vec4 w=uM*vec4(aP,1.); vP=w.xyz; mat3 m=mat3(uM); vN=m*aN; vNo=aN; 
 uniform mat4 uVP,uM; uniform vec3 uEye; uniform vec2 uRes; uniform vec4 uMap;
 uniform vec3 uBase,uBase2; uniform vec4 uSurf,uSurf2,uCoat,uSheen,uSss,uTrans,uAbsorb,uEmit,uFx;
 uniform int uTexOn,uBackOn,uOut; uniform sampler2D uBack; uniform float uExpo;
-${noise}${pattern}${pom}${light}${brdf}
+${noise}${pattern}${pom}${light}${ground}${brdf}${MM_LOOK_GLSL.mat}
 vec3 mmBump(vec3 N,float h){ vec3 dx=dFdx(vP), dy=dFdy(vP); float hx=dFdx(h), hy=dFdy(h);
   vec3 r1=cross(dy,N), r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-g); }
 /* Fresnel, with the thin film's colours mixed in when the material has one */
 vec3 mmFr(vec3 f0,float c){ vec3 F=f0+(1.-f0)*pow(1.-c,5.);
+  if(uFx.y>0.&&LK_FILM) return mix(F,mmFilmC(F,f0,c,uFx.z),uFx.y);
   if(uFx.y>0.) F=mix(F,mmFilm(c,uFx.z)*(.45+.55*pow(1.-c,3.)),uFx.y); return F; }
 /* light that went through the shape: in at the front (bent by ior), out at the back (bent again, or bounced inside if it cannot leave) */
 vec3 mmThrough(vec3 N,vec3 V,float ior,float rough,out float d){
-  d=.03; if(uAbsorb.a>.5) return mmEnv(-V,rough);
+  d=.03; if(uAbsorb.a>.5) return mmEnvP(vP,-V,rough);
   vec3 t1=refract(-V,N,1./ior), N2=-N;
   if(uBackOn==1){ vec4 bk=texture(uBack,gl_FragCoord.xy/uRes); float df=length(uEye-vP);
     if(bk.a>0.){ d=max(bk.a-df,.03); N2=normalize(bk.xyz);
       vec4 c2=uVP*vec4(vP+t1*d,1.); vec4 b2=texture(uBack,c2.xy/c2.w*.5+.5); if(b2.a>0.) N2=normalize(b2.xyz); } }
   vec3 t2=refract(t1,-N2,ior); if(dot(t2,t2)<.01) t2=reflect(t1,-N2);
-  return mmEnv(t2,rough); }
+  return mmEnvP(vP+t1*d,t2,rough); }
 /* a direction lying in the surface, as near to d as the surface allows */
 vec3 mmFlatT(vec3 d,vec3 N){ vec3 t=d-N*dot(d,N); return t*inversesqrt(max(dot(t,t),1e-8)); }
 void main(){
@@ -416,17 +426,22 @@ void main(){
         pt.h=a.h*tw.x+b.h*tw.y+c.h*tw.z; pt.m=a.m*tw.x+b.m*tw.y+c.m*tw.z; pt.v=a.v*tw.x+b.v*tw.y+c.v*tw.z;
         pt.t=tw.x>tw.y&&tw.x>tw.z?a.t:tw.y>tw.z?b.t:c.t; T0=mmFlatT(TX*tw.x+TY*tw.y+TZ*tw.z,Ng); B0=cross(Ng,T0); } }
     else pt=mmPattern(vO); }
+  float hole=0.; if(LK_HOLE&&uTexOn!=1){ hole=pt.m; pt.m=0.; if(hole>.98) discard; }
   vec3 base=mix(uBase,uBase2,pt.m)*pt.v; float rough=mix(uSurf.y,uSurf2.x,pt.m), metal=mix(uSurf.x,uSurf2.y,pt.m), ao=1., psh=1., wet=0.; vec3 N=Ng;
   float gz=smoothstep(.03,.32,dot(Ng,V)); /* bumps fade out towards the silhouette, where a bump worked out from screen neighbours goes wild */
   vec3 hot=vec3(0.);
   if(uTexOn==1){ /* the baked maps */
-    MMS S; S.alb=vec3(0.); S.n=vec3(0.); S.ao=0.; S.ro=0.; S.sh=0.; S.wet=0.;
+    MMS S; S.alb=vec3(0.); S.n=vec3(0.); S.ao=0.; S.ro=0.; S.sh=0.; S.wet=0.; S.h=0.;
     if(!tri) mmLay(S,1.,uvm,gmx,gmy,T0,B0,Ng,V,uKeyD);
     else {
+      if(LK_HJOIN){ vec3 t2=clamp((an-(max(an.x,max(an.y,an.z))-.24))/.24,0.,1.);   /* where two lays meet the higher one shows: stones stay whole */
+        if(max(t2.x,max(t2.y,t2.z))>=1.&&t2.x+t2.y+t2.z>1.001){ vec3 hh=vec3(-9.); if(t2.x>0.) hh.x=t2.x*1.5+textureGrad(uTH,pX,dOx.zy,dOy.zy).r; if(t2.y>0.) hh.y=t2.y*1.5+textureGrad(uTH,pY,dOx.xz,dOy.xz).r;
+          if(t2.z>0.) hh.z=t2.z*1.5+textureGrad(uTH,pZ,dOx.xy,dOy.xy).r; tw=max(hh-(max(hh.x,max(hh.y,hh.z))-.2),0.)*step(1e-5,t2)*min(t2*8.,1.); tw/=max(tw.x+tw.y+tw.z,1e-5); } }
       if(tw.x>0.) mmLay(S,tw.x,pX,vec2(-sg.x*dOx.z,dOx.y),vec2(-sg.x*dOy.z,dOy.y),TX,BX,Ng,V,uKeyD);
       if(tw.y>0.) mmLay(S,tw.y,pY,vec2(dOx.x,-sg.y*dOx.z),vec2(dOy.x,-sg.y*dOy.z),TY,BY,Ng,V,uKeyD);
       if(tw.z>0.) mmLay(S,tw.z,pZ,vec2(sg.z*dOx.x,dOx.y),vec2(sg.z*dOy.x,dOy.y),TZ,BZ,Ng,V,uKeyD); }
     base=S.alb; rough=clamp(S.ro,.03,1.); psh=S.sh; wet=S.wet; metal=uSurf2.z; N=normalize(S.n);
+    if(LK_HOLE){ hole=1.-smoothstep(uLkC.x*.5-.08,uLkC.x*.5+.08,textureGrad(uTH,uvm,gmx,gmy).r); if(hole>.98) discard; }
     ao=mix(S.ao,1.,uSss.a*.7);                                   /* light under the surface fills the hollows (snow, wax, marble) */
     hot=base*smoothstep(.03,.15,base.r-base.b*2.)*3.;            /* where the colour map itself is red-hot */
     /* a fine grain that only shows close up, where the maps run out of detail (rough surfaces only) */
@@ -436,6 +451,11 @@ void main(){
     /* water: puddles in the low parts lie flat, dark and smooth; rain darkens and smooths everything a little */
     N=normalize(mix(N,Ng,wet)); base*=mix(1.,.6,uWet.y)*mix(1.,.42,wet); rough=mix(rough*mix(1.,.45,uWet.y),.03,wet); }
   if(uTexOn!=1&&uPat!=0&&uFx.w>0.) N=normalize(mix(Ng,mmBump(Ng,pt.h*uFx.w*.03),gz));
+  if(LK_VARY) base*=1.+uLkA.z*(mmN(vO*1.25+3.)*.6+mmN(vO*2.9+8.)*.4-.5)*vec3(.62,.56,.46);
+  if(LK_SKIN){ float px=max(length(dFdx(vO)),length(dFdy(vO))), k=1.-smoothstep(.004,.014,px); if(k>0.){ float po=smoothstep(.62,.9,mmN(vO*150.));   /* pores, and skin that is oilier in places */
+      N=normalize(mix(N,mmBump(N,-po*.0013*k),gz)); rough*=1.+.35*po*k; } rough*=.82+.4*mmN(vO*4.+2.); }
+  if(LK_WEAR) mmWear(vO,vUv,uTexOn==1?clamp(ao,0.,1.):pt.h,ao,Ng.y,base,rough,metal);
+  float smC=0.; if(LK_SMUDGE){ vec3 sm=mmSmudge(vO,abs(vNo),Ng.y)*uLkA.y; smC=sm.x; rough+=(sm.x+sm.y*.12)*(1.-rough); if(uTrans.x<=0.){ base=mix(base,vec3(.42,.4,.37),sm.z*.16); metal*=1.-.16*sm.z; rough=mix(rough,.8,sm.z*.12); } }
   vec3 Nb=N; if(dot(pt.n,pt.n)>0.) Nb=normalize(N+(T0*pt.n.x+B0*pt.n.y)*gz);
   rough=clamp(rough,.02,1.);
   vec3 ao3=vec3(ao); float fine=uCoat.z;                        /* 1: the finer light sums below */
@@ -455,11 +475,13 @@ void main(){
       spec=Fh*mmDa(at,ab,dot(T,H),dot(B,H),nh)*mmVa(at,ab,dot(T,V),dot(B,V),dot(T,L),dot(B,L),nv,nl); }
     else spec=Fh*mmD(a,nh)*mmVis(a,nv,nl); }
   float kd=1.-max(Fv.r,max(Fv.g,Fv.b));
-  vec3 body=E*dif*.3183099*kd+dif*mmIrr(Nb)*ao3*kd;
+  vec3 body=E*dif*.3183099*kd*(LK_ROUGH?mmRough(rough,nl,nv,dot(L,V)):1.)+dif*mmIrr(Nb)*ao3*kd;
   /* light under the surface: wraps past the shadow line and shines through thin parts */
   if(uSss.a>0.){ float w=uSss.a*(1.-metal); float wrap=max((dot(Nb,L)+.6)/1.6,0.);
     vec3 thru=uSss.rgb*exp(-thick*2.2*(1.05-uSss.rgb));
-    body=mix(body,dif*kd*(uKeyC*sh*mix(nl,wrap,.7)*.3183099*mix(vec3(1.),uSss.rgb,.35*(1.-nl))+mmIrr(Nb)*ao),w);
+    if(LK_SKIN){ vec3 ws=vec3(.5,.2,.12), wl=max((vec3(dot(mix(Nb,Ng,.6),L),dot(mix(Nb,Ng,.25),L),dot(Nb,L))+ws)/(1.+ws),0.); wl*=mix(wl,vec3(1.),.35);   /* red light travels furthest in skin: a warm edge to every shadow */
+      body=mix(body,dif*kd*(uKeyC*psh*(uFast2.w>.5?1.:mix(sh,1.,.25))*wl*.3183099+mmIrr(normalize(mix(Nb,Ng,.5)))*mix(vec3(ao),vec3(1.),vec3(.45,.15,.1))),w); }
+    else body=mix(body,dif*kd*(uKeyC*sh*mix(nl,wrap,.7)*.3183099*mix(vec3(1.),uSss.rgb,.35*(1.-nl))+mmIrr(Nb)*ao),w);
     body+=w*dif*thru*(uKeyC*(max(dot(-Nb,L),0.)*.5+.5*pow(max(dot(V,-L),0.),3.))*.3183099+mmIrr(-Nb)*.45); }
   vec3 col=body;
   /* see-through: what is behind, bent, tinted by the distance inside; colours split a little in gems */
@@ -477,39 +499,45 @@ void main(){
   vec3 Rr=reflect(-V,Nr);
   if(fine>.5){ vec3 ms=1.+f0*(1./max(dfg.x+dfg.y,.2)-1.); Fe*=ms; spec*=ms;   /* rough metal: the light that bounces twice is put back */
     float hz=clamp(1.+1.3*dot(Rr,Ng),0.,1.); so*=hz*hz; }                     /* no reflection from below the surface */
-  col+=mmEnv(Rr,rough)*Fe*so+E*spec*uKeySpec;
+  col+=mmEnvP(vP,Rr,rough)*Fe*so+E*spec*uKeySpec;
   /* cloth sheen */
   if(uSheen.r+uSheen.g+uSheen.b>0.) col+=(E*uSheen.rgb*mmDc(clamp(uSheen.a,.07,1.),nh)*mmVn(nv,nl)+mmIrr(Nb)*uSheen.rgb*pow(1.-nv,3.)*.7*ao)*(1.-wet);
   /* clear coat: its own sharp reflection on the smooth top surface; what is underneath loses that much light */
-  if(uCoat.x>0.){ float ca=max(uCoat.y*uCoat.y,.0015), cv=max(dot(N,V),1e-4), cl=max(dot(N,L),0.), ch=max(dot(N,H),0.);
+  if(uCoat.x>0.){ float cR=min(uCoat.y+smC,1.), ca=max(cR*cR,.0015), cv=max(dot(N,V),1e-4), cl=max(dot(N,L),0.), ch=max(dot(N,H),0.);
     float Fc=(.04+.96*pow(1.-vh,5.))*uCoat.x, Fce=(.04+.96*pow(1.-cv,5.))*uCoat.x;
-    col=col*(1.-Fce)+uKeyC*cl*sh*Fc*mmD(ca,ch)*mmVis(ca,cv,cl)*uKeySpec+mmEnv(reflect(-V,N),uCoat.y)*Fce; }
+    col=col*(1.-Fce)+uKeyC*cl*sh*Fc*mmD(ca,ch)*mmVis(ca,cv,cl)*uKeySpec+mmEnvP(vP,reflect(-V,N),cR)*Fce; }
+  if(LK_GLINT) col+=uKeyC*sh*smoothstep(0.,.15,nl)*uLkB.w*mmGlint(vO,Ng,H)*mix(vec3(1.),base*1.5,metal*.7+.2);
   /* glow: uEmit.a 0 all over, 1 in the pattern's cracks, 2 where the second colour is not. Under baked maps a masked glow follows the map's
      own hot colours instead (lava), as strong as the material's glow. */
-  if(uTexOn==1&&uEmit.a>.5) col+=hot*dot(uEmit.rgb,vec3(.5));
-  else col+=uEmit.rgb*(uEmit.a<.5?1.:uEmit.a<1.5?pt.e:1.-pt.m);
+  vec3 lum=uTexOn==1&&uEmit.a>.5?hot*dot(uEmit.rgb,vec3(.5)):uEmit.rgb*(uEmit.a<.5?1.:uEmit.a<1.5?pt.e:1.-pt.m); if(LK_FLOW) lum*=mmFlow(vO,uPatP.w); col+=lum;
   if(uOut==1){ col*=uExpo; col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.); col=pow(col,vec3(1./2.2)); }
   if(uFast2.z>.5) col=vec3(mmIt);                               /* for measuring: the picture is the number of relief steps taken */
-  o=vec4(col,1.); }`;
+  o=vec4(col,uOut==1?1.:1.+max(lum.r,max(lum.g,lum.b))); if(LK_HOLE&&hole>0.) o.a=1.-hole; }`; /* fourth channel: 1 + how much of this is the surface's own light (mm_sky.js: bloom) */
   /* the floor: a matte studio floor that takes the key light's shadow and a soft contact shade, and fades into the backdrop */
-  const floorFs = head + `in vec3 vP; out vec4 o; uniform vec3 uEye,uFloorC; uniform vec4 uObj,uFloorP; uniform int uBgMode; uniform vec3 uBgC;
+  const floorFs = head + `in vec3 vP; out vec4 o; uniform vec3 uEye,uFloorC; uniform vec4 uObj,uFloorP; uniform int uBgMode; uniform vec3 uBgC,uGlowC; uniform vec4 uGndP; uniform samplerCube uSky;
 ${light}
-vec3 mmBg(vec3 d){ return uBgMode==1?uBgC*(.55+.45*smoothstep(-.3,.6,d.y)):mmEnv(d,uFloorP.y); }
+vec3 mmBg(vec3 d){ return uBgMode==0?texture(uSky,mmRot(d)).rgb*uEnvI:uBgMode==1?uBgC*(.55+.45*smoothstep(-.3,.6,d.y)):mmEnv(d,uFloorP.y); }
 void main(){ vec3 V=normalize(uEye-vP), N=vec3(0.,1.,0.); float sh=mix(1.,mmShadow(vP,N),uFloorP.w), nl=max(uKeyD.y,0.);
   vec3 D=uObj.xyz-vP; float d=length(D); float occ=clamp(uObj.w*uObj.w/max(d*d,1e-3),0.,1.)*max(D.y/d,0.);
-  float ao=1.-uFloorP.z*occ; vec3 col=uFloorC*(mmIrr(N)*ao+uKeyC*nl*sh*.3183099);
+  float ao=1.-uFloorP.z*occ; vec3 col=uFloorC*(uGlowC*occ*1.6+mmIrr(N)*ao+uKeyC*nl*sh*.3183099);
   float fr=.04+.96*pow(1.-max(V.y,0.),5.); col+=mmEnv(reflect(-V,N),.6)*fr*.3*ao;
   float k=smoothstep(uFloorP.x,uFloorP.x*.3,length(vP.xz-uObj.xz)); o=vec4(mix(mmBg(-V),col,k),1.); }`;
   const floorVs = head + `layout(location=0) in vec2 aPos; uniform mat4 uVP; uniform vec4 uObj; uniform float uSize; out vec3 vP;
 void main(){ vP=vec3(aPos.x*uSize+uObj.x,0.,aPos.y*uSize+uObj.z); gl_Position=uVP*vec4(vP,1.); }`;
   /* the backdrop: the environment (blurred or sharp), or a plain colour */
-  const bgFs = head + `in vec2 vUv; out vec4 o; uniform mat4 uIVP; uniform vec3 uEye,uBgC; uniform int uBgMode; uniform float uBgBlur;
+  const bgFs = head + `uniform samplerCube uSky; in vec2 vUv; out vec4 o; uniform mat4 uIVP; uniform vec3 uEye,uBgC; uniform int uBgMode; uniform float uBgBlur;
 ${light}
 void main(){ vec4 p=uIVP*vec4(vUv*2.-1.,1.,1.); vec3 d=normalize(p.xyz/p.w-uEye);
-  o=vec4(uBgMode==1?uBgC*(.55+.45*smoothstep(-.3,.6,d.y)):mmEnv(d,uBgBlur),1.); }`;
+  o=vec4(uBgMode==0?texture(uSky,mmRot(d)).rgb*uEnvI:uBgMode==1?uBgC*(.55+.45*smoothstep(-.3,.6,d.y)):mmEnv(d,uBgBlur),1.); }`;
   /* the back of the shape: which way it faces and how far away it is (the see-through and subsurface maths read this) */
   const backFs = head + `in ${vary}in vec4 vT; in vec2 vUv; out vec4 o; uniform vec3 uEye;
 void main(){ o=vec4(normalize(vN),length(uEye-vP)); }`;
   const depthFs = head + `in ${vary}in vec4 vT; in vec2 vUv; out vec4 o; void main(){ o=vec4(1.); }`;
-  return { head, noise, pattern, pom, light, brdf, vs, fs, floorVs, floorFs, bgFs, backFs, depthFs, lib: noise + pattern + pom + light + brdf };
+  /* the finish (mm_look_glsl_shared.js): the floor for one room, the fuzz, the shadow map with holes, light through glass */
+  const K = MM_LOOK_GLSL, fzHead = head + 'uniform int uTexOn; uniform vec4 uMap,uFz,uSheen,uSurf2; uniform vec3 uEye,uBase,uBase2;\n' + noise + pattern;
+  const gl0 = (a, b) => K.mat.slice(K.mat.indexOf(a), K.mat.indexOf(b));
+  const look = { floorFs: floorFs.slice(0, floorFs.indexOf('void main')).replace('uniform int uBgMode;', 'uniform int uBgMode; const int uKind=0;').replace(light, noise + light + gl0('/* one size of glitter', '/* glow that moves')) + K.floor,
+    shellVs: head + K.shellVs, shellFs: fzHead + 'in vec3 vP,vN,vO,vNo; in vec2 vUv; in float vH; out vec4 o; uniform sampler2D uTAlb; uniform vec3 uTint;\n' + light + K.shellFs,
+    holeFs: fzHead + 'in vec4 vT; in vec2 vUv; out vec4 o; uniform sampler2D uTH;\n' + K.holeFs, lmapVs: head + K.lmapVs, lmapFs: head + K.lmapFs, splatVs: head + K.splatVs, splatFs: head + K.splatFs };
+  return { look, head, noise, pattern, pom, light, brdf, vs, fs, floorVs, floorFs, bgFs, backFs, depthFs, lib: noise + pattern + pom + light + brdf };
 })();

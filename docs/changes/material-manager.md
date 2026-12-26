@@ -212,3 +212,63 @@ Measured on the software renderer, back to back, 8 materials: all picture settin
 Checked with real touches at 390 by 800: every feature above, a forced loss of graphics (page came back with its settings), and the cap (60 full, 30 capped, in a small window). The background shader path was checked with a stand-in for the browser feature, which this test browser lacks. Interface walk-through passes; Game Engine: errors recorded: 0.
 
 Not checked: a real phone.
+
+## v216: surroundings, focus and glow (26 Dec 2026)
+
+Asked: bloom for the emissive materials, a better display, focus on the sphere with the background blurred, different skyboxes, and reflections that show them. New files `mm_sky.js` and `mm_sky_pics.js`.
+
+- Twelve painted rooms beside the five: Golden clouds, Mountain lake, Desert dunes, Tropical beach, Forest clearing, City at night, Northern lights, Deep space, Nebula cloud, Under the sea, Old warehouse, Art gallery. Backdrop, reflections, light through glass, soft light and key light all come from the same function, so they agree.
+- Focus: the backdrop is blurred over a disc, bright lights kept bright, worked out once per room or blur into a cube. Slider: Background blur; 0 draws the room directly.
+- Smooth surfaces and glass show the floor they stand on, with the shape's shadow on it. Sharper mirrors: the room at 256 px in place of 128.
+- Glow: the shader marks how much of a pixel is its own light, and the bloom spreads that light whatever its brightness. Glowing materials also light the floor.
+- A button on the bottom bar opens the rooms with pictures. Library pictures are now always taken in the studio, so changing room does not remake them.
+- Old look: Backdrop "Room, very soft", Glow of lit materials 0, Floor in reflections, Glow lights the floor and Sharper reflections off.
+
+Measured on the software renderer, 6 materials and rooms: all on 2% more time a frame than all off (floor in reflections 5%, blurred backdrop 2% less); a sharp backdrop costs 12% more. A change of room took 1.1 to 1.3 s there (no graphics chip). With the old look set, the 14 fixed views are identical, pixel for pixel, to v215.
+
+Not checked: a real phone. The shape does not reflect itself, and its glow does not light nearby walls.
+
+## v217: the finish (26 Dec 2026)
+
+Twenty changes that make materials look more real, each a setting in the new Finish folder. New files: `mm_look_glsl_shared.js` (shader text), `mm_look.js` (settings, drawing). Hooks in `pe_mat_glsl_shared.js`, `material_manager.js`, `mm_fast.js` (fitted-shader key), `pe_shapes.js` (finer level, rounded pyramid), `tools/mm_standalone.py`.
+
+| Setting | What it does |
+| --- | --- |
+| Ground to match the room | paving, damp or wet tarmac, deck boards, grass, pebbles, sand ripples, leaves and moss, snow, stained concrete, gallery boards; the studio stays plain |
+| Mirror in smooth floors | the shape drawn again upside down at a half or a third of the size, read wider the rougher the floor |
+| Shadow softens with distance | looks for what is in the way (7 reads), then reads that wide (12) |
+| Shade under the real shape | 128 px map worked out on the processor once a shape (20 to 82 ms on the test computer) |
+| Light through glass and gems | 144 by 144 rays bent through the shape and gathered on the floor; only again when something moved. Check: with no bending the middle value is 0.94 to 0.99 of the light that went in (should be 1) |
+| Worn edges and dirt, Fingerprints dust scratches, Slow colour variation | sliders, only for materials they suit |
+| Fuzz at the outline | 4 to 9 shells on a coarser copy of the shape, hairs only near the outline |
+| Real holes | chain-link, lace, sports mesh, perforated metal, bar grating; the shadow has the holes too |
+| Glints, Softer skin with pores, Chalky surfaces lit as rough, Calmer rainbow films, Glow moves | in the material shader |
+| Rounded pyramid edges, Rounder outline close up | shapes; checked for gaps and flipped triangles: none |
+| No bands in smooth skies, Textures join by height, No step lines in relief | clean-up |
+
+All of them off: 35 views compared with v216, 34 the same pixel for pixel, one with a single pixel one level different.
+The default look changes (asked for). Library pictures do not use the finish.
+
+Frame time, software renderer, 480 by 360, median ms (before / all on):
+
+| Material / room | Before | All on |
+| --- | --- | --- |
+| Oak cube / Outdoor sun | 65.1 | 71.4 |
+| Cobblestone / Mountain lake | 127.4 | 127.5 |
+| Lava / Old warehouse | 115.8 | 131.1 |
+| Gold pyramid / Studio | 38.2 | 47.5 |
+| Human skin / Art gallery | 74.9 | 92.4 |
+| Tank armour cube / Desert dunes | 41.6 | 53.3 |
+| Bottle glass torus / Tropical beach | 71.1 | 93.3 |
+| Steel / Studio | 47.0 | 62.9 |
+| Chrome / City at night | 45.6 | 62.4 |
+| Grass cube / Golden clouds | 78.2 | 107.5 |
+| Fur / Forest clearing | 66.1 | 117.3 |
+| Tiger fur torus / Outdoor sun | 65.5 | 153.0 |
+
+The nine without fuzz: 626.7 to 741.8 ms, 18% more. The three with fuzz: 209.8 to 377.8 ms, 80% more. Automatic quality drops the mirror and halves the shells when frames are slow.
+
+Tested: every distinct combination of shader switches in the library (300) built and drawn, no errors; the one-for-all shader too; phone, button, flow and loading tests; the engine page (errors recorded: 0).
+The phone test failed about 2 runs in 5 at first: a tap on the bottom bar within half a second of a swipe got a finger down and up from the browser but no click, so the library stayed shut. It was seen only on this version (previous version: no failures in 5 runs). The bar now presses the button itself when no click follows: 16 of 16 after that, and 20 quick taps gave 20 steps.
+Not tested: a real phone or graphics chip.
+Limits: fuzz is only at the outline, not over the front; its shadow is the plain shape's. Stones cut by the height join can have a ragged edge. Lights through glass follow the key light only.

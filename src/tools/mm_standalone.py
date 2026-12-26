@@ -32,8 +32,8 @@ if '--ptg' in sys.argv:
     ne65 = rd('new_effects65.js')
     i = ne65.index('const PTG_MAKE=function(self,postMessage){'); j = ne65.index('\n', ne65.index('const PTG=PTG_MAKE(', i))
     ptg = ne65[i:j] + '\n'
-mode = ''.join(rd(f) + '\n' for f in ['engine/assets/pe_matlib_shared.js', 'engine/material_manager/pe_shapes.js', 'engine/material_manager/pe_mat_glsl_shared.js', 'engine/material_manager/mm_env.js',
-                                      'engine/material_manager/mm_shader_catalog.js', 'engine/material_manager/material_manager.js', 'engine/material_manager/mm_fast.js', 'engine/material_manager/mm_phone.js'])
+mode = ''.join(rd(f) + '\n' for f in ['engine/assets/pe_matlib_shared.js', 'engine/material_manager/pe_shapes.js', 'engine/material_manager/mm_look_glsl_shared.js', 'engine/material_manager/pe_mat_glsl_shared.js', 'engine/material_manager/mm_env.js',
+                                      'engine/material_manager/mm_shader_catalog.js', 'engine/material_manager/material_manager.js', 'engine/material_manager/mm_fast.js', 'engine/material_manager/mm_phone.js', 'engine/material_manager/mm_sky_pics.js', 'engine/material_manager/mm_sky.js', 'engine/material_manager/mm_look.js'])
 def one(s, pat, rep, what):
     out, n = re.subn(pat, lambda m: rep, s, count=1, flags=re.S)
     assert n == 1, what
