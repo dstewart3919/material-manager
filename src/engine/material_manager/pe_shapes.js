@@ -1,5 +1,5 @@
 /* =====================================================================
-   Predator Engine · material manager · the shape tool (material_manager/pe_shapes.js): PE_SHAPES. v207.
+   Predator Engine · material manager · the shape tool (material_manager/pe_shapes.js): PE_SHAPES. v220.
    Eight shapes to put a material on: sphere, torus, square (a cube with slightly rounded edges), pyramid, plane, cylinder, vase and a cloth hanging over
    a ball. seg: segments round, for shapes that are round; sym: looks the same however it is turned; prof: the outline [radius, height] of a turned shape;
    faces: the first vertex of each part that has texture coordinates of its own (their 0..1 squares lie on top of each other).
@@ -7,7 +7,8 @@
    u runs in, for brushed metal, weaves and normal maps), all about the same size (they fit a ball of radius 1.2) and sitting on the floor (y = 0).
    No system in here and nothing runs at load: plain numbers, so the engine, a tool or a worker thread can use it.
    PE_SHAPES.ids / names                 the shapes, in menu order
-   PE_SHAPES.make(id, detail)            {id, pos, nrm, uv, tan, idx, verts, tris, size:[u,v], wrap:[u,v], base:[u,v], near, centre:[x,y,z], radius, twoSided}; detail 0 low, 1 medium, 2 high
+   PE_SHAPES.make(id, detail, round)     {id, pos, nrm, uv, tan, idx, verts, tris, size:[u,v], wrap:[u,v], base:[u,v], near, centre:[x,y,z], radius, twoSided}; detail 0 low, 1 medium, 2 high, 3 finest;
+                                         round: slightly rounded edges on the cube and the pyramid. PE_SHAPES.dense: the vase and the cloth with as many triangles as before v219
    PE_SHAPES.pack(geo)                   one Float32Array, 12 numbers a vertex: position 3, normal 3, uv 2, tangent 4 (w = which way the bitangent points)
    PE_SHAPES.upload(gl, geo)             a vertex array for WebGL2 (locations 0 position, 1 normal, 2 uv, 3 tangent): {vao, count, type, draw(), dispose()}
    size is how many metres the texture coordinates 0..1 span along u and v, so a tile of a known size can be laid without stretching; wrap says along which of

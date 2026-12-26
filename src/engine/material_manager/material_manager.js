@@ -1,20 +1,22 @@
 /* =====================================================================
-   Predator Engine · material manager · the Material Manager mode (material_manager/material_manager.js): MaterialManagerFX. v217.
+   Predator Engine · material manager · the Material Manager mode (material_manager/material_manager.js): MaterialManagerFX. v220.
    The fourth top-level mode of FX Lab (beside Effects, Game Engine and WebGPU Engine): one shape, one material, a room to reflect, and the library to pick from.
    What is in it:
-   the shape tool     sphere, torus, square (cube), pyramid, plane (PE_SHAPES, pe_shapes.js)
+   the shape tool     sphere, torus, square (cube), pyramid, plane, cylinder, vase, cloth (PE_SHAPES, pe_shapes.js)
    the library        800 known materials (PE_MATLIB, assets/pe_matlib_shared.js); a browser with a small rendered ball of each, drawn with its baked
-  texture where it has one (a small set of maps is baked for the picture, one material at a time, and freed again);
-  Previous / Next step through one group or all: two arrows on the screen itself, with where you are between them (tap that for the library); the shape has its own two arrows at the top of the view; every number of the chosen material is a slider, so it can be changed and saved
-  as one of "My materials" (kept in this browser)
+   texture where it has one (a small set of maps is baked for the picture, one material at a time, and freed again);
+   Previous / Next step through one group or all: two arrows on the screen itself, with where you are between them (tap that for the library); the shape has its own two arrows at the top of the view; every number of the chosen material is a slider, so it can be changed and saved
+   as one of "My materials" (kept in this browser)
    the shader         PE_MAT_GLSL (pe_mat_glsl_shared.js): metal or not, roughness, clear coat, sheen, thin film, light under the surface, see-through
-  with bending and tint, glow, 21 surface patterns; or the Parallax Texture Generator's tileable maps where the material has a match,
-  drawn with that tool's parallax (occlusion or relief walk, self-shadow, puddles, rain) for relief that holds up close
+   with bending and tint, glow, 32 surface patterns; or the Parallax Texture Generator's tileable maps where the material has a match,
+   drawn with that tool's parallax (occlusion or relief walk, self-shadow, puddles, rain) for relief that holds up close
    laying it on       flat patterns and textures repeat a whole number of times round a shape that meets itself (no seam), or are laid from three
-  sides at once (no seam and no pinching at a sphere's poles); setting Texture: laid on the shape
-   the rooms          five lighting rooms (MM_ENV, mm_env.js), a key light with a soft shadow, a floor
+   sides at once (no seam and no pinching at a sphere's poles); setting Texture: laid on the shape
+   the rooms          seventeen surroundings (MM_ENV, mm_env.js and mm_sky.js), a key light with a soft shadow, a floor
    the shader list    every material shader found in the effects and the engine (MM_SHADER_CATALOG, mm_shader_catalog.js, written by tools/mm_shader_scan.cjs)
    It is an FX Lab effect (id material_manager), so the panel, presets, Preset JSON, embed links and the shared post chain work as for any effect.
+   What else belongs to it, each file adding to this object in this order: mm_fast.js (speed), mm_phone.js, mm_sky.js (surroundings, focus, glow), mm_look.js (the
+   finish), mm_tools.js (compare, undo, share ...), mm_export.js, mm_speed.js (more speed, and what is kept or let go).
    This is not the engine's material manager (assets/pe_material_mgr.js, MatMgr: named materials the engine's objects use); the library feeds that one
    through assets/pe_matlib.js.
    Passes a frame: shadow map (the shape) · the shape's back (only for see-through and subsurface materials) · backdrop, floor, shape · resolve.
@@ -351,8 +353,7 @@ const MaterialManagerFX = {
     this.build(P);
   },
   step(d) {
-    const P = state[this.id].fx, all = this.names(), g = P.group;
-    const pool = this.poolOf(P);
+    const P = state[this.id].fx, pool = this.poolOf(P);
     if (!pool.length)
       return;
     const i = pool.indexOf(P.material);
@@ -1133,7 +1134,7 @@ const MaterialManagerFX = {
       });
       this.shapeEl = bar('mmShape', arrow(-1, 'Previous shape') + '<span aria-live="polite"></span>' + arrow(1, 'Next shape'), b => this.shapeStep(+b.dataset.d));
     }
-    const all = this.names(), g = P.group, pool = this.poolOf(P), i = pool.indexOf(P.material);
+    const pool = this.poolOf(P), i = pool.indexOf(P.material);
     this.navEl.querySelector('[data-lib]').textContent = (i < 0 ? '\u2013' : i + 1) + ' / ' + pool.length;
     this.navEl.hidden = P.navOn === false;
     this.shapeEl.hidden = P.shapeOn === false;

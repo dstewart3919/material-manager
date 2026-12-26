@@ -1,22 +1,22 @@
 /* =====================================================================
-   Predator Engine · material manager · the material shader (material_manager/pe_mat_glsl_shared.js): PE_MAT_PATTERNS, PE_MAT_GLSL. v214.
-   One shader that can be any of the library's hundred materials (assets/pe_matlib_shared.js). No system in here: only shader text and the pattern table.
+   Predator Engine · material manager · the material shader (material_manager/pe_mat_glsl_shared.js): PE_MAT_PATTERNS, PE_MAT_GLSL. v220.
+   One shader that can be any of the library's 800 materials (assets/pe_matlib_shared.js). No system in here: only shader text and the pattern table.
    What it adds up, per pixel:
    base       a metal reflects in its own colour and has no body colour; a non-metal reflects white (how strongly comes from its index of refraction)
-  and scatters its body colour. GGX highlight, Smith shadowing, Schlick Fresnel; stretched highlights for brushed surfaces (anisotropy).
+     and scatters its body colour. GGX highlight, Smith shadowing, Schlick Fresnel; stretched highlights for brushed surfaces (anisotropy).
    clear coat a second, sharp, colourless reflection on top (car paint, varnish, lacquer)
    sheen      the soft glow at the edge of cloth          thin film   the angle-dependent rainbow of a soap bubble or pearl
    subsurface light wraps round and shines through thin parts (skin, wax, milk, marble, snow), using how thick the shape is behind each pixel
    see-through light bends going in and again coming out (the back of the shape is drawn first, so the shader knows where and how it leaves),
-  is tinted by how far it travelled inside (Beer–Lambert) and can split into colours (gems)
+     is tinted by how far it travelled inside (Beer–Lambert) and can split into colours (gems)
    glow       light the surface gives off, all over or only in the pattern's cracks
    pattern    32 patterns that move the colour, roughness, metalness, height (as a bump) and glow: PE_MAT_PATTERNS. Twenty-one are solid (worked out from
-  the point in space, so they have no seam on any shape); eleven are laid out flat (brushed, brick, tiles, weave, carbon, scales, mesh, ribs, armour, grid, motif) and repeat exactly.
+     the point in space, so they have no seam on any shape); eleven are laid out flat (brushed, brick, tiles, weave, carbon, scales, mesh, ribs, armour, grid, motif) and repeat exactly.
    textures   instead of a pattern: the Parallax Texture Generator's tileable maps (colour, normal, occlusion, roughness, height), drawn with that tool's
-  parallax occlusion mapping: the view ray is walked down into the height map (occlusion, relief, steep or offset), the surface shadows
-  itself, the relief fades out with distance, low parts can hold puddles, rain darkens and smooths, and a fine grain appears close up.
+     parallax occlusion mapping: the view ray is walked down into the height map (occlusion, relief, steep or offset), the surface shadows
+     itself, the relief fades out with distance, low parts can hold puddles, rain darkens and smooths, and a fine grain appears close up.
    mapping    how flat things are laid on the shape (uMap): by the shape's own texture coordinates, a whole number of times round wherever the surface
-  meets itself, or from three sides at once (no join and no pinching at a sphere's poles; right for textures without a direction).
+     meets itself, or from three sides at once (no join and no pinching at a sphere's poles; right for textures without a direction).
    Light comes from a prefiltered environment cube (reflections by roughness), an irradiance cube (soft light) and one key light with a shadow map.
    PE_MAT_PATTERNS[name] = {id, f:[cells, slow noise, medium noise, fine noise] (how many per metre), uv (laid out flat), mult (repeats must be a multiple)}
    PE_MAT_GLSL.vs / fs        the shape and its material          PE_MAT_GLSL.floorFs   the floor the shape stands on

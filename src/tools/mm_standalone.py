@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The Material Manager as one page of its own (tools/mm_standalone.py). For looking at it without the rest of FX Lab: one file, about 300 KB, no other requests.
+"""The Material Manager as one page of its own (tools/mm_standalone.py). For looking at it without the rest of FX Lab: one file, no other requests.
   python3 -I tools/mm_standalone.py            writes split/material-manager.html
+  python3 -I tools/mm_standalone.py --full     keeps the notes and the indentation in the page (by default tools/mm_lean.cjs leaves them out: the source has them)
   python3 -I tools/mm_standalone.py --ptg      the same with the Parallax Texture Generator library in it (about 200 KB more), so Texture: Baked texture works
-What goes in, every piece taken from the source as it is (nothing is rewritten here):
+What goes in, every piece taken from the source as it is (nothing is rewritten here; mm_lean.cjs only leaves out notes and indentation, and checks that the code is the same):
   the page     index.html's head, styles and markup, its core (WebGL2 helpers, post chain) and its registry, panel and main loop
   FXR          only the two helpers the mode calls: gbuffer and refl.ortho (fxr_lib.js)
   the modals   fxModal, Credits and the embed link (new_effects25.js)
@@ -10,7 +11,7 @@ What goes in, every piece taken from the source as it is (nothing is rewritten h
 What is changed: the effect list holds this one mode, the mode switch shows this one button, the title, a search description for the artifact gallery,
 and a few lines at the end that put the settings back when the page is republished as a Claude artifact.
 The engine's own part of the library (assets/pe_matlib.js) is not in it: there is no engine on this page."""
-import os, re, sys
+import os, re, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda f: open(os.path.join(ROOT, f), encoding='utf-8').read()
 M = '/* =====================================================================\n   '
@@ -56,4 +57,9 @@ out = head + shim + modals + ptg + mode + tail
 os.makedirs(os.path.join(ROOT, 'split'), exist_ok=True)
 p = os.path.join(ROOT, 'split', 'material-manager.html')
 open(p, 'w', encoding='utf-8').write(out)
+if '--full' not in sys.argv and shutil.which('node'):
+    env = dict(os.environ); env['NODE_PATH'] = os.pathsep.join(filter(None, [env.get('NODE_PATH'), '/opt/npm-tools/node_modules']))
+    r = subprocess.run(['node', os.path.join(ROOT, 'tools', 'mm_lean.cjs'), p], env=env, capture_output=True, text=True)
+    print(r.stdout.strip() or 'mm_lean.cjs did not run; the page keeps its notes: ' + r.stderr.strip()[:200])
+    out = open(p, encoding='utf-8').read()
 print('split/material-manager.html', len(out.encode('utf-8')) // 1024, 'KB', '(with the texture library)' if ptg else '(no texture library: Baked texture is off on this page)')

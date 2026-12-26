@@ -1,13 +1,13 @@
 /* =====================================================================
-   Predator Engine · material manager · skies, focus and glow (material_manager/mm_sky.js): twelve more rooms for MM_ENV, and the display half of
-   MaterialManagerFX. v216.   @after engine/material_manager/mm_env.js
+   Predator Engine · material manager · skies, focus and glow (material_manager/mm_sky.js): MM_ENV.build and twelve more rooms, and the display half of
+   MaterialManagerFX. v220.   @after engine/material_manager/mm_env.js
    rooms       MM_ENV gets twelve painted places beside its five simple ones. A room is one function of direction, sky(d), so the backdrop, the
-     reflections, the light through glass and the soft light on matte things all come from the same place and always agree.
+   reflections, the light through glass and the soft light on matte things all come from the same place and always agree.
    focus       the backdrop is out of focus the way a lens does it: every direction averaged over a disc, bright lights kept bright, so lamps turn into
-     discs. Worked out once into a cube when the room or the blur changes, one read a pixel after that. Blur 0 draws the room directly, sharp.
+   discs. Worked out once into a cube when the room or the blur changes, one read a pixel after that. Blur 0 draws the room directly, sharp.
    floor       smooth things reflect the floor they stand on, with the shape's shadow on it (one shadow read); glowing things light it
    glow        the material shader writes how much of a pixel is its own light into the fourth channel; the bloom's first pass spreads that light
-     whatever its brightness, and everything else only above the usual threshold
+   whatever its brightness, and everything else only above the usual threshold
    picker      a button on the bottom bar opens the rooms with a small picture of each (mm_sky_pics.js, made once from the same shaders)
    ===================================================================== */
 {
@@ -137,8 +137,8 @@ Object.assign(MM_ENV, {
       return P[key];
     const g = this.glsl.replace('uniform int uFace,uKind;', `uniform int uFace; const int uKind=${k};`) + this.skyGlsl;
     const H = '#version 300 es\nprecision highp float; precision highp int;\nin vec2 vUv; out vec4 o;\n';
-    return P[key] = program(H + g + (job === 'cube' ? 'void main(){ o=vec4(sky(faceDir(gl_FragCoord.xy)),1.); }' : `uniform mat4 uIVP; uniform vec3 uEye; uniform vec2 uEnvR; uniform float uEnvI;
-void main(){ vec4 p=uIVP*vec4(vUv*2.-1.,1.,1.); vec3 d=normalize(p.xyz/p.w-uEye); o=vec4(sky(vec3(d.x*uEnvR.x-d.z*uEnvR.y,d.y,d.x*uEnvR.y+d.z*uEnvR.x))*uEnvI,1.); }`));
+    return P[key] = this.slim(program(H + g + (job === 'cube' ? 'void main(){ o=vec4(sky(faceDir(gl_FragCoord.xy)),1.); }' : `uniform mat4 uIVP; uniform vec3 uEye; uniform vec2 uEnvR; uniform float uEnvI;
+void main(){ vec4 p=uIVP*vec4(vUv*2.-1.,1.,1.); vec3 d=normalize(p.xyz/p.w-uEye); o=vec4(sky(vec3(d.x*uEnvR.x-d.z*uEnvR.y,d.y,d.x*uEnvR.y+d.z*uEnvR.x))*uEnvI,1.); }`)));
   },
   sunU(k, on) {
     const R = this.rooms[k], l = Math.hypot(...R.key);
@@ -191,7 +191,7 @@ void main(){ vec4 p=uIVP*vec4(vUv*2.-1.,1.,1.); vec3 d=normalize(p.xyz/p.w-uEye)
     if (!this.lens)
       this.lens = program(`#version 300 es
 precision highp float; precision highp int; precision highp samplerCube; in vec2 vUv; out vec4 o; uniform samplerCube uSrc; uniform float uRad,uSrcSize,uSize; uniform int uFace;
-${this.glsl.slice(this.glsl.indexOf('vec3 faceDir'), this.glsl.indexOf('/* a soft box'))}
+${this.face}
 void main(){ vec3 N=faceDir(gl_FragCoord.xy); if(uRad<.002){ o=vec4(textureLod(uSrc,N,0.).rgb,1.); return; }
   vec3 up=abs(N.y)<.99?vec3(0.,1.,0.):vec3(1.,0.,0.), T=normalize(cross(up,N)), B=cross(N,T), s=vec3(0.); float w=0., lod=max(log2(uRad*.2216*uSrcSize*.6366),0.);   /* taps lie .22 of the radius apart */
   for(int i=0;i<64;i++){ float f=(float(i)+.5)/64., r=sqrt(f)*tan(uRad), a=2.39996323*float(i); vec3 c=textureLod(uSrc,normalize(N+(T*cos(a)+B*sin(a))*r),lod).rgb;

@@ -1,10 +1,10 @@
 /* =====================================================================
-   Predator Engine · material manager · the finish (material_manager/mm_look.js): the settings and the drawing behind mm_look_glsl_shared.js. v217.
+   Predator Engine · material manager · the finish (material_manager/mm_look.js): the settings and the drawing behind mm_look_glsl_shared.js. v220.
    @after engine/material_manager/mm_sky.js
    Twenty things that make a material look more like the real one for little work. Each has a setting in the Finish folder; all of them off is the
    picture of v216, pixel for pixel. A material pays only for the ones that suit it (lookU decides), because its fitted shader leaves the rest out.
    on the floor      ground that fits each room, a shadow that softens with distance, shade under the real shape (worked out once a shape, on the
-   processor), a mirror image in smooth floors (the shape drawn again at half size), light bent through clear shapes (20,736 rays, only when
+   processor), a mirror image in smooth floors (the shape drawn again at half or a third of the size), light bent through clear shapes (20,736 rays, only when
    something moved)
    on the shape      edge wear, smudges, slow colour variation, rough body light, skin, calm films, glints, holes, fuzz, moving glow, rounded edges
    in the picture    a finer shape when it fills the screen, relief without step lines, three lays joined by height, a little noise against bands
@@ -138,6 +138,7 @@
       }
       return V.X;
     },
+    /* is a shader of the finish still being built? For the test pages, which wait for it before they take a picture */
     lookBusy() {
       return !!this.lkP && [...this.lkP.values()].some(v => !v.live && !v.X.bad);
     },
@@ -203,12 +204,30 @@
     },
     /* ---------- the shade under the shape: from each spot of floor, how much of the sky the shape leaves free ---------- */
     aoFor(geo) {
-      const id = geo.id;
-      /* 16 KB a shape: every one that has been worked out is kept */
-      const kept = this.lkAoK || (this.lkAoK = new Map());
+      let t = null;
+      while (!t)
+        t = this.aoSome(geo, 1e9);
+      return t;
+    },
+    /* works on it for about ms milliseconds: the texture once it is done, null while there is more to do. 16 KB a shape: every one is kept */
+    aoSome(geo, ms) {
+      const id = geo.id, kept = this.lkAoK || (this.lkAoK = new Map()), part = this.lkAoP || (this.lkAoP = new Map()), t0 = performance.now();
       if (kept.has(id))
         return kept.get(id);
-      const N = 128, E = 2.8, D = new Uint8Array(N * N), cs = Math.cos(.26), sn = Math.sin(.26), H = Math.hypot, A = Math.abs, X = Math.max;
+      const G = part.get(id) || this.aoRows(geo);
+      part.set(id, G);
+      let r = G.next();
+      while (!r.done && performance.now() - t0 < ms)
+        r = G.next();
+      if (!r.done)
+        return null;
+      part.delete(id);
+      kept.set(id, r.value);
+      return r.value;
+    },
+    /* the sum itself, a row at a time */
+    *aoRows(geo) {
+      const id = geo.id, N = 128, E = 2.8, D = new Uint8Array(N * N), cs = Math.cos(.26), sn = Math.sin(.26), H = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c), A = Math.abs, X = Math.max;
       const sd = id === 'torus' ? (x, y, z) => H(H(x, y - 1.12) - .78, z) - .34 : id === 'cube' ? (x, y, z) => {
         const a = A(x) - .8, b = A(y - .8) - .8, c = A(z) - .8;
         return H(X(a, 0), X(b, 0), X(c, 0)) + Math.min(X(a, b, c), 0);
@@ -251,6 +270,7 @@
             free += f;
           }
           ln[i] = free / n;
+          yield;
         }
         for (let j = 0; j < N; j++)
           for (let i = 0; i < N; i++) {
@@ -259,7 +279,8 @@
           }
       }
       const half = id !== 'plane';
-      for (let j = 0; j < (geo.prof ? 0 : half ? N / 2 : N); j++)
+      for (let j = 0; j < (geo.prof ? 0 : half ? N / 2 : N); j++) {
+        yield;
         for (let i = 0; i < N / 2; i++) {
           const x = ((i + .5) / N * 2 - 1) * E, z = ((j + .5) / N * 2 - 1) * E;
           let free = 0;
@@ -283,6 +304,7 @@
           if (half)
             D[(N - 1 - j) * N + i] = D[(N - 1 - j) * N + N - 1 - i] = v;
         }
+      }
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -291,9 +313,7 @@
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
         gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.bindTexture(gl.TEXTURE_2D, null);
-      const made = { id, tex, E };
-      kept.set(id, made);
-      return made;
+      return { id, tex, E };
     },
     /* ---------- before the scene: light through a clear shape, and the shape as a smooth floor shows it ---------- */
     before(P, C, MU, tex, O, w, h) {
@@ -464,9 +484,12 @@
     },
     dispose() {
       was.dispose.call(this);
-      if (this.lkMT)
-        this.lkMT.dispose();
-      this.lkMT = null;
+      for (const k of ['lkMT', 'lkCT', 'lkFr', 'lkBk', 'lkShell']) {
+        if (this[k])
+          this[k].dispose();
+        this[k] = null;
+      }
+      this.lkM = this.lkC = this.lkCP = this.lkCK = null;
     }
   });
 }

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Predator Engine · material manager · going faster (material_manager/mm_fast.js): MM_FIN, MM_STORE, and the speed half of MaterialManagerFX. v212.
+   Predator Engine · material manager · going faster (material_manager/mm_fast.js): MM_FIN, MM_STORE, and the speed half of MaterialManagerFX. v220.
    @after engine/material_manager/material_manager.js
    Twenty ways the Material Manager does less work for the same picture, each one a setting in the Speed folder (on by default; off = as before v212):
    draw only when something changed · a shader fitted to the material · depth first · the shadow map only when it changes · shadow probes ·
@@ -7,12 +7,12 @@
    cone-map jumps, cheaper self-shadow, packed maps and steps by size on screen for the relief · baked textures and library pictures kept between visits ·
    the scene paused behind the library · big textures sent over a few frames · shaders built in the background.
    MM_FIN()             the last step of a bake, the same code on a worker and on the main thread: {fin(msg), cone(h, N, K)}
-  fin turns the library's arrays into the bytes the GPU takes (colour + roughness, normal + occlusion) and, for 256 px and up,
-  the cone map: for every texel of a half-size map, a level no lower than anything around it, and how far a ray above that level
-  can travel for each unit of height before anything could be in its way. Worked out exactly: one distance transform for each of
-  32 height levels, on a grid that wraps (the textures tile).
+     fin turns the library's arrays into the bytes the GPU takes (colour + roughness, normal + occlusion) and, for 256 px and up,
+     the cone map: for every texel of a half-size map, a level no lower than anything around it, and how far a ray above that level
+     can travel for each unit of height before anything could be in its way. Worked out exactly: one distance transform for each of
+     32 height levels, on a grid that wraps (the textures tile).
    MM_STORE             a small key-value store in the browser (IndexedDB) for baked maps and library pictures; least recently used goes past 160 MB.
-  Every call answers null where the page may not use storage.
+     Every call answers null where the page may not use storage.
    Cost: the cone map adds about a tenth of a second to a 512 px bake and under half a second to a 1024 px one, on the worker.
    ===================================================================== */
 const MM_FIN = function () {

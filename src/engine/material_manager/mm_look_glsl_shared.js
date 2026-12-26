@@ -1,5 +1,5 @@
 /* =====================================================================
-   Predator Engine · material manager · the finish, shader text (material_manager/mm_look_glsl_shared.js): MM_LOOK_GLSL. v217.
+   Predator Engine · material manager · the finish, shader text (material_manager/mm_look_glsl_shared.js): MM_LOOK_GLSL. v220.
    @after engine/material_manager/pe_shapes.js
    Only text; mm_look.js decides what is on for which material and pe_mat_glsl_shared.js calls it.
    MM_LOOK_GLSL.mat     functions the material shader calls. Each has a switch, LK_NAME, read from uLkA..uLkD; a fitted shader has true or false there

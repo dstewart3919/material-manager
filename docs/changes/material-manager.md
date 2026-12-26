@@ -314,3 +314,17 @@ Nine cases, ms a frame: turning 970 to 732 (25% less), camera moving 966 to 821 
 Checked: kept parts against a full redraw in 11 cases: 5 the same, 6 with one level of rounding. Against v218 in 24 views: at most 4 levels out of 255 apart from thin edges on the vase. Fewer relief steps were tried and dropped: 3% for visible stairs in lava. All 300 kinds of material drawn without errors; phone test 3 of 3; tools, buttons, effect switching, engine page.
 Exports now pause the view: a turning shape made them several times slower.
 Not tested: a real phone or graphics chip.
+
+## v220: clean-up and optimization pass (26 Dec 2026)
+
+No setting or feature removed, no change to the picture: 18 views against v219 are identical, pixel for pixel (material movement off).
+
+- Shape change: the next and previous shapes, and the shade under them, are made between frames in slices of a few milliseconds (`ahead`, `aoSome`). Wait at 4x slower processor: 42 to 357 ms before, 0 to 1 ms now.
+- Leaving the mode frees surroundings, shapes, mirror, caustics and every texture set but the one showing (77 to 21 textures left, the shell's own included). Shader programs are kept, for speed.
+- Room shaders' source objects are freed once linked (64 to 30 shader objects).
+- The page: 863 to 763 KB (285 to 258 KB compressed). `tools/mm_lean.cjs` leaves out notes and indentation and checks the syntax tree is the same; `--full` keeps them. 17 room pictures lost a repeated colour profile.
+- Less garbage in the screen-box sums. Frame time is unchanged.
+- Out: the first room builder in `mm_env.js` (replaced by `mm_sky.js` since v216, unreachable), unused locals, a repeated piece of shader text. File headers brought up to date.
+
+Tested: kept parts against a forced redraw (at most one level), phone, tools, layout, whole app, engine log "errors recorded: 0".
+Not tested: a real phone. The 300-kind shader run was not repeated: the material shader's text did not change.
