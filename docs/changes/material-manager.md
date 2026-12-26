@@ -334,3 +334,20 @@ Not tested: a real phone. The 300-kind shader run was not repeated: the material
 30 for spacecraft (new group Spacecraft: rockets, heat shields, power, hulls, crew and landing) and 30 for vehicles (bodywork, wheels, engine, cabin, air, rail and water). Data only: no new shader or pattern. `mm_look.js` treats Spacecraft like Vehicles for edge wear.
 
 Checked: 860 unique ids and names, table valid, all 60 looked at on the sphere (17 changed after the first look) and seven more views on other shapes and rooms; 52 shader kinds, none failed; engine log "errors recorded: 0"; whole-app test passes.
+
+## v222: materials for buildings (26 Dec 2026)
+
+Asked for by the building app. New files: `engine/assets/pe_matbake_shared.js` (the baker), `pe_matinfo_shared.js` (the facts), `pe_matkit_shared.js` (both under one name, and the phone pack's reader), `engine/material_manager/mm_build.js` (the panel); tools `mm_kit.py`, `mm_pack.cjs`, `mm_bake_check.cjs`. Guide: `docs/kit/README.md`.
+
+1. Bake: any of the 860 as a seamless tile (colour, normal, height, roughness, metal, occlusion, glow). 216 come from the texture library; the rest are painted, the solid patterns from noise that wraps. Limestone, sandstone, plaster, basalt and cast iron use the drawn pattern: their texture is a cliff, heavy stucco or a manhole.
+2. Real size: metres a tile covers and depth of relief, for all.
+3. Inside: 36 broken faces, wall and floor build-ups in millimetres, studs, rafters and rebar.
+4. Breaking: style, strength, piece size, sharpness, dust, sparks, small pieces. 46 kinds.
+5. Places: 287 materials tagged with use, indoor or outdoor, and 13 building styles. `find()`.
+6. 25 matching sets.
+7. Damage: cracked (by material: shards, splits, dents, tears, wall cracks), scorched, wet, dirty, any amount.
+8. Phone pack: 323 at 256 px, 20 MB in all, 60 KB and 1 MB of graphics memory each; damage works on them too.
+
+Checked: 1,470 bakes (all 860, the insides, 574 damaged), no seams; a caller's WebGL state comes back; pack against live bakes; the panel by touch at phone size, on the page and in the full app; the old view identical to v221 in 7 views; engine log "errors recorded: 0".
+Also fixed: `tools/pe_manifest.py` ignored `@after` when the named file was itself new, so in the full app (not the standalone page) the speed file loaded before the finish and tools files. `mm_library_doc.cjs` works again.
+Not tested: a real phone; the building app itself.

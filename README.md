@@ -15,6 +15,7 @@ Live: https://dstewart3919.github.io/material-manager/
 - **17 surroundings**: studio, outdoors, mountain lake, city at night, deep space and more, from the picture button on the bottom bar. Background, reflections and light all come from the same place, with a blur slider and bloom for glowing materials.
 - **Finish folder**: twenty things that make materials look more real: ground to match each place, soft shadows, mirror floors, light through glass, worn edges, fingerprints, fuzz, real holes, glints, moving glow. Each can be turned off.
 - **Tools** (the dots on the bottom bar): compare two side by side, undo, recolour, similar materials, save a picture, share a link, export a 3D model with its maps, clean view.
+- **For buildings** (in the tools): any material as a seamless tile at its real size, cracked, scorched, wet or dirty; what is inside it, how it breaks, where it belongs, and 25 matching sets. Other apps get the same from [`kit/`](kit/README.md).
 - **On a phone**: quality that adjusts itself, a frame cap, search, favourites, recent, and swipes on the name or the bottom bar.
 - **Speed folder**: settings that do less work for the same picture, each one switchable.
 
@@ -30,9 +31,10 @@ Live: https://dstewart3919.github.io/material-manager/
 | Path | What |
 | --- | --- |
 | `index.html` | The app, one file. This is what the live link serves. |
-| `src/engine/material_manager/` | The mode: shapes, the shader, the mode itself, the speed half, the surroundings, the finish, the tools, the exporter, the second speed half, the list of shaders found in FX Lab. |
-| `src/engine/assets/` | The material library (860 rows) and its engine system. |
-| `src/tools/` | Checks and builders: library table, seam check, shader scan, the one-file page builder, the library smoke test. |
+| `kit/` | MatKit, for other apps: `matkit.js` (one file), 323 small ready-made textures in `pack/`, and a guide. |
+| `src/engine/material_manager/` | The mode: shapes, the shader, the mode itself, the speed half, the surroundings, the finish, the tools, the exporter, the second speed half, the buildings panel, the list of shaders found in FX Lab. |
+| `src/engine/assets/` | The material library (860 rows) and its engine system, the baker, the building facts and the kit's front. |
+| `src/tools/` | Checks and builders: library table, seam check, shader scan, the one-file page builder, the library smoke test, the kit and phone texture builders, the bake check. `pe_manifest.py` is FX Lab's own, with a fix to the order new files load in. |
 | `src/fx-lab-index-hooks.patch` | The six lines FX Lab's page needs for the mode's button. |
 | `docs/materials/` | The library as a table, pictures of all 860, and the inventory of material shaders. |
 | `docs/changes/material-manager.md` | What was built and what was measured, version by version. |
@@ -46,7 +48,7 @@ Live: https://dstewart3919.github.io/material-manager/
 2. In FX Lab's `src/`: `python3 -I tools/build.py`, then `python3 -I tools/mm_standalone.py --ptg`.
 3. The result is `split/material-manager.html`; copy it here as `index.html`.
 
-Checks, run in FX Lab's `src/`: `node tools/mm_library_doc.cjs` (860 materials, no id or name twice, every setting valid) and `node tools/mm_seam_check.cjs` (no texture with a seam).
+Checks, run in FX Lab's `src/`: `node tools/mm_library_doc.cjs` (860 materials, no id or name twice, every setting valid) and `node tools/mm_seam_check.cjs` (no texture with a seam). The kit: `python3 -I tools/mm_kit.py`, then `node tools/mm_bake_check.cjs` and `node tools/mm_pack.cjs` with `src/` served on port 8791.
 
 ## Status
 

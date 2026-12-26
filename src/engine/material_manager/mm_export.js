@@ -99,6 +99,8 @@
   };
   const enc = v => Math.round(Math.pow(Math.min(1, Math.max(0, v)), 1 / 2.2) * 255), b8 = v => Math.round(Math.min(1, Math.max(0, v)) * 255);
   Object.assign(F0, {
+    /* the two file makers, for mm_build.js */
+    zipOf: zip, pngOf: png,
     /* the maps of a baked texture, the right way up for a picture file. orm: occlusion, roughness and metal in one, as glTF wants them */
     async mapsOfTexture(P, m, rec, N) {
       const job = { id: rec.ptg, P: { ...PTG.defaults(rec.ptg), ...(rec.ptgP || {}) }, seed: P.texSeed, res: N };
