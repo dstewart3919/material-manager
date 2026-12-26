@@ -12,6 +12,7 @@ Live: https://dstewart3919.github.io/material-manager/
 - **Baked textures with relief** for 216 of the materials, from the Parallax Texture Generator, tiled without seams.
 - **Library browser** with a picture of every material.
 - **On-screen controls**: shape arrows at the top, previous / next at the bottom; tap the count for the library.
+- **On a phone**: quality that adjusts itself, a frame cap, search, favourites, recent, and swipes on the name or the bottom bar.
 - **Speed folder**: twenty settings that do less work for the same picture, each one switchable.
 
 ## Using it

@@ -194,3 +194,21 @@ Asked: 300 more: the gaps listed in chat, skins and creatures, tank materials, v
 Checked: 800 unique ids and names, every setting valid, no two materials with the same baked texture and settings; all 300 drawn on the sphere and looked at, 21 changed afterwards and drawn again; the 14 fixed views identical, pixel for pixel, to v212; new flat patterns looked at where the surface joins; seam check on 216 textures: one flagged (painted blocks), a mortar line on the tile edge, looked at and recorded, check not rerun in full after that; library smoke test (800); Game Engine: errors recorded: 0; interface walk-through. The page is 602 KB.
 
 Limits: lace, chain-link and mesh are drawn over a dark backing (no real holes); fur has no strands. Not checked: a real phone, or frame rate with the longer all-in-one shader.
+
+## v215: for phones (26 Dec 2026)
+
+Asked: other updates or performance for phone; build them if the performance loss is minimal. New file `src/engine/material_manager/mm_phone.js`. Settings are in the Speed folder.
+
+- Automatic quality: under about 40 drawn frames a second, moving pictures are drawn at 85, 70, then 60% size (the last also without 4x smoothing and with fewer relief steps). A still picture is always drawn in full. Stops trying if going smaller does not help.
+- Frames a second: Full (default), 60 or 30.
+- Quick textures first: a 256 px set, then 512. With 4 GB of memory or less (or a touch device that does not say), two workers and a smaller texture cache.
+- Big shader only if needed: the fitted shader is built at the start, the one-for-all only when the library is opened. Only where the browser builds shaders in the background; otherwise as before.
+- No needless shadow reads on the sphere, cube, pyramid and plane.
+- Finer materials: rough metal keeps its brightness, hollows keep their colour, no reflections from below the surface, less sparkle on bumps. Smoother fine patterns: relief finer than a pixel eases out. Both change the picture on purpose.
+- Library search, favourites (star), recent, swipe on the name or the bottom bar, and a restart when the browser takes the graphics away.
+
+Measured on the software renderer, back to back, 8 materials: all picture settings on, 4% less time a frame than off (finer materials alone 1.5% more, fine patterns 1.3% more, shadow reads 1.8% less; these are near the noise). With the new settings off the 14 fixed views are identical, pixel for pixel, to v214.
+
+Checked with real touches at 390 by 800: every feature above, a forced loss of graphics (page came back with its settings), and the cap (60 full, 30 capped, in a small window). The background shader path was checked with a stand-in for the browser feature, which this test browser lacks. Interface walk-through passes; Game Engine: errors recorded: 0.
+
+Not checked: a real phone.

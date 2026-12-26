@@ -1,5 +1,5 @@
 /* =====================================================================
-   Predator Engine · material manager · the Material Manager mode (material_manager/material_manager.js): MaterialManagerFX. v214.
+   Predator Engine · material manager · the Material Manager mode (material_manager/material_manager.js): MaterialManagerFX. v215.
    The fourth top-level mode of FX Lab (beside Effects, Game Engine and WebGPU Engine): one shape, one material, a room to reflect, and the library to pick from.
    What is in it:
    the shape tool     sphere, torus, square (cube), pyramid, plane (PE_SHAPES, pe_shapes.js)
@@ -52,7 +52,7 @@ const MaterialManagerFX = {
     this._schema = {
       Material: {
         material: { v: m.name, options: [...names, ...this.custom.map(c => c.name)], label: 'Material', rebuild: 1 },
-        group: { v: 'All', options: ['All', ...L.groups], label: 'Group for Next / Previous' },
+        group: { v: 'All', options: ['All', 'Favourites', ...L.groups], label: 'Group for Next / Previous' },
         _note: 'Library opens all 800 with a picture of each. Changing a slider below changes this copy only; Save as mine keeps it.'
       },
       Shape: {
@@ -117,6 +117,13 @@ const MaterialManagerFX = {
         shapeOn: { v: true, label: 'Shape arrows on screen', keep: 1, norand: 1 }
       },
       Speed: {
+        spAuto: { v: true, label: 'Automatic quality', keep: 1, norand: 1 },
+        spCap: { v: 'Full', options: ['Full', '60', '30'], label: 'Frames a second', keep: 1, norand: 1 },
+        spTex: { v: true, label: 'Quick textures first', keep: 1, norand: 1 },
+        spSplit: { v: true, label: 'Big shader only if needed', keep: 1, norand: 1 },
+        spConvex: { v: true, label: 'No needless shadow reads', keep: 1, norand: 1 },
+        spTrue: { v: true, label: 'Finer materials', keep: 1, norand: 1 },
+        spFine: { v: true, label: 'Smoother fine patterns', keep: 1, norand: 1 },
         spStill: { v: true, label: 'Draw only on change', keep: 1, norand: 1 },
         spFit: { v: true, label: 'Shader per material', keep: 1, norand: 1 },
         spBg: { v: true, label: 'Shaders in background', keep: 1, norand: 1 },
@@ -336,7 +343,7 @@ const MaterialManagerFX = {
   },
   step(d) {
     const P = state[this.id].fx, all = this.names(), g = P.group;
-    const pool = g === 'All' ? all : all.filter(n => (this.record(n) || {}).group === g);
+    const pool = this.poolOf(P);
     if (!pool.length)
       return;
     const i = pool.indexOf(P.material);
@@ -642,9 +649,9 @@ const MaterialManagerFX = {
     this.thumbStep(P);
     this.navPlace(P);
     /* 10: fewer pixels while the view is being dragged, all of them again a moment after it stops */
-    const mv = F.move < 1 && now - (this.mvAt || -1e9) < 220 && !this.held() ? F.move : 1;
+    const drag = now - (this.mvAt || -1e9) < 220 && !this.held(), qs = this.quality(now, drag), mv = Math.min(drag ? F.move : 1, qs), msaa = P.msaa && this.qNow < 3;
     const w = mv < 1 ? Math.max(8, Math.round(out.w * mv)) : out.w, h = mv < 1 ? Math.max(8, Math.round(out.h * mv)) : out.h;
-    const TS = this.tset(mv < 1 ? 'lo' : 'hi', w, h, P.msaa, F.lite), ms = P.msaa ? TS.ms : null, rt = TS.rt, dst = ms || rt, lay0 = this.layoutNow();
+    const TS = this.tset(mv < 1 ? 'lo' : 'hi', w, h, msaa, F.lite), ms = msaa ? TS.ms : null, rt = TS.rt, dst = ms || rt, lay0 = this.layoutNow();
     /* 20: the camera, the light, the material's numbers and the shadow's view are worked out again only when something they depend on has changed */
     let C = this.cF;
     if (pch || !C || C.lay !== lay0 || C.w !== out.w || C.h !== out.h || C.mesh !== this.mesh || C.env !== this.env) {
@@ -664,7 +671,16 @@ const MaterialManagerFX = {
     /* 1 and 17: when nothing that shows has changed for two frames, nothing is drawn and the picture on the screen stays. Only two patterns move by
        themselves (ripples, and the glow in cracks). A frame is still drawn every two seconds, in case the browser has let go of the picture. */
     const pid = (PE_MAT_PATTERNS[m.pattern] || PE_MAT_PATTERNS.none).id, anim = !tex && (pid === 19 || ((pid === 16 || pid === 30) && m.glow > 0));
-    const ch = pch0 | this.sigChanged(out, t, anim, tex, mv, TS, lay0);
+    this.animWas = anim;
+    if (!this.shapeReady(P, C, tex, TS.backT, now)) {
+      if (!this.drawnAt)
+        return this.blank(out);
+      this.sigP = 1;
+      this.stillNow = 1;
+      return;
+    }
+    const ch = (this.sigP ? 1 : 0) | pch0 | this.sigChanged(out, t, anim, tex, mv, TS, lay0);
+    this.sigP = 0;
     this.quiet = ch ? 0 : (this.quiet || 0) + 1;
     if ((F.still || (F.lib && this.libOpen())) && this.quiet >= 2 && !this.held() && !(this.wake > 0) && now - (this.drawnAt || 0) < 2000) {
       this.stillNow = 1;
@@ -750,7 +766,7 @@ const MaterialManagerFX = {
     gl.bindVertexArray(quadVAO);
     gl.cullFace(gl.BACK);
     this.stat = `${this.mesh.geo.tris} triangles · ${2 + shOn + (m.trans > 0 || m.sss > 0 ? 1 : 0)} passes · ${ms ? 'MSAA ' + ms.n + 'x' : 'FXAA'}${tex ? ' · baked ' + tex.res + ' px' : ''}${this.layNow ? ' · ' + this.layNow : ''}` +
-      `${this.fitNow ? ' · fitted shader' : ''}${tex && tex.cone && F.cone ? ' · cone map' : ''}${mv < 1 ? ' · ' + Math.round(mv * 100) + '% while dragging' : ''}`;
+      `${this.fitNow ? ' · fitted shader' : ''}${tex && tex.cone && F.cone ? ' · cone map' : ''}${mv < 1 ? ' · ' + Math.round(mv * 100) + '% while ' + (drag ? 'dragging' : 'moving') : ''}`;
   },
   hud() {
     return this.stat || '';
@@ -793,10 +809,12 @@ const MaterialManagerFX = {
       /* Auto: 512, then 1024 once one texel of the 512 would cover more than about a pixel and a half */
       if (this.autoKey !== base) {
         this.autoKey = base;
-        this.autoRes = 512;
+        this.autoRes = this.F && this.F.quick && !this.bakes.has(base + '@512') && !this.bakes.has(base + '@1024') ? 256 : 512;
       }
+      if (this.autoRes === 256 && this.bakes.has(base + '@256'))
+        this.autoRes = 512;
       const d = Math.max(.15, P.camDist - this.mesh.geo.near + .3), px = 2 * d * Math.tan(P.fov * Math.PI / 360) / Math.max(viewH || 600, 1);
-      if (this.autoRes < 1024 && P.tile / 512 > px * 1.6)
+      if (this.autoRes === 512 && P.tile / 512 > px * 1.6)
         this.autoRes = 1024;
       res = this.autoRes;
     }
@@ -843,7 +861,7 @@ const MaterialManagerFX = {
   ptgPool() {
     if (this.wk)
       return this.wk;
-    const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+    const n = Math.max(1, Math.min(this.lowMem() ? 2 : 4, (navigator.hardwareConcurrency || 2) - 1));
     /* the texture library, and after it the last step of a bake (mm_fast.js: MM_FIN), which answers messages of its own type */
     const fin = `;(function(){const F=(${MM_FIN.toString()})(),o=self.onmessage;self.onmessage=function(e){const q=e.data;if(!q||q.type!=='mmFin')return o.call(self,e);` +
       `try{const r=F.fin(q);r.id=q.id;const t=[r.a.buffer,r.n.buffer,r.o.buffer];if(r.cone)t.push(r.cone.buffer);postMessage(r,t);}catch(err){postMessage({id:q.id,error:String(err&&err.message||err)});}};})();`;
@@ -964,7 +982,7 @@ const MaterialManagerFX = {
       let texels = 0;
       for (const [k, b] of live) {
         texels += b.res * b.res;
-        if (texels > 5.6e6 && k !== job.key) {
+        if (texels > (this.lowMem() ? 2.4e6 : 5.6e6) && k !== job.key) {
           this.texFree(b);
           this.bakes.delete(k);
         }
@@ -993,6 +1011,11 @@ const MaterialManagerFX = {
 #mmInfo.mmS b{display:flex;align-items:center;min-height:52px;margin-right:var(--mms,0px)}#mmInfo.mmS b+br{display:none}
 .mmBar{position:fixed;z-index:3;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:#111218d9;border:1px solid var(--line);box-shadow:0 4px 18px #0008;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #mmNav{transform:translateX(-50%)}
+#mmNav button[data-fav]{min-width:44px;font-size:20px;color:#cfcbc5}#mmNav button[data-fav].on{color:var(--acc)}#mmNav button[data-lib]{min-width:78px}#mmNav{touch-action:none}
+#mmInfo b{pointer-events:auto;touch-action:none}
+#mmFind{width:100%;box-sizing:border-box;margin:0 0 12px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:#0c0d12;color:#fff;font:500 16px Inter,system-ui,sans-serif}
+#mmNone{margin:6px 2px;color:#a9a59f;font-size:13px}#mmNone:empty{display:none}
+#mmLost{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:20;max-width:300px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:#111218;color:#fff;font:600 14px/1.45 Inter,system-ui,sans-serif}
 .mmBar button{appearance:none;-webkit-appearance:none;border:0;background:none;color:#fff;font:600 24px/1 Inter,system-ui,sans-serif;min-width:48px;height:44px;border-radius:999px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0 0 3px}
 .mmBar button[data-lib],.mmBar span{font:600 12px/1 'JetBrains Mono',monospace;color:#cfcbc5;white-space:nowrap;text-align:center}
 .mmBar button[data-lib]{min-width:84px;padding:0 8px}.mmBar span{min-width:72px;padding:0 2px}
@@ -1072,7 +1095,7 @@ const MaterialManagerFX = {
       });
       this.shapeEl = bar('mmShape', arrow(-1, 'Previous shape') + '<span aria-live="polite"></span>' + arrow(1, 'Next shape'), b => this.shapeStep(+b.dataset.d));
     }
-    const all = this.names(), g = P.group, pool = g === 'All' ? all : all.filter(n => (this.record(n) || {}).group === g), i = pool.indexOf(P.material);
+    const all = this.names(), g = P.group, pool = this.poolOf(P), i = pool.indexOf(P.material);
     this.navEl.querySelector('[data-lib]').textContent = (i < 0 ? '\u2013' : i + 1) + ' / ' + pool.length;
     this.navEl.hidden = P.navOn === false;
     this.shapeEl.hidden = P.shapeOn === false;
@@ -1164,9 +1187,11 @@ const MaterialManagerFX = {
   openLibrary(group) {
     const P = state[this.id].fx, L = PE_MATLIB;
     this.libGroup = group || this.libGroup || 'All';
-    const groups = ['All', ...L.groups, ...(this.custom.length ? ['My materials'] : [])];
+    const groups = ['All', 'Favourites', 'Recent', ...L.groups, ...(this.custom.length ? ['My materials'] : [])];
     const all = [...L.list.map((m, i) => ({ ...L.defaults, ...m, rank: i + 1 })), ...this.custom.map(c => ({ ...L.defaults, ...c, mine: 1 }))];
-    const show = all.filter(m => this.libGroup === 'All' || m.group === this.libGroup);
+    const show = all.filter(m => this.inPool(m, this.libGroup));
+    if (this.libGroup === 'Recent')
+      show.sort((a, b) => this.recent.indexOf(a.name) - this.recent.indexOf(b.name));
     const html = `<div class="mmg"><button class="btn pri" data-x>Close</button>${groups.map(g => `<button class="btn${g === this.libGroup ? ' on' : ''}" data-g="${g}">${g}${g === 'All' ? ' (' + all.length + ')' : ''}</button>`).join('')}</div>
 <div class="mmgrid">${show.map(m => `<button class="mmc${m.name === P.material ? ' on' : ''}" data-m="${m.name.replace(/"/g, '&quot;')}"><span class="sw" style="${this.swatch(m)}">${this.thumbs.has(m.name) ? `<img src="${this.thumbs.get(m.name)}" alt="">` : ''}</span><span>${m.name}</span><small>${m.rank ? '#' + m.rank + ' · ' : ''}${m.group}</small>${m.mine ? '<span class="x" data-del="1" title="Remove">×</span>' : ''}</button>`).join('')}</div>`;
     const md = fxModal('mmLib', 'Material library · ' + L.list.length + ' known materials', html);

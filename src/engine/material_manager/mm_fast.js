@@ -336,6 +336,8 @@ Object.assign(MaterialManagerFX, {
     const P = typeof state !== 'undefined' && state[this.id] ? state[this.id].fx : {}, later = P.spBg !== false, vs0 = typeof VS !== 'undefined' ? VS : null;
     this.kpsc = gl.getExtension('KHR_parallel_shader_compile');
     const list = { mat: [G.fs, G.vs], back: [G.backFs, G.vs], depth: [G.depthFs, G.vs], floor: [G.floorFs, G.floorVs], bg: [G.bgFs, vs0] }, p = {};
+    if (G.noMat)
+      delete list.mat;
     for (const k in list)
       p[k] = later && list[k][1] ? this.progLater(list[k][0], list[k][1]) : list[k][1] ? program(list[k][0], list[k][1]) : program(list[k][0]);
     this.pOk = later ? 0 : 1;

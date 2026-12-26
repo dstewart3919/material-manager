@@ -67,7 +67,7 @@ uniform vec4 uFast,uFast2;
 `;
   /* uFast  = shadow: four probes first; relief shadow: fewer, wider reads; relief: cone-map jumps; layered noise: layers finer than a pixel left out
      uFast2 = occlusion and roughness read from the colour and normal maps' fourth channels; relief steps limited by the pixels the ray crosses;
-      (for measuring) the picture is the count of relief steps
+    (for measuring) the picture is the count of relief steps
      All 0: every shader works exactly as it did before v212. */
   /* ---- noise, and the 21 patterns ---- */
   const noise = `
@@ -188,6 +188,10 @@ MMPat mmPat2(vec2 u,float n3){
       float wd=step(.22,mmH(vec3(floor(id.x/2.),id.y,3.)))*step(.25,f.y)*step(f.y,.72)*step(.12,f.x), hd=step(.84,fract(u.y*2.));   /* 7 columns of print under a headline */
       P.m=mix(wd*co,step(.3,mmH(vec3(floor(u.x*24.),floor(u.y*2.),5.)))*step(.88,fract(u.y*2.))*step(fract(u.y*2.),.97),hd)*am; }
     else { vec2 b=u*8.; b.x+=.5*mod(floor(b.y),2.); float r=length(fract(b)-.5); P.h=.9-.7*(1.-smoothstep(.0,.42,r)); } }   /* 8 dimples */
+  if(uSurf2.w>.5&&uPat>=24){ /* finer than the pixels: relief and colour ease into their average, so nothing shimmers */
+    float fq=uPat==24?12.:uPat==26?(va<.5?14.:va<1.5?9.:va<2.5?14.:20.):uPat==27?(va<.5?16.:va<2.5?6.:va<3.5?8.:14.):uPat==28?14.:uPat==32?(va>7.5?8.:va>6.5?30.:va>1.5&&va<2.5?16.:4.):8.;
+    float sz=max(length(dFdx(u)),length(dFdy(u)))*fq, k=1.-smoothstep(.12,.5,sz), av=uPat==26?.75:uPat==27?.5*am:P.m;
+    P.h=mix(.5,P.h,k*k); P.m=mix(av,P.m,uPat==26||uPat==27?k:1.); }
   return P; }
 /* the solid patterns: p is the point in the shape's own space */
 MMPat mmPattern(vec3 p){
@@ -433,10 +437,15 @@ void main(){
     N=normalize(mix(N,Ng,wet)); base*=mix(1.,.6,uWet.y)*mix(1.,.42,wet); rough=mix(rough*mix(1.,.45,uWet.y),.03,wet); }
   if(uTexOn!=1&&uPat!=0&&uFx.w>0.) N=normalize(mix(Ng,mmBump(Ng,pt.h*uFx.w*.03),gz));
   vec3 Nb=N; if(dot(pt.n,pt.n)>0.) Nb=normalize(N+(T0*pt.n.x+B0*pt.n.y)*gz);
-  rough=clamp(rough,.02,1.); float a=max(rough*rough,.0015), nv=max(dot(Nb,V),1e-4);
+  rough=clamp(rough,.02,1.);
+  vec3 ao3=vec3(ao); float fine=uCoat.z;                        /* 1: the finer light sums below */
+  if(fine>.5){ vec3 nx=dFdx(Nb), ny=dFdy(Nb); float va=min((dot(nx,nx)+dot(ny,ny))*.25,.12);   /* a normal that turns within a pixel widens the highlight: less sparkle */
+    rough=sqrt(sqrt(min(rough*rough*rough*rough+va*va*4.,1.)));
+    ao3=max(ao3,((ao*(2.0404*base-.3324)+(.6417-4.7951*base))*ao+(2.7552*base+.6903))*ao); }   /* light bounced about in a hollow keeps its colour */
+  float a=max(rough*rough,.0015), nv=max(dot(Nb,V),1e-4);
   vec3 f0=mix(vec3(uSurf.z*uSurf.w),base,metal), dif=base*(1.-metal); float trans=uTrans.x*(1.-metal);
   vec3 L=uKeyD, H=normalize(L+V); float nl=max(dot(Nb,L),0.), nh=max(dot(Nb,H),0.), vh=max(dot(V,H),0.);
-  float sh=mmShadow(vP,Ng)*psh; vec3 E=uKeyC*nl*sh, Fh=mmFr(f0,vh), Fv=mmFr(f0,nv);
+  float sh=(uFast2.w>.5?smoothstep(-.12-.6*uSss.a,.2+.15*uSss.a,dot(Ng,L)):mmShadow(vP,Ng))*psh;   /* a shape with no hollows cannot shadow itself: no reads */ vec3 E=uKeyC*nl*sh, Fh=mmFr(f0,vh), Fv=mmFr(f0,nv);
   vec3 T=T0, B=B0; if(pt.t>.5){ T=B0; B=-T0; }
   /* how thick the shape is behind this pixel (for light under the surface and for tinting what comes through) */
   float thick=.03; if(uBackOn==1){ vec4 bk=texture(uBack,gl_FragCoord.xy/uRes); if(bk.a>0.) thick=max(bk.a-length(uEye-vP),.03); }
@@ -446,7 +455,7 @@ void main(){
       spec=Fh*mmDa(at,ab,dot(T,H),dot(B,H),nh)*mmVa(at,ab,dot(T,V),dot(B,V),dot(T,L),dot(B,L),nv,nl); }
     else spec=Fh*mmD(a,nh)*mmVis(a,nv,nl); }
   float kd=1.-max(Fv.r,max(Fv.g,Fv.b));
-  vec3 body=E*dif*.3183099*kd+dif*mmIrr(Nb)*ao*kd;
+  vec3 body=E*dif*.3183099*kd+dif*mmIrr(Nb)*ao3*kd;
   /* light under the surface: wraps past the shadow line and shines through thin parts */
   if(uSss.a>0.){ float w=uSss.a*(1.-metal); float wrap=max((dot(Nb,L)+.6)/1.6,0.);
     vec3 thru=uSss.rgb*exp(-thick*2.2*(1.05-uSss.rgb));
@@ -465,7 +474,10 @@ void main(){
     Nr=normalize(mix(Nb,an2,abs(uFx.x)*clamp(5.*rough,0.,1.))); }
   vec2 dfg=mmDfg(rough,nv); vec3 Fe=uFx.y>0.?mix(f0*dfg.x+dfg.y,Fv,uFx.y):f0*dfg.x+dfg.y;
   float so=clamp(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao,0.,1.);
-  col+=mmEnv(reflect(-V,Nr),rough)*Fe*so+E*spec*uKeySpec;
+  vec3 Rr=reflect(-V,Nr);
+  if(fine>.5){ vec3 ms=1.+f0*(1./max(dfg.x+dfg.y,.2)-1.); Fe*=ms; spec*=ms;   /* rough metal: the light that bounces twice is put back */
+    float hz=clamp(1.+1.3*dot(Rr,Ng),0.,1.); so*=hz*hz; }                     /* no reflection from below the surface */
+  col+=mmEnv(Rr,rough)*Fe*so+E*spec*uKeySpec;
   /* cloth sheen */
   if(uSheen.r+uSheen.g+uSheen.b>0.) col+=(E*uSheen.rgb*mmDc(clamp(uSheen.a,.07,1.),nh)*mmVn(nv,nl)+mmIrr(Nb)*uSheen.rgb*pow(1.-nv,3.)*.7*ao)*(1.-wet);
   /* clear coat: its own sharp reflection on the smooth top surface; what is underneath loses that much light */
