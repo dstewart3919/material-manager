@@ -1,6 +1,6 @@
 /* =====================================================================
    Predator Engine · assets · the material library (assets/pe_matlib_shared.js): PE_MATLIB. v209.  @after engine/assets/pe_material_mgr.js
-   Five hundred known, real-world materials. The first hundred are in order of how common they are; 101 to 300 and then 301 to 500 are by family (roads and paving, walls and
+   Eight hundred known, real-world materials. The first hundred are in order of how common they are; 101 to 300 and then 301 to 800 are by family (roads and paving, walls and
    roofs, metals, stone, wood and so on), the more common of each first. Every texture of the Parallax Texture Generator has a material here.
    For each: what it looks like (colour, metal or not, roughness, how it bends and tints light,
    clear coat, cloth sheen, light under the surface, glow, a surface pattern) and what it is like to touch and hit (density, friction, bounce, hit sound class).
@@ -28,7 +28,7 @@
    ===================================================================== */
 const PE_MATLIB = (() => {
   const G = { M: 'Metal', S: 'Stone and masonry', W: 'Wood', P: 'Plastic and rubber', C: 'Glass and gems', L: 'Liquid, ice and snow', F: 'Fabric and leather', N: 'Ground and plants', O: 'Organic', X: 'Paint and special', R: 'Roads and paving',
-    B: 'Walls and roofs' };
+    B: 'Walls and roofs', I: 'Interior finishes', A: 'Skin and creatures', V: 'Vehicles and armour' };
   const defaults = { metal: 0, rough: .5, ior: 1.5, spec: 1, coat: 0, coatRough: .06, sheen: 0, sheenColor: '#ffffff', sss: 0, sssColor: '#ffffff', trans: 0, absorb: '#ffffff', depth: 1, disp: 0, thin: 0,
     emit: '#000000', glow: 0, emitMask: 0, aniso: 0, film: 0, filmNm: 380, pattern: 'none', scale: 1, amount: .5, variant: 0, bump: .5, color2: '#808080', rough2: -1, metal2: -1, ptg: '', ptgP: null, ptgIso: 0, ptgAuto: 1, ptgMetal: -1, ptgTint: 0, ptgPuddle: 0,
     density: 1000, friction: .5, bounce: .3, frictionRule: 'average', bounceRule: 'average', hit: 'concrete' };
@@ -565,6 +565,332 @@ const PE_MATLIB = (() => {
   M('wall.sooty_brick', 'Sooty brick (old chimney)', 'B', '#5a3a30', { rough: .95, pattern: 'brick', color2: '#3a3632', rough2: .97, bump: .8, ptg: 'brickwall', ptgP: { soot: .95, wear: .6 }, density: 1900, friction: .8, bounce: .15 });
   M('wall.plaster_peel', 'Peeling paint on plaster (blue)', 'B', '#5a8ab0', { rough: .8, pattern: 'patches', color2: '#d8d0c0', rough2: .95, amount: .4, bump: .5, ptg: 'chippedpaint', ptgP: { base: 'plaster', color: 'blue' }, ptgIso: 1, density: 1700, friction: .7, bounce: .15 });
   M('wall.acoustic_foam', 'Acoustic foam', 'B', '#2a2a2e', { rough: 1, pattern: 'tiles', color2: '#141416', rough2: 1, scale: 2, bump: 1, density: 30, friction: .9, bounce: .1, hit: 'cloth' });
+  /* ---- 501 to 800: three hundred more, none a repeat (25 Dec 2026). What a kind of thing feels like, shared by its rows ---- */
+  const hide = { density: 1050, friction: .6, bounce: .15, hit: 'flesh' }, fur = { rough: 1, sheen: .6, density: 300, friction: .7, bounce: .1, hit: 'cloth' };
+  const cloth = { density: 500, friction: .6, bounce: .1, hit: 'cloth' }, steel = { density: 7850, friction: .6, bounce: .35, hit: 'metal' };
+  const paintd = { density: 7800, friction: .5, bounce: .35, hit: 'metal' }, food = { density: 1000, friction: .5, bounce: .1, hit: 'flesh' };
+  const plas = { density: 1200, friction: .5, bounce: .35, hit: 'plastic' }, rock = { density: 2600, friction: .7, bounce: .2 }, woodp = { density: 650, friction: .6, bounce: .3, hit: 'wood' };
+  const gls = { density: 2500, friction: .4, bounce: .5, hit: 'glass' }, dirt = { density: 1400, friction: .7, bounce: .05, hit: 'dirt' }, cer = { density: 2200, friction: .5, bounce: .3, hit: 'ceramic' };
+  const energy = { density: 1, friction: .05, bounce: 0, hit: 'water' }, rub = { density: 1150, friction: .95, bounce: .5, hit: 'plastic' };
+  /* ---- interior finishes ---- */
+  M('interior.wallpaper_damask', 'Damask wallpaper (gold)', 'I', '#7a1f2a', { rough: .7, pattern: 'motif', color2: '#c8a050', rough2: .4, amount: 1, bump: .1, ...cloth });
+  M('interior.wallpaper_stripe', 'Regency stripe wallpaper', 'I', '#e8e0cc', { rough: .75, pattern: 'motif', variant: 6, color2: '#7f9a86', amount: 1, scale: 1.6, bump: 0, ...cloth });
+  M('interior.wallpaper_dots', 'Polka-dot wallpaper', 'I', '#e6b8bc', { rough: .75, pattern: 'motif', variant: 3, color2: '#fbf6ee', amount: 1, bump: 0, ...cloth });
+  M('interior.linoleum', 'Linoleum (marbled green)', 'I', '#5f7a62', { rough: .35, pattern: 'veins', color2: '#a9b89a', amount: .6, scale: 2.5, bump: 0, ...plas });
+  M('interior.laminate', 'Laminate worktop (speckled)', 'I', '#cfccc4', { rough: .22, pattern: 'speckle', color2: '#6a655c', amount: .35, scale: 3, bump: 0, ...plas });
+  M('interior.laminate_floor', 'Laminate floor (grey oak)', 'I', '#a49a8c', { rough: .3, pattern: 'ribs', variant: 3, color2: '#6e655a', amount: .7, bump: .2, ptg: 'floorboards', ptgP: { wood: 'grey', gloss: .9, wear: 0, boards: 6 }, ...woodp });
+  M('interior.ceiling_tile', 'Acoustic ceiling tile', 'I', '#ecebe5', { rough: .97, pattern: 'pitted', color2: '#8f8d86', amount: .8, scale: 1.6, bump: .6, density: 300, friction: .7, bounce: .1 });
+  M('interior.tongue_groove', 'Tongue-and-groove panelling (sage)', 'I', '#8fa08c', { rough: .5, pattern: 'ribs', variant: 3, color2: '#5e6d5c', amount: .5, bump: .6, ...woodp });
+  M('interior.walnut_panel', 'Fluted walnut panel', 'I', '#6b4228', { rough: .4, pattern: 'ribs', color2: '#24130a', amount: .9, bump: 1, ...woodp });
+  M('interior.grout', 'Tile grout (bare)', 'I', '#b0aca2', { rough: .97, pattern: 'grains', color2: '#8e8a80', amount: .4, scale: 1.5, bump: .35, density: 1900, friction: .8, bounce: .1 });
+  M('interior.checker_vinyl', 'Slate-effect vinyl tile', 'I', '#4d5358', { rough: .45, pattern: 'tiles', color2: '#2c3033', bump: .3, ptg: 'tiles', ptgP: { color: 'green', finish: 'matte', tiles: 4 }, ptgTint: .8, ...plas });
+  M('interior.penny_tile', 'Hexagon bathroom tile (white)', 'I', '#f2f1ec', { rough: .12, pattern: 'mesh', variant: 1, color2: '#f2f1ec', amount: .1, bump: .5, ptg: 'hex', ptgP: { size: 'small', color: 'concrete', moss: 0, uneven: .1 }, ptgTint: 1, ...cer });
+  M('interior.stained_concrete', 'Acid-stained concrete floor', 'I', '#7c5134', { rough: .18, coat: .5, pattern: 'patches', color2: '#3a2618', amount: .6, bump: .03, ...rock });
+  M('interior.cork_board', 'Pinboard felt (green)', 'I', '#2f6146', { rough: 1, sheen: .3, pattern: 'fuzz', color2: '#234a36', scale: 3, amount: .3, bump: .3, ...cloth });
+  M('interior.venetian_blind', 'Venetian blind (aluminium)', 'I', '#d5d7d6', { metal: .6, rough: .35, pattern: 'ribs', variant: 4, color2: '#2a2c2c', amount: 1, scale: 1, bump: .8, ...plas });
+  /* ---- walls and roofs ---- */
+  M('roof.pantile', 'Clay pantile roof', 'B', '#b5552f', { rough: .85, pattern: 'ribs', variant: 2, color2: '#5a2412', amount: .8, bump: 1, ...cer });
+  M('roof.pantile_blue', 'Glazed roof tile (blue)', 'B', '#1f4f8a', { rough: .12, coat: .6, pattern: 'ribs', variant: 2, color2: '#0c2140', amount: .8, bump: 1, ...cer });
+  M('roof.standing_seam', 'Standing-seam metal roof', 'B', '#4c555c', { metal: .7, rough: .42, pattern: 'ribs', variant: 1, color2: '#6b757c', amount: .5, bump: .9, ...steel });
+  M('roof.copper_seam', 'Green copper roof (seamed)', 'B', '#6fb09a', { rough: .75, pattern: 'ribs', variant: 1, color2: '#4a7d6b', amount: .8, bump: .9, density: 8900, friction: .6, bounce: .3, hit: 'metal' });
+  M('roof.solar', 'Solar panel', 'B', '#0d1b3a', { rough: .08, coat: 1, coatRough: .02, pattern: 'grid', variant: 2, color2: '#b9c2cc', amount: 1, bump: 0, ...gls });
+  M('roof.green', 'Green roof (sedum)', 'B', '#6b8a3c', { rough: 1, pattern: 'stones', color2: '#a34f3c', amount: .4, scale: 2.5, bump: 1, density: 900, friction: .7, bounce: .1, hit: 'dirt' });
+  M('roof.bitumen', 'Bitumen felt roof', 'B', '#2b2d2f', { rough: .95, pattern: 'grains', variant: 1, color2: '#55585a', amount: .6, scale: 1.8, bump: .5, density: 1300, friction: .9, bounce: .15 });
+  M('roof.shingle_red', 'Red asphalt shingles', 'B', '#7a2f28', { rough: .95, pattern: 'brick', color2: '#2e1512', bump: .5, ptg: 'shingles', ptgP: { color: 'red', streak: .15 }, density: 1300, friction: .9, bounce: .15 });
+  M('wall.glass_block', 'Glass block wall', 'B', '#ffffff', { rough: .08, ior: 1.5, trans: .85, absorb: '#cfeee6', depth: 1.2, pattern: 'tiles', color2: '#c9ccc9', scale: .8, bump: 1, ...gls });
+  M('wall.chain_link', 'Chain-link fence (dark backing)', 'B', '#a9adb0', { metal: 1, rough: .4, pattern: 'mesh', color2: '#0b0d0e', metal2: 0, rough2: 1, amount: .35, bump: 1, ...steel });
+  M('wall.insulation', 'Fibreglass insulation (pink)', 'B', '#e79aa8', { rough: 1, sheen: .5, pattern: 'fuzz', color2: '#c97888', scale: 1, amount: .5, bump: 1, density: 20, friction: .8, bounce: .05, hit: 'cloth' });
+  M('wall.foil_board', 'Foil-faced insulation board', 'B', '#d8dadb', { metal: 1, rough: .28, pattern: 'mesh', variant: 2, color2: '#b4b7b9', metal2: 1, amount: .1, bump: .15, density: 40, friction: .5, bounce: .1, hit: 'metal' });
+  M('wall.container', 'Shipping container wall (blue)', 'B', '#1d4a7c', { rough: .55, pattern: 'ribs', color2: '#123456', amount: .5, scale: .5, bump: 1, ptg: 'corrugated', ptgP: { finish: 'blue', rust: .3, waves: 8 }, ...steel });
+  M('wall.flint', 'Flint wall', 'B', '#6a6c6e', { rough: .5, pattern: 'stones', color2: '#c9c3b4', amount: .5, scale: 1, bump: 1, ...rock });
+  M('wall.hazard_painted', 'Painted block wall (institutional)', 'B', '#b9c7b4', { rough: .4, pattern: 'brick', color2: '#a3b09e', scale: .5, bump: .4, ptg: 'cmu', ptgP: { face: 'painted' }, ...rock });
+  /* ---- food ---- */
+  M('food.rice', 'Rice', 'O', '#f3efe2', { rough: .6, sss: .5, sssColor: '#fff6e0', pattern: 'cells', color2: '#cfc8b4', amount: .4, scale: 1, bump: .5, ...food });
+  M('food.pasta', 'Dried pasta', 'O', '#e6bf62', { rough: .55, sss: .4, sssColor: '#ffd678', pattern: 'ribs', color2: '#c39a40', amount: .5, bump: .5, ...food });
+  M('food.sugar', 'Sugar', 'O', '#fbfaf6', { rough: .6, sss: .6, pattern: 'grains', variant: 1, color2: '#e6e4de', amount: .3, scale: 1.5, bump: .7, ...food });
+  M('food.himalayan_salt', 'Pink salt block', 'O', '#f0a58c', { rough: .4, sss: .8, sssColor: '#ff9a78', pattern: 'veins', color2: '#fbdccf', amount: .6, bump: .2, ...food });
+  M('food.strawberry', 'Strawberry', 'O', '#c9141f', { rough: .28, coat: .4, sss: .4, sssColor: '#ff4040', pattern: 'spots', color2: '#e8c45a', amount: 0, scale: 2.2, bump: .3, ...food });
+  M('food.lemon', 'Lemon peel', 'O', '#f4d21c', { rough: .4, sss: .3, sssColor: '#fff06a', pattern: 'pitted', color2: '#d3ac10', amount: .5, scale: 1.4, bump: .5, ...food });
+  M('food.kiwi', 'Kiwi skin', 'O', '#7a5a30', { rough: 1, sheen: .6, sheenColor: '#d8b880', pattern: 'fuzz', color2: '#5a3f1e', scale: 2.5, amount: .4, bump: .5, ...food });
+  M('food.egg_yolk', 'Egg yolk', 'O', '#f5a30c', { rough: .08, coat: .8, sss: .8, sssColor: '#ffb020', ...food });
+  M('food.pizza', 'Pizza (melted cheese)', 'O', '#edb648', { rough: .35, coat: .3, sss: .4, sssColor: '#ffce60', pattern: 'patches', color2: '#a8321a', amount: .5, scale: 1.4, bump: .5, ...food });
+  M('food.bacon', 'Bacon', 'O', '#a8332c', { rough: .3, coat: .4, sss: .4, sssColor: '#ff7060', pattern: 'stripes', color2: '#f0d2b8', amount: .5, scale: 1.2, bump: .3, ...food });
+  M('food.pineapple', 'Pineapple skin', 'O', '#b8842a', { rough: .7, pattern: 'scales', variant: 2, color2: '#4f5a1e', amount: .9, scale: .7, bump: 1, ...food });
+  M('food.corn', 'Sweetcorn', 'O', '#f2c228', { rough: .25, sss: .4, sssColor: '#ffe060', pattern: 'cells', color2: '#c98f10', amount: .4, scale: .9, bump: 1, ...food });
+  M('food.broccoli', 'Broccoli', 'O', '#3f6e2a', { rough: .95, pattern: 'cells', color2: '#264a18', amount: .5, scale: 1.8, bump: 1, ...food });
+  M('food.waffle', 'Waffle', 'O', '#c98a3c', { rough: .85, pattern: 'mesh', variant: 2, color2: '#a46622', amount: .9, scale: .5, bump: 1, ...food });
+  M('food.chilli', 'Aubergine skin', 'O', '#2b1030', { rough: .1, coat: .8, sss: .1, sssColor: '#7a3090', ...food });
+  /* ---- fabric ---- */
+  M('fabric.lace', 'Lace (over dark)', 'F', '#f4efe6', { rough: .85, pattern: 'mesh', variant: 3, color2: '#1a1518', amount: .7, bump: .5, ...cloth });
+  M('fabric.camo', 'Camouflage cloth (woodland)', 'F', '#6f7446', { rough: .95, sheen: .2, pattern: 'camo', color2: '#6b4a2c', amount: .5, bump: .1, ...cloth });
+  M('fabric.houndstooth', 'Houndstooth', 'F', '#efeae0', { rough: .95, sheen: .3, pattern: 'motif', variant: 2, color2: '#17171a', amount: 1, bump: .2, ...cloth });
+  M('fabric.argyle', 'Argyle knit', 'F', '#8a2230', { rough: 1, sheen: .4, pattern: 'motif', variant: 4, color2: '#24365e', amount: 1, bump: .3, ...cloth });
+  M('fabric.sports_mesh', 'Sports mesh', 'F', '#d8dadd', { rough: .6, sheen: .3, pattern: 'mesh', variant: 1, color2: '#3a3d42', amount: .9, scale: 3, bump: .6, ...cloth });
+  M('fabric.parachute', 'Parachute silk', 'F', '#e9e6da', { rough: .4, sheen: .6, trans: .35, thin: 1, absorb: '#fff8e6', pattern: 'mesh', variant: 2, color2: '#d5d0c0', amount: 0, scale: 1, bump: .08, ...cloth });
+  M('fabric.persian_rug', 'Persian rug', 'F', '#7c1c20', { rough: 1, sheen: .4, pattern: 'motif', variant: 1, color2: '#d5b277', amount: 1, bump: .5, ...cloth });
+  M('fabric.bubble_wrap', 'Bubble wrap', 'F', '#ffffff', { rough: .08, trans: .8, thin: 1, pattern: 'motif', variant: 3, color2: '#ffffff', amount: 1, scale: 1.4, bump: 1, density: 60, friction: .5, bounce: .3, hit: 'plastic' });
+  M('fabric.rib_knit', 'Rib-knit jumper (cream)', 'F', '#eadfc8', { rough: 1, sheen: .5, pattern: 'ribs', color2: '#b8a988', amount: .7, bump: 1, ...cloth });
+  M('fabric.forest_tartan', 'Forest tartan', 'F', '#24492f', { rough: .95, sheen: .4, pattern: 'weave', variant: 1, color2: '#7a1f1f', scale: .5, amount: .9, bump: .4, ptg: 'plaid', ptgP: { sett: 'forest' }, ...cloth });
+  /* ---- sci-fi and effects ---- */
+  M('fx.lightning', 'Lightning', 'X', '#070912', { rough: .6, emit: '#9fc4ff', glow: 5, emitMask: 1, pattern: 'nebula', variant: 1, color2: '#1c2a50', bump: 0, ...energy });
+  M('fx.portal', 'Portal vortex', 'X', '#120428', { rough: .4, emit: '#b04cff', glow: 2, emitMask: 1, pattern: 'nebula', variant: 2, color2: '#05010c', bump: 0, ...energy });
+  M('fx.galaxy', 'Galaxy', 'X', '#05040f', { rough: .7, emit: '#8a6cff', glow: 1.8, emitMask: 1, pattern: 'nebula', color2: '#30105a', amount: .8, bump: 0, ...energy });
+  M('fx.nebula_teal', 'Nebula (teal)', 'X', '#021014', { rough: .7, emit: '#30e0c8', glow: 1.5, emitMask: 1, pattern: 'nebula', color2: '#701c50', amount: .9, scale: 1.4, bump: 0, ...energy });
+  M('fx.holo_grid', 'Holographic grid', 'X', '#02070c', { rough: .3, emit: '#20d8ff', glow: 2.5, emitMask: 1, pattern: 'grid', color2: '#0a4050', bump: 0, ...energy });
+  M('fx.screen', 'Screen pixels', 'X', '#050608', { rough: .1, coat: 1, emit: '#60ff90', glow: 1.6, emitMask: 1, pattern: 'grid', variant: 1, color2: '#050608', bump: 0, ...gls });
+  M('fx.energy_crystal', 'Energy crystal (cyan)', 'X', '#4ce8ff', { rough: .08, sss: .8, sssColor: '#80f4ff', emit: '#18b8e8', glow: .25, pattern: 'spangle', amount: 1, bump: 1, ...gls });
+  M('fx.sun', 'Star surface', 'X', '#3a0c00', { rough: 1, emit: '#ff8a1c', glow: 4, emitMask: 1, pattern: 'nebula', color2: '#ff5000', amount: 1, scale: 2.4, bump: 0, ...energy });
+  M('fx.void', 'Void growth', 'X', '#140c1c', { rough: .35, pattern: 'veins', color2: '#4a1c6a', amount: .6, bump: .5, ptg: 'organic', ptgP: { tone: 'void' }, ptgIso: 1, ...hide });
+  /* ---- metal ---- */
+  M('metal.solder', 'Solder', 'M', '#c3c6c9', { metal: 1, rough: .25, pattern: 'pitted', color2: '#a4a7aa', metal2: 1, amount: .2, scale: .5, bump: .4, density: 8500, friction: .5, bounce: .2, hit: 'metal' });
+  M('metal.gold_nugget', 'Gold nugget', 'M', '#f0bf4c', { metal: 1, rough: .35, pattern: 'wrinkles', variant: 1, color2: '#b8862a', metal2: 1, amount: .5, scale: .8, bump: 1, density: 19300, friction: .5, bounce: .15, hit: 'metal' });
+  M('metal.steel_wool', 'Steel wool', 'M', '#8f9396', { metal: 1, rough: .55, pattern: 'fuzz', color2: '#4a4d50', metal2: 1, scale: 1.4, amount: .7, bump: 1, density: 200, friction: .8, bounce: .1, hit: 'metal' });
+  M('metal.honeycomb_panel', 'Honeycomb panel (aluminium)', 'M', '#c9ccce', { metal: 1, rough: .3, pattern: 'mesh', variant: 1, color2: '#16181a', metal2: 1, rough2: .8, amount: .15, bump: 1, density: 80, friction: .5, bounce: .3, hit: 'metal' });
+  M('metal.wire_rope', 'Wire rope', 'M', '#8d9194', { metal: 1, rough: .4, pattern: 'ribs', color2: '#2d3032', metal2: 1, amount: .9, scale: 1.6, bump: 1, ...steel });
+  M('metal.foil_crumpled', 'Crumpled foil', 'M', '#dfe2e4', { metal: 1, rough: .16, pattern: 'spangle', amount: 1, scale: .8, bump: 1, density: 2700, friction: .4, bounce: .1, hit: 'metal' });
+  M('metal.lead_flashing', 'Pressed tin ceiling', 'M', '#c2c1ba', { metal: 1, rough: .4, pattern: 'motif', color2: '#a3a29a', metal2: 1, amount: 1, bump: 1, ...steel });
+  M('metal.blue_perforated', 'Perforated sheet (blue, square holes)', 'M', '#2c5f94', { metal: .5, rough: .4, pattern: 'mesh', variant: 2, color2: '#0a0f14', amount: .9, bump: 1, ptg: 'perforated', ptgP: { shape: 'square', finish: 'blue' }, ...steel });
+  /* ---- stone and minerals ---- */
+  M('stone.flint', 'Flint', 'S', '#3d4044', { rough: .22, pattern: 'patches', color2: '#b8b2a4', amount: .3, bump: .15, ...rock });
+  M('stone.sulphur', 'Sulphur', 'S', '#e8d42a', { rough: .6, sss: .3, sssColor: '#fff060', pattern: 'grains', variant: 1, color2: '#c0a818', amount: .5, bump: .7, ...rock });
+  M('stone.geode', 'Citrine geode', 'S', '#d8942a', { rough: .12, sss: .4, sssColor: '#ffc050', pattern: 'spangle', amount: .9, bump: 1, ptg: 'crystals', ptgP: { gem: 'citrine' }, ptgIso: 1, ...rock });
+  M('stone.fossil', 'Fossil stone', 'S', '#b8a68a', { rough: .75, pattern: 'spots', variant: 1, color2: '#6e5f48', amount: .8, scale: .8, bump: .5, ...rock });
+  M('stone.serpentine', 'Serpentine', 'S', '#3f5e42', { rough: .2, pattern: 'veins', color2: '#a8c49a', amount: .5, scale: 1.6, bump: 0, ...rock });
+  M('stone.meteorite', 'Iron meteorite (etched)', 'S', '#9a9c9e', { metal: 1, rough: .35, pattern: 'camo', variant: 2, color2: '#c6c8ca', metal2: 1, amount: .5, scale: 2, bump: .1, density: 7900, friction: .6, bounce: .3, hit: 'metal' });
+  M('stone.rhodochrosite', 'Rhodochrosite', 'S', '#d8627c', { rough: .2, sss: .3, sssColor: '#ff90a8', pattern: 'strata', color2: '#fbe0e2', amount: .7, scale: 1.8, bump: 0, ...rock });
+  M('stone.basalt_cliff', 'Basalt cliff', 'S', '#3b3d40', { rough: .88, pattern: 'strata', color2: '#222426', amount: .5, bump: .8, ptg: 'cliff', ptgP: { rock: 'basalt' }, ...rock });
+  /* ---- ground ---- */
+  M('ground.hail', 'Hailstones', 'N', '#e2edf2', { rough: .25, sss: .7, sssColor: '#d0f0ff', pattern: 'stones', color2: '#a8c4d0', amount: .1, scale: 1.2, bump: 1, density: 900, friction: .2, bounce: .2, hit: 'ice' });
+  M('ground.frosted_grass', 'Frosted grass', 'N', '#7d9a80', { rough: .95, sheen: .8, sheenColor: '#f0f8ff', pattern: 'fuzz', variant: 1, color2: '#e2ecee', scale: 1.4, amount: .9, bump: 1, ...dirt });
+  M('ground.coral_reef', 'Coral reef', 'N', '#c9665a', { rough: .85, sss: .2, sssColor: '#ff9a80', pattern: 'wrinkles', variant: 1, color2: '#e8b890', amount: .8, scale: .8, bump: 1, ...rock });
+  M('ground.green_leaves', 'Fallen green leaves', 'N', '#5a7f34', { rough: .8, pattern: 'scales', variant: 2, color2: '#33501c', amount: .8, bump: .7, ptg: 'leaflitter', ptgP: { season: 'green' }, ptgIso: 1, ...dirt });
+  M('ground.red_mulch', 'Red wood chips', 'N', '#8c3a26', { rough: .92, pattern: 'stones', color2: '#4e1c12', amount: .5, scale: 1.8, bump: 1, ptg: 'mulch', ptgP: { color: 'red' }, ptgIso: 1, ...dirt });
+  /* ---- skin and creatures: people ---- */
+  M('skin.fair', 'Human skin (fair)', 'A', '#e8b8a0', { rough: .42, sss: .8, sssColor: '#ff8a70', pattern: 'wrinkles', color2: '#d8957c', amount: .2, scale: 2.5, bump: .1, ...hide });
+  M('skin.olive', 'Human skin (olive)', 'A', '#c49870', { rough: .42, sss: .75, sssColor: '#f08058', pattern: 'wrinkles', color2: '#a87850', amount: .2, scale: 2.5, bump: .1, ...hide });
+  M('skin.brown', 'Human skin (brown)', 'A', '#8a5a3c', { rough: .4, sss: .65, sssColor: '#d86038', pattern: 'wrinkles', color2: '#6e432a', amount: .2, scale: 2.5, bump: .1, ...hide });
+  M('skin.deep', 'Human skin (deep brown)', 'A', '#4a2c1e', { rough: .36, sss: .5, sssColor: '#a84828', pattern: 'wrinkles', color2: '#341c12', amount: .2, scale: 2.5, bump: .1, ...hide });
+  M('skin.freckled', 'Freckled skin', 'A', '#ecc0a8', { rough: .45, sss: .8, sssColor: '#ff9078', pattern: 'spots', color2: '#b06c48', amount: 0, scale: 3.5, bump: .02, ...hide });
+  M('skin.aged', 'Aged skin (wrinkled)', 'A', '#d2a48a', { rough: .55, sss: .6, sssColor: '#f08068', pattern: 'wrinkles', color2: '#9a6650', amount: .6, bump: .5, ...hide });
+  M('skin.sunburn', 'Sunburnt skin', 'A', '#d8705c', { rough: .4, sss: .8, sssColor: '#ff5040', pattern: 'patches', color2: '#edb8a0', amount: .4, bump: .05, ...hide });
+  M('skin.lips', 'Lips', 'A', '#b8505a', { rough: .22, coat: .4, sss: .7, sssColor: '#ff6068', pattern: 'wrinkles', color2: '#8a3440', amount: .5, scale: 1.6, bump: .3, ...hide });
+  M('skin.nail', 'Fingernail', 'A', '#eec4b8', { rough: .18, coat: .4, sss: .7, sssColor: '#ffa090', ...cer });
+  M('skin.tongue', 'Tongue', 'A', '#c85a62', { rough: .3, coat: .5, sss: .8, sssColor: '#ff5860', pattern: 'cells', color2: '#a84048', amount: .4, scale: 2.5, bump: .6, ...hide });
+  M('skin.eye_white', 'Eyeball (sclera)', 'A', '#f2ece6', { rough: .06, coat: 1, coatRough: .02, sss: .6, sssColor: '#ffd0c0', pattern: 'nebula', variant: 1, color2: '#c03030', amount: 1, bump: 0, ...hide });
+  M('skin.muscle', 'Muscle tissue', 'A', '#9c2424', { rough: .3, coat: .5, sss: .6, sssColor: '#ff3828', pattern: 'ribs', color2: '#d88a80', amount: .5, scale: 1.4, bump: .4, ...hide });
+  M('skin.brain', 'Brain tissue', 'A', '#d8a098', { rough: .3, coat: .5, sss: .7, sssColor: '#ff8078', pattern: 'wrinkles', color2: '#8c4a48', amount: .9, scale: .45, bump: 1, ...hide });
+  M('skin.scar', 'Burn scar tissue', 'A', '#c4786a', { rough: .3, sss: .6, sssColor: '#ff6a58', pattern: 'veins', color2: '#ecc4b4', amount: .7, scale: 2, bump: .5, ...hide });
+  /* ---- mammals ---- */
+  M('hide.zebra', 'Zebra hide', 'A', '#f0ece2', { ...fur, pattern: 'stripes', color2: '#141214', amount: .5, bump: .3 });
+  M('hide.tiger', 'Tiger fur', 'A', '#d9822b', { ...fur, pattern: 'stripes', variant: 1, color2: '#1a120c', amount: .55, bump: .4 });
+  M('hide.white_tiger', 'White tiger fur', 'A', '#ece8e0', { ...fur, pattern: 'stripes', variant: 1, color2: '#2e2a28', amount: .5, bump: .4 });
+  M('hide.leopard', 'Leopard fur', 'A', '#d8a45a', { ...fur, pattern: 'spots', variant: 1, color2: '#1e130c', amount: .7, bump: .3 });
+  M('hide.snow_leopard', 'Snow leopard fur', 'A', '#cfcac2', { ...fur, pattern: 'spots', variant: 1, color2: '#3c3836', amount: .8, scale: .8, bump: .4 });
+  M('hide.black_panther', 'Black leopard fur', 'A', '#17151a', { ...fur, rough: .7, pattern: 'spots', variant: 1, color2: '#050506', amount: .7, bump: .3 });
+  M('hide.cheetah', 'Cheetah fur', 'A', '#dcb070', { ...fur, pattern: 'spots', color2: '#1c120c', amount: .3, scale: 1.4, bump: .3 });
+  M('hide.jaguar', 'Jaguar fur', 'A', '#c98a3a', { ...fur, pattern: 'spots', variant: 1, color2: '#160e08', amount: 1, scale: .7, bump: .3 });
+  M('hide.giraffe', 'Giraffe hide', 'A', '#a05a24', { ...fur, pattern: 'cracks', color2: '#edd9b0', amount: .3, scale: .7, bump: .05 });
+  M('hide.cow', 'Cow hide (black and white)', 'A', '#f1ece4', { ...fur, pattern: 'spots', variant: 2, color2: '#17151a', amount: .55, bump: .3 });
+  M('hide.cow_brown', 'Cow hide (brown and white)', 'A', '#efe6d8', { ...fur, pattern: 'spots', variant: 2, color2: '#7c3e1c', amount: .6, scale: .8, bump: .3 });
+  M('hide.dalmatian', 'Dalmatian coat', 'A', '#f4f2ee', { ...fur, pattern: 'spots', color2: '#18181a', amount: .4, bump: .2 });
+  M('hide.elephant', 'Elephant hide', 'A', '#7d7670', { rough: .92, pattern: 'wrinkles', color2: '#4a4541', amount: .8, bump: 1, ...hide });
+  M('hide.rhino', 'Rhinoceros hide', 'A', '#8d8880', { rough: .95, pattern: 'leather', color2: '#4e4a44', amount: .9, scale: .5, bump: 1, ...hide });
+  M('hide.hippo', 'Hippopotamus skin (wet)', 'A', '#6a5658', { rough: .25, coat: .6, sss: .2, sssColor: '#d88080', pattern: 'wrinkles', color2: '#c08a84', amount: .3, scale: .8, bump: .5, ...hide });
+  M('hide.pig', 'Pig skin', 'A', '#eab0a4', { rough: .5, sss: .7, sssColor: '#ff9080', pattern: 'pitted', color2: '#d08c80', amount: .4, scale: 2, bump: .25, ...hide });
+  M('hide.bear', 'Brown bear fur', 'A', '#5c3a20', { ...fur, pattern: 'fuzz', color2: '#2e1a0c', scale: .8, amount: .7, bump: 1 });
+  M('hide.polar_bear', 'Polar bear fur', 'A', '#f2ecd8', { ...fur, sss: .3, pattern: 'fuzz', color2: '#d8ccaa', scale: .8, amount: .4, bump: 1 });
+  M('hide.wolf', 'Wolf fur (grey)', 'A', '#8c8880', { ...fur, pattern: 'fuzz', color2: '#3c3a38', scale: 1, amount: 1, bump: .9 });
+  M('hide.fox', 'Fox fur (red)', 'A', '#c05a1e', { ...fur, pattern: 'fuzz', color2: '#7a2e0c', scale: 1.1, amount: .5, bump: .9 });
+  M('hide.lion', 'Lion fur (short)', 'A', '#c79a5c', { ...fur, pattern: 'fuzz', color2: '#a67c40', scale: 3, amount: .3, bump: .4 });
+  M('hide.horse', 'Horse coat (chestnut)', 'A', '#7a3c1c', { ...fur, rough: .5, aniso: .5, pattern: 'fuzz', color2: '#5a2810', scale: 4, amount: .2, bump: .15 });
+  M('hide.deer', 'Fawn coat (white spots)', 'A', '#a86c3a', { ...fur, pattern: 'spots', color2: '#f2e8d6', amount: .15, scale: 1.2, bump: .3 });
+  M('hide.mole', 'Moleskin', 'A', '#2c2a2e', { ...fur, sheenColor: '#a0a0b0', sheen: 1, pattern: 'fuzz', color2: '#1c1a1e', scale: 5, amount: .2, bump: .15 });
+  M('hide.hedgehog', 'Hedgehog spines', 'A', '#8a7050', { rough: .8, pattern: 'fuzz', variant: 1, color2: '#2e2014', scale: 1.6, amount: 1, bump: 1, ...hide });
+  M('hide.armadillo', 'Armadillo shell', 'A', '#a08a70', { rough: .6, pattern: 'scales', color2: '#5a4a38', amount: .7, scale: .8, bump: .8, ...hide });
+  M('hide.pangolin', 'Pangolin scales', 'A', '#8a6238', { rough: .5, pattern: 'scales', variant: 2, color2: '#3a2612', amount: .8, scale: .6, bump: 1, ...hide });
+  M('hide.dolphin', 'Dolphin skin', 'A', '#6d7d8a', { rough: .14, coat: .8, sss: .2, sssColor: '#90b0c8', ...hide });
+  M('hide.orca', 'Orca skin', 'A', '#0c0d10', { rough: .12, coat: .8, pattern: 'spots', variant: 2, color2: '#f0f2f2', amount: .3, scale: .6, bump: 0, ...hide });
+  M('hide.whale', 'Humpback whale skin (barnacles)', 'A', '#33404a', { rough: .35, coat: .4, pattern: 'wrinkles', variant: 1, color2: '#d0ccc0', amount: .7, scale: .7, bump: .8, ...hide });
+  M('hide.seal', 'Seal fur (wet, spotted)', 'A', '#7c8086', { rough: .28, coat: .5, pattern: 'spots', color2: '#34363a', amount: .3, scale: 1.8, bump: .05, ...hide });
+  M('hide.bat_wing', 'Bat wing membrane', 'A', '#3a2420', { rough: .5, sss: .7, sssColor: '#c04830', pattern: 'veins', color2: '#6a3a30', amount: .6, scale: 1.6, bump: .4, ...hide });
+  /* ---- reptiles, amphibians, fish ---- */
+  M('scale.fish_silver', 'Fish scales (silver)', 'A', '#c3ccd2', { metal: .6, rough: .2, coat: .6, film: .3, filmNm: 420, pattern: 'scales', color2: '#66727c', metal2: .5, amount: .7, bump: .7, ...hide });
+  M('scale.koi', 'Koi (orange and white)', 'A', '#f2ede4', { rough: .18, coat: .7, sss: .3, sssColor: '#ffb090', pattern: 'spots', variant: 2, color2: '#e0521a', amount: .6, scale: .8, bump: .05, ...hide });
+  M('scale.goldfish', 'Goldfish scales', 'A', '#f08a1e', { metal: .4, rough: .2, coat: .7, pattern: 'scales', color2: '#b84c08', amount: .6, bump: .6, ptg: 'scales', ptgP: { color: 'gold', rows: 12, shine: 1 }, ptgTint: .6, ...hide });
+  M('scale.trout', 'Rainbow trout', 'A', '#a9b09a', { metal: .4, rough: .2, coat: .7, film: .4, filmNm: 560, pattern: 'spots', color2: '#23261e', amount: .05, scale: 2.4, bump: .05, ...hide });
+  M('scale.shark', 'Shark skin', 'A', '#6b757c', { rough: .6, pattern: 'scales', variant: 2, color2: '#4a5258', amount: .4, scale: 4, bump: .3, ...hide });
+  M('scale.whale_shark', 'Whale shark skin', 'A', '#2f4a5c', { rough: .4, coat: .3, pattern: 'spots', color2: '#d8e2dc', amount: .15, scale: 1, bump: .05, ...hide });
+  M('scale.clownfish', 'Clownfish', 'A', '#f0641a', { rough: .2, coat: .7, pattern: 'stripes', color2: '#f8f4ee', amount: .28, scale: .4, bump: .05, ...hide });
+  M('scale.stingray', 'Stingray leather (shagreen)', 'A', '#23272c', { rough: .25, coat: .4, pattern: 'cells', color2: '#c8c4b8', amount: .5, scale: 2, bump: 1, ...hide });
+  M('scale.octopus', 'Octopus skin', 'A', '#a04a3c', { rough: .22, coat: .7, sss: .5, sssColor: '#ff7050', pattern: 'wrinkles', variant: 1, color2: '#e8a88c', amount: .6, scale: 1.4, bump: .7, ...hide });
+  M('scale.jellyfish', 'Jellyfish', 'A', '#ffffff', { rough: .12, ior: 1.34, trans: .85, absorb: '#d8a0ff', depth: .7, emit: '#7040c0', glow: .3, pattern: 'veins', color2: '#e0b0ff', amount: .3, bump: .1, ...hide });
+  M('scale.frog', 'Tree frog skin (green)', 'A', '#4aa82a', { rough: .14, coat: .8, sss: .4, sssColor: '#a0ff50', pattern: 'pitted', color2: '#2e7a18', amount: .3, scale: 1.4, bump: .2, ...hide });
+  M('scale.dart_frog', 'Poison dart frog (blue)', 'A', '#1c5ae0', { rough: .12, coat: .9, sss: .2, sssColor: '#60a0ff', pattern: 'spots', color2: '#08080e', amount: .35, scale: 1.2, bump: .05, ...hide });
+  M('scale.toad', 'Toad skin (warty)', 'A', '#7a6440', { rough: .75, pattern: 'wrinkles', variant: 1, color2: '#4c3a20', amount: .6, bump: 1, ...hide });
+  M('scale.salamander', 'Fire salamander', 'A', '#0e0d0e', { rough: .12, coat: .9, pattern: 'spots', variant: 2, color2: '#f2c40c', amount: .4, scale: 1.6, bump: .05, ...hide });
+  M('scale.iguana', 'Iguana skin', 'A', '#5a8a3e', { rough: .6, pattern: 'scales', color2: '#2e4a22', amount: .6, scale: 1.4, bump: .7, ...hide });
+  M('scale.chameleon', 'Chameleon skin', 'A', '#3fae5c', { rough: .5, film: .3, filmNm: 520, pattern: 'cells', color2: '#e0c030', amount: .5, scale: 2, bump: .9, ...hide });
+  M('scale.gila', 'Gila monster skin', 'A', '#1c1614', { rough: .5, pattern: 'cells', variant: 1, color2: '#f0805a', amount: .7, scale: 1.3, bump: 1, ...hide });
+  M('scale.python', 'Python skin', 'A', '#c4a06a', { rough: .35, coat: .3, pattern: 'spots', variant: 1, color2: '#3a2414', amount: 1, scale: .6, bump: .15, ...hide });
+  M('scale.coral_snake', 'Coral snake bands', 'A', '#c8201c', { rough: .25, coat: .5, pattern: 'stripes', color2: '#0e0c0c', amount: .45, scale: .6, bump: .1, ...hide });
+  M('scale.cobra', 'Cobra scales (brown)', 'A', '#6e5434', { rough: .32, coat: .3, pattern: 'scales', variant: 2, color2: '#2e2010', amount: .7, scale: 1.3, bump: .6, ...hide });
+  M('scale.dragon_red', 'Dragon scales (red)', 'A', '#9c1a14', { metal: .3, rough: .3, coat: .3, pattern: 'scales', variant: 2, color2: '#2a0604', amount: .9, scale: .6, bump: 1, ptg: 'scales', ptgP: { color: 'red', rows: 6 }, ...hide });
+  M('scale.turtle', 'Turtle shell', 'A', '#5c5a2c', { rough: .35, coat: .4, pattern: 'mesh', variant: 1, color2: '#6e5a24', amount: .5, scale: .5, bump: .8, ...hide });
+  M('scale.tortoise', 'Giant tortoise skin', 'A', '#6e6456', { rough: .9, pattern: 'leather', color2: '#3a342c', amount: .8, scale: .8, bump: 1, ...hide });
+  M('scale.dinosaur', 'Dinosaur hide (pebbled)', 'A', '#6a6a3e', { rough: .8, pattern: 'cells', variant: 1, color2: '#3a3c20', amount: .4, scale: .9, bump: 1, ...hide });
+  /* ---- birds and insects ---- */
+  M('feather.white', 'Swan feathers', 'A', '#f5f3ee', { ...fur, pattern: 'scales', variant: 1, color2: '#c8c6c0', amount: .5, bump: .5 });
+  M('feather.raven', 'Raven feathers', 'A', '#0e0f14', { ...fur, rough: .35, film: .12, filmNm: 440, pattern: 'scales', variant: 1, color2: '#050508', amount: .6, bump: .5 });
+  M('feather.peacock', 'Peacock feathers', 'A', '#0d6a5c', { ...fur, metal: .5, rough: .3, film: .6, filmNm: 520, pattern: 'scales', variant: 1, color2: '#1c2a80', metal2: .5, amount: 1, bump: .5 });
+  M('feather.parrot', 'Macaw feathers (red)', 'A', '#d01c18', { ...fur, rough: .6, pattern: 'scales', variant: 1, color2: '#f0b010', amount: .6, bump: .5 });
+  M('feather.eagle', 'Eagle feathers (brown)', 'A', '#5a3c22', { ...fur, rough: .7, pattern: 'scales', variant: 1, color2: '#c0a070', amount: .6, bump: .6 });
+  M('feather.flamingo', 'Flamingo feathers', 'A', '#f2788a', { ...fur, pattern: 'scales', variant: 1, color2: '#fbc0c4', amount: .6, bump: .5 });
+  M('feather.owl', 'Owl feathers (barred)', 'A', '#b89a72', { ...fur, pattern: 'scales', variant: 1, color2: '#4a3622', amount: 1, scale: 1.4, bump: .5 });
+  M('feather.down', 'Chick down (yellow)', 'A', '#f4d458', { ...fur, sss: .3, sssColor: '#fff0a0', pattern: 'fuzz', color2: '#d8b030', scale: 1.4, amount: .3, bump: .8 });
+  M('hide.chicken_foot', 'Bird leg scales (yellow)', 'A', '#d8a02c', { rough: .5, pattern: 'scales', color2: '#8a5c10', amount: .7, bump: .9, ...hide });
+  M('insect.morpho', 'Morpho butterfly wing', 'A', '#1448d8', { metal: .6, rough: .3, film: .5, filmNm: 420, pattern: 'veins', color2: '#06081a', amount: .4, scale: 1.4, bump: .1, density: 200, friction: .4, bounce: .05, hit: 'cloth' });
+  M('insect.monarch', 'Monarch butterfly wing', 'A', '#e8761a', { rough: .7, sheen: .3, pattern: 'cracks', color2: '#0e0a08', amount: .25, scale: .8, bump: .05, density: 200, friction: .4, bounce: .05, hit: 'cloth' });
+  M('insect.dragonfly', 'Dragonfly wing', 'A', '#ffffff', { rough: .08, trans: .85, thin: 1, film: .5, filmNm: 380, pattern: 'mesh', variant: 1, color2: '#ffffff', amount: .1, scale: 1.5, bump: .5, density: 200, friction: .4, bounce: .05, hit: 'plastic' });
+  M('insect.ladybird', 'Ladybird shell', 'A', '#d01410', { rough: .08, coat: 1, pattern: 'spots', color2: '#0a0808', amount: .5, scale: .6, bump: 0, ...plas });
+  M('insect.bee', 'Bumblebee fuzz', 'A', '#e8a814', { ...fur, pattern: 'stripes', color2: '#14100c', amount: .5, scale: .5, bump: .8 });
+  M('insect.wasp', 'Wasp shell', 'A', '#f2c80c', { rough: .15, coat: .8, pattern: 'stripes', color2: '#0c0a08', amount: .5, scale: .7, bump: .05, ...plas });
+  M('insect.ant', 'Ant shell (chitin)', 'A', '#4a1a0c', { rough: .2, coat: .6, sss: .3, sssColor: '#c04010', pattern: 'pitted', color2: '#2a0c06', amount: .4, bump: .2, ...plas });
+  M('insect.spider', 'Tarantula hair', 'A', '#2c201a', { ...fur, pattern: 'fuzz', variant: 1, color2: '#8a4a24', scale: 1.8, amount: .7, bump: 1 });
+  M('insect.caterpillar', 'Caterpillar skin', 'A', '#8cc83a', { rough: .4, sss: .6, sssColor: '#d0ff60', pattern: 'ribs', color2: '#4a8a1c', amount: .6, scale: .5, bump: 1, ...hide });
+  M('insect.cocoon', 'Silk cocoon', 'A', '#f0e8d4', { rough: .7, sss: .6, sheen: .5, pattern: 'veins', color2: '#d0c4a4', amount: .4, scale: 3, bump: .4, ...cloth });
+  M('insect.scorpion', 'Scorpion shell (black)', 'A', '#121416', { rough: .2, coat: .7, pattern: 'pitted', color2: '#2c3034', amount: .5, scale: .8, bump: .5, ...plas });
+  /* ---- sea shells and slime ---- */
+  M('sea.crab', 'Crab shell', 'A', '#c84a24', { rough: .4, coat: .3, pattern: 'wrinkles', variant: 1, color2: '#f0b088', amount: .7, scale: 1.5, bump: .7, ...cer });
+  M('sea.lobster', 'Lobster shell (blue)', 'A', '#1c3a5c', { rough: .25, coat: .5, pattern: 'speckle', color2: '#c87a3a', amount: .3, scale: 1.5, bump: .3, ...cer });
+  M('sea.starfish', 'Starfish', 'A', '#e0702a', { rough: .85, pattern: 'wrinkles', variant: 1, color2: '#fbd8a0', amount: .9, scale: 2, bump: 1, ...hide });
+  M('sea.urchin', 'Sea urchin shell', 'A', '#7a4a7c', { rough: .6, pattern: 'cells', color2: '#c8a0c0', amount: .5, scale: 1.5, bump: 1, ...cer });
+  M('sea.slug', 'Slug skin', 'A', '#6a5434', { rough: .1, coat: 1, coatRough: .03, sss: .4, sssColor: '#d0a050', pattern: 'wrinkles', color2: '#3a2c18', amount: .6, bump: .6, ...hide });
+  /* ---- made-up creatures ---- */
+  M('beast.zombie', 'Zombie skin', 'A', '#7c8a68', { rough: .6, sss: .4, sssColor: '#a0a060', pattern: 'patches', color2: '#5a2c28', amount: .45, bump: .5, ...hide });
+  M('beast.troll', 'Troll hide (mossy)', 'A', '#5e6a58', { rough: .95, pattern: 'wrinkles', color2: '#3a5a22', amount: 1, scale: .7, bump: 1, ...hide });
+  M('beast.demon', 'Demon hide (ember cracks)', 'A', '#2a0c0a', { rough: .6, emit: '#ff3a08', glow: 1.6, emitMask: 1, pattern: 'cracks', color2: '#ff6020', amount: .12, scale: 1.2, bump: .8, ...hide });
+  M('beast.ghost', 'Ghost (ectoplasm)', 'A', '#ffffff', { rough: .3, trans: .8, thin: 1, absorb: '#d0ffe8', emit: '#60ffc0', glow: .25, sss: .3, pattern: 'nebula', color2: '#ffffff', amount: 0, bump: 0, ...energy });
+  M('beast.bioluminescent', 'Deep-sea creature (glowing spots)', 'A', '#080c1c', { rough: .15, coat: .8, emit: '#20e0ff', glow: 1.6, emitMask: 1, pattern: 'spots', color2: '#80f0ff', amount: .15, scale: 1.5, bump: 0, ...hide });
+  /* ---- vehicles and armour: tanks ---- */
+  M('tank.olive', 'Tank armour (olive drab)', 'V', '#4f5232', { rough: .82, pattern: 'armour', color2: '#33351f', amount: .7, bump: .7, ...steel });
+  M('tank.sand', 'Tank armour (desert sand)', 'V', '#b89a68', { rough: .85, pattern: 'armour', color2: '#8a7048', amount: .7, bump: .7, ...steel });
+  M('tank.panzer_grey', 'Tank armour (dark grey)', 'V', '#45494d', { rough: .8, pattern: 'armour', color2: '#2c2f32', amount: .7, bump: .7, ...steel });
+  M('tank.winter', 'Tank armour (worn whitewash)', 'V', '#e2e2dc', { rough: .92, pattern: 'patches', color2: '#4a5038', amount: .45, bump: .25, ...steel });
+  M('tank.rolled', 'Rolled armour steel (bare)', 'V', '#6e7072', { metal: 1, rough: .5, pattern: 'armour', color2: '#4a4c4e', metal2: 1, amount: .8, scale: .7, bump: .8, ...steel });
+  M('tank.cast_turret', 'Cast turret steel (green)', 'V', '#4a5436', { rough: .8, pattern: 'pitted', color2: '#343c26', amount: .5, scale: .8, bump: .7, ...steel });
+  M('tank.era', 'Reactive armour blocks', 'V', '#59603c', { rough: .8, pattern: 'armour', variant: 1, color2: '#23261a', amount: .9, bump: 1, ...steel });
+  M('tank.era_sand', 'Reactive armour blocks (sand)', 'V', '#b49868', { rough: .82, pattern: 'armour', variant: 1, color2: '#5a4a30', amount: .9, bump: 1, ...steel });
+  M('tank.track', 'Tank track (steel links)', 'V', '#5c5a58', { metal: .9, rough: .55, pattern: 'armour', variant: 2, color2: '#2a2624', metal2: .3, rough2: .9, amount: .9, bump: 1, ...steel });
+  M('tank.track_pads', 'Tank track (rubber pads)', 'V', '#4a4846', { metal: .7, rough: .6, pattern: 'armour', variant: 2, color2: '#131314', metal2: 0, rough2: .9, amount: 1, scale: .7, bump: 1, ...rub });
+  M('tank.track_mud', 'Tank track (caked in mud)', 'V', '#6a5236', { rough: .95, pattern: 'armour', variant: 2, color2: '#3a2c1c', amount: .7, bump: .8, ...steel });
+  M('tank.zimmerit', 'Anti-magnetic paste (ridged)', 'V', '#a39468', { rough: .97, pattern: 'mesh', variant: 2, color2: '#7e7048', amount: .5, scale: 1, bump: .6, density: 2200, friction: .9, bounce: .15 });
+  M('tank.slat', 'Slat armour (cage)', 'V', '#565b44', { rough: .7, pattern: 'ribs', variant: 4, color2: '#0c0d0a', amount: 1, scale: .6, bump: 1, ...steel });
+  M('tank.composite', 'Composite armour (ceramic tiles)', 'V', '#c8c6be', { rough: .45, pattern: 'mesh', variant: 1, color2: '#dcdad2', amount: .05, bump: .7, density: 3900, friction: .5, bounce: .3, hit: 'ceramic' });
+  M('tank.gun_barrel', 'Gun barrel (phosphate finish)', 'V', '#34373a', { metal: .7, rough: .6, pattern: 'grains', color2: '#26282a', amount: .3, scale: 2, bump: .15, ...steel });
+  M('tank.muzzle', 'Scorched gun muzzle', 'V', '#6c6a70', { metal: 1, rough: .45, film: .35, filmNm: 340, pattern: 'patches', color2: '#121010', metal2: .2, rough2: .95, amount: .6, bump: .2, ...steel });
+  M('tank.shell_brass', 'Shell casing (spent brass)', 'V', '#c89a48', { metal: 1, rough: .3, pattern: 'patches', color2: '#4a3218', metal2: .6, rough2: .7, amount: .35, bump: .05, density: 8500, friction: .4, bounce: .4, hit: 'metal' });
+  M('tank.battle_damage', 'Battle-damaged armour', 'V', '#50543a', { rough: .8, pattern: 'spots', color2: '#8a8c8e', metal2: 1, rough2: .4, amount: .2, scale: .9, bump: .6, ...steel });
+  M('tank.burnt', 'Burnt-out hull', 'V', '#6e3c22', { rough: .97, pattern: 'patches', color2: '#1a1614', amount: .55, scale: .8, bump: .4, ...steel });
+  M('tank.optic', 'Periscope glass (coated)', 'V', '#101418', { rough: .02, ior: 1.7, coat: 1, coatRough: .01, film: .3, filmNm: 560, ...gls });
+  M('tank.antislip', 'Anti-slip deck coating', 'V', '#474b38', { rough: 1, pattern: 'grains', variant: 1, color2: '#2c2f22', amount: .5, bump: 1, ...steel });
+  /* ---- camouflage and military finishes ---- */
+  M('camo.woodland', 'Woodland camouflage (vehicle)', 'V', '#5c6a3a', { rough: .85, pattern: 'camo', color2: '#6a4a2e', amount: .55, scale: .7, bump: 0, ...paintd });
+  M('camo.desert', 'Desert camouflage (vehicle)', 'V', '#cbb084', { rough: .88, pattern: 'camo', color2: '#96744a', amount: .5, scale: .7, bump: 0, ...paintd });
+  M('camo.winter', 'Winter camouflage (vehicle)', 'V', '#eceeee', { rough: .85, pattern: 'camo', color2: '#8c9698', amount: .4, scale: .7, bump: 0, ...paintd });
+  M('camo.urban', 'Urban camouflage (vehicle)', 'V', '#a4a8aa', { rough: .85, pattern: 'camo', color2: '#54585c', amount: .55, scale: .8, bump: 0, ...paintd });
+  M('camo.digital_green', 'Digital camouflage (green)', 'V', '#76804e', { rough: .88, pattern: 'camo', variant: 1, color2: '#46502e', amount: .5, bump: 0, ...paintd });
+  M('camo.digital_desert', 'Digital camouflage (desert)', 'V', '#d0b88c', { rough: .88, pattern: 'camo', variant: 1, color2: '#a08058', amount: .5, bump: 0, ...paintd });
+  M('camo.digital_navy', 'Digital camouflage (navy)', 'V', '#7c8c9c', { rough: .88, pattern: 'camo', variant: 1, color2: '#2c3c54', amount: .55, bump: 0, ...paintd });
+  M('camo.splinter', 'Splinter camouflage', 'V', '#8a8a5c', { rough: .88, pattern: 'camo', variant: 2, color2: '#4e5a34', amount: .5, bump: 0, ...paintd });
+  M('camo.tiger', 'Tiger-stripe camouflage', 'V', '#6e7444', { rough: .9, pattern: 'stripes', variant: 1, color2: '#1a1c12', amount: .7, bump: 0, ...paintd });
+  M('camo.dazzle', 'Dazzle camouflage (ship)', 'V', '#e6e8e8', { rough: .6, pattern: 'camo', variant: 2, color2: '#1c2c48', amount: .5, scale: .45, bump: 0, ...paintd });
+  M('mil.stealth', 'Stealth coating (radar-absorbing)', 'V', '#232528', { rough: .75, pattern: 'mesh', variant: 1, color2: '#25272a', amount: 0, scale: .4, bump: .25, density: 2200, friction: .7, bounce: .3, hit: 'plastic' });
+  M('mil.crate', 'Ammunition crate (green wood)', 'V', '#4c5434', { rough: .88, pattern: 'ribs', variant: 3, color2: '#2a2f1c', amount: .7, bump: .6, ...woodp });
+  M('mil.webbing', 'Webbing strap (olive nylon)', 'V', '#565a3a', { rough: .75, sheen: .2, pattern: 'ribs', color2: '#33361f', amount: .8, scale: 1.8, bump: .8, ...cloth });
+  M('mil.sandbag', 'Sandbag', 'V', '#a88e62', { rough: 1, pattern: 'weave', color2: '#7a6440', scale: .8, amount: .6, bump: .8, density: 1600, friction: .9, bounce: .02, hit: 'dirt' });
+  M('mil.hull_green', 'Riveted hull (green)', 'V', '#3e5a40', { rough: .7, pattern: 'armour', color2: '#25382a', amount: .6, bump: .7, ptg: 'rivets', ptgP: { paint: 'green' }, ...steel });
+  M('mil.panel', 'Military equipment panel', 'V', '#565c44', { rough: .7, pattern: 'armour', color2: '#2e3224', amount: .8, bump: .8, ptg: 'scifi', ptgP: { palette: 'military' }, ...steel });
+  M('mil.submarine', 'Submarine hull (rubber tiles)', 'V', '#17191b', { rough: .8, pattern: 'tiles', color2: '#0a0b0c', scale: 1.2, bump: .5, ...rub });
+  /* ---- cars and lorries ---- */
+  M('car.white_pearl', 'Car paint (tri-coat white)', 'V', '#f3f2ee', { rough: .3, coat: 1, coatRough: .02, film: .12, filmNm: 460, pattern: 'flakes', amount: .3, bump: 0, ...paintd });
+  M('car.black', 'Car paint (jet black)', 'V', '#050506', { rough: .2, coat: 1, coatRough: .01, ...paintd });
+  M('car.racing_green', 'Car paint (racing green)', 'V', '#0c3a24', { metal: .4, rough: .3, coat: 1, coatRough: .02, pattern: 'flakes', amount: .4, bump: 0, ...paintd });
+  M('car.yellow', 'Taxi paint (yellow)', 'V', '#f2b20c', { rough: .35, coat: .8, coatRough: .06, ...paintd });
+  M('car.faded', 'Sun-faded car paint (peeling lacquer)', 'V', '#9c4a44', { rough: .35, pattern: 'patches', color2: '#c49088', rough2: .95, amount: .5, bump: .1, ...paintd });
+  M('car.dirty', 'Mud-splashed car paint', 'V', '#2c4c74', { rough: .2, coat: .3, pattern: 'spots', variant: 2, color2: '#7c6444', rough2: 1, amount: .55, scale: 1.8, bump: .3, ...paintd });
+  M('car.windscreen', 'Windscreen (laminated)', 'V', '#ffffff', { rough: .01, ior: 1.52, trans: 1, thin: 1, absorb: '#dff2e8', film: .1, filmNm: 400, ...gls });
+  M('car.shattered', 'Shattered windscreen', 'V', '#d8ece6', { rough: .12, sss: .4, trans: .4, absorb: '#d0f0e4', pattern: 'cracks', color2: '#fafffd', amount: .05, scale: 2.5, bump: .7, ...gls });
+  M('car.privacy_glass', 'Privacy glass (dark)', 'V', '#0c0e10', { rough: .02, ior: 1.52, coat: 1, coatRough: .01, ...gls });
+  M('car.tail_light', 'Tail light lens (red, lit)', 'V', '#a80810', { rough: .06, coat: 1, emit: '#ff1010', glow: .35, pattern: 'mesh', variant: 1, color2: '#e01018', amount: .1, scale: 2, bump: .8, ...plas });
+  M('car.headlight', 'Headlight lens (ribbed)', 'V', '#ffffff', { rough: .03, ior: 1.58, trans: .95, pattern: 'ribs', color2: '#ffffff', amount: 0, bump: .6, ...plas });
+  M('car.indicator', 'Indicator lens (amber)', 'V', '#f08a10', { rough: .08, sss: .8, sssColor: '#ffb030', coat: .8, pattern: 'ribs', color2: '#d06c04', amount: .3, bump: .4, ...plas });
+  M('car.reflector', 'Reflective number plate', 'V', '#f0e8c0', { metal: .3, rough: .3, sheen: .8, pattern: 'mesh', variant: 1, color2: '#fbf6dc', amount: 0, scale: 4, bump: .2, ...plas });
+  M('car.alloy', 'Alloy wheel (machined)', 'V', '#d4d6d8', { metal: 1, rough: .22, aniso: .8, pattern: 'brushed', amount: .6, bump: .2, coat: .6, density: 2700, friction: .5, bounce: .4, hit: 'metal' });
+  M('car.brake_disc', 'Brake disc (worn)', 'V', '#9a9c9e', { metal: 1, rough: .35, aniso: .7, pattern: 'strata', color2: '#6c5a4c', metal2: .8, amount: .4, scale: 3, bump: .1, ...steel });
+  M('car.brake_carbon', 'Carbon-ceramic brake disc', 'V', '#3a3b3e', { metal: .3, rough: .5, pattern: 'camo', variant: 2, color2: '#54565a', amount: .5, scale: 4, bump: .1, density: 2400, friction: .8, bounce: .3, hit: 'ceramic' });
+  M('car.exhaust', 'Rusty exhaust pipe', 'V', '#7a5a48', { metal: .5, rough: .8, pattern: 'patches', color2: '#9a4a20', metal2: 0, rough2: .97, amount: .6, scale: 1.6, bump: .4, ...steel });
+  M('car.radiator', 'Radiator fins', 'V', '#a4a8aa', { metal: 1, rough: .4, pattern: 'ribs', color2: '#1c1e20', metal2: .5, amount: 1, scale: 2, bump: 1, density: 2700, friction: .5, bounce: .2, hit: 'metal' });
+  M('car.engine_block', 'Engine block (oily cast iron)', 'V', '#4a4a4a', { metal: .8, rough: .5, coat: .4, coatRough: .2, pattern: 'pitted', color2: '#1c1814', metal2: .2, amount: .6, bump: .5, ...steel });
+  M('car.seat_perforated', 'Perforated car seat leather', 'V', '#2c2a2a', { rough: .5, pattern: 'motif', variant: 3, color2: '#080808', amount: 1, scale: 3, bump: .6, density: 900, friction: .7, bounce: .2, hit: 'cloth' });
+  M('car.alcantara', 'Microfibre suede (steering wheel)', 'V', '#26282c', { rough: 1, sheen: .9, sheenColor: '#9098a8', pattern: 'fuzz', color2: '#1c1e22', scale: 5, amount: .3, bump: .1, ...cloth });
+  M('car.seat_belt', 'Seat belt webbing', 'V', '#1c1c1f', { rough: .5, sheen: .3, pattern: 'weave', variant: 1, color2: '#333338', scale: 1, amount: .6, bump: .5, ...cloth });
+  M('car.offroad_tyre', 'Off-road tyre tread', 'V', '#19191b', { rough: .88, pattern: 'armour', variant: 1, color2: '#0a0a0b', amount: .7, bump: 1, ptg: 'tyre', ptgP: { tread: 'offroad' }, ...rub });
+  M('truck.tread_floor', 'Lorry bed liner (sprayed)', 'V', '#202123', { rough: .85, pattern: 'pitted', color2: '#121214', amount: .6, scale: 2, bump: .9, ...rub });
+  M('truck.curtain', 'Lorry curtain (PVC tarpaulin, red)', 'V', '#b0201c', { rough: .35, pattern: 'weave', color2: '#8c1612', scale: 1.4, amount: .4, bump: .2, ...cloth });
+  M('truck.chevrons', 'Hazard chevron board', 'V', '#f0b810', { rough: .4, pattern: 'motif', variant: 5, color2: '#c01c14', amount: 1, scale: .6, bump: 0, ...paintd });
+  /* ---- trains, ships, aircraft, plant ---- */
+  M('plane.skin', 'Aircraft skin (riveted aluminium)', 'V', '#cdd1d4', { metal: 1, rough: .22, pattern: 'armour', color2: '#9ea2a6', metal2: 1, amount: .5, bump: .3, density: 2800, friction: .4, bounce: .3, hit: 'metal' });
+  M('plane.white', 'Airliner paint (white)', 'V', '#f4f5f5', { rough: .12, coat: .8, pattern: 'armour', color2: '#c8caca', amount: .3, scale: .6, bump: .12, density: 2800, friction: .4, bounce: .3, hit: 'metal' });
+  M('plane.fighter', 'Fighter jet grey', 'V', '#8a939a', { rough: .55, pattern: 'armour', color2: '#6e767c', amount: .5, scale: .8, bump: .2, density: 2800, friction: .4, bounce: .3, hit: 'metal' });
+  M('plane.turbine', 'Turbine blade (nickel alloy)', 'V', '#a8a498', { metal: 1, rough: .3, aniso: .4, film: .2, filmNm: 320, density: 8200, friction: .5, bounce: .3, hit: 'metal' });
+  M('plane.doped_fabric', 'Doped aircraft fabric', 'V', '#d8c48c', { rough: .4, sss: .4, sssColor: '#ffe0a0', pattern: 'ribs', variant: 1, color2: '#b8a468', amount: .5, bump: .4, ...cloth });
+  M('space.heat_tile', 'Heat-shield tiles (black)', 'V', '#141518', { rough: .75, pattern: 'mesh', variant: 1, color2: '#1c1d21', amount: .02, bump: .6, density: 200, friction: .6, bounce: .1, hit: 'ceramic' });
+  M('space.gold_foil', 'Spacecraft gold foil', 'V', '#e8b040', { metal: 1, rough: .2, pattern: 'spangle', amount: 1, scale: .6, bump: 1, density: 1400, friction: .4, bounce: .05, hit: 'metal' });
+  M('space.charred_hull', 'Re-entry scorched hull', 'V', '#b8b0a4', { rough: .8, pattern: 'strata', color2: '#1c1410', amount: .8, scale: .7, bump: .2, density: 2800, friction: .6, bounce: .2, hit: 'metal' });
+  M('ship.hull_red', 'Ship hull (antifouling red)', 'V', '#7c241c', { rough: .85, pattern: 'armour', color2: '#4e1410', amount: .5, scale: .6, bump: .3, ...steel });
+  M('ship.barnacles', 'Barnacled ship hull', 'V', '#3c4a44', { rough: .95, pattern: 'wrinkles', variant: 1, color2: '#d0ccbc', amount: 1, scale: 1.4, bump: 1, ...rock });
+  M('ship.teak', 'Yacht varnish (high gloss)', 'V', '#a8561c', { rough: .3, coat: 1, coatRough: .02, pattern: 'ribs', variant: 3, color2: '#2a1408', amount: .7, bump: .1, ...woodp });
+  M('boat.gelcoat', 'Boat gelcoat (navy)', 'V', '#0c1e44', { rough: .06, coat: 1, coatRough: .03, ...plas });
+  M('boat.inflatable', 'Inflatable boat rubber (grey)', 'V', '#8a8e90', { rough: .6, pattern: 'weave', color2: '#7a7e80', scale: 2, amount: .3, bump: .15, ...rub });
+  M('train.livery', 'Locomotive paint (crimson)', 'V', '#6e1018', { rough: .3, coat: .7, pattern: 'armour', color2: '#4a0a10', amount: .5, bump: .5, ...steel });
+  M('train.boiler', 'Steam boiler (black, oily)', 'V', '#0e0f10', { rough: .4, coat: .4, coatRough: .25, pattern: 'armour', color2: '#24201c', amount: .7, scale: .8, bump: .7, ptg: 'rivets', ptgP: { paint: 'black', rust: .15 }, ...steel });
+  M('train.moquette', 'Train seat moquette', 'V', '#24407c', { rough: 1, sheen: .5, pattern: 'motif', variant: 1, color2: '#d06a24', amount: 1, scale: 2.5, bump: .4, ...cloth });
+  M('plant.excavator', 'Digger paint (worn yellow)', 'V', '#e0a010', { rough: .5, pattern: 'patches', color2: '#5a4030', rough2: .9, amount: .35, scale: 1.3, bump: .2, ...steel });
+  M('plant.bucket', 'Digger bucket (scraped steel)', 'V', '#8c8a86', { metal: 1, rough: .4, aniso: .5, pattern: 'brushed', color2: '#5a4a3c', amount: 1, scale: .5, bump: .7, ...steel });
+  M('plant.hydraulic', 'Hydraulic ram (hard chrome, oiled)', 'V', '#cfd2d4', { metal: 1, rough: .06, coat: .6, coatRough: .02, aniso: .3, ...steel });
+  M('plant.hose', 'Hydraulic hose (braided)', 'V', '#3a3c3e', { rough: .5, metal: .6, pattern: 'carbon', color2: '#141416', metal2: 0, amount: .9, scale: 1, bump: .9, ...rub });
+  /* ---- a few picks to finish: things games and scenes ask for ---- */
+  M('prop.gold_coins', 'Gold coin pile', 'M', '#e8b23c', { metal: 1, rough: .28, pattern: 'scales', color2: '#6a4410', metal2: 1, amount: .8, bump: 1, density: 12000, friction: .5, bounce: .2, hit: 'metal' });
+  M('prop.bowling_ball', 'Bowling ball (swirl)', 'P', '#1c2a8a', { rough: .05, coat: 1, coatRough: .01, pattern: 'veins', color2: '#c02878', amount: .9, scale: .8, bump: 0, density: 1200, friction: .2, bounce: .4, hit: 'plastic' });
+  M('prop.basketball', 'Basketball', 'P', '#c8581c', { rough: .7, pattern: 'cells', color2: '#9a3c0c', amount: .3, scale: 1.6, bump: .4, density: 80, friction: .9, bounce: .85, hit: 'plastic' });
+  M('prop.tennis_ball', 'Tennis ball felt', 'F', '#cfe23a', { ...cloth, rough: 1, sheen: .7, sheenColor: '#f8ffb0', pattern: 'fuzz', color2: '#a8bc20', scale: 2, amount: .3, bump: .7, bounce: .75 });
+  M('prop.golf_ball', 'Golf ball', 'P', '#f6f6f2', { rough: .15, coat: .7, pattern: 'motif', variant: 8, color2: '#ecece8', amount: 1, scale: 1, bump: .7, density: 1130, friction: .3, bounce: .8, hit: 'plastic' });
+  M('prop.disco', 'Mirror ball', 'C', '#e4e8ec', { metal: 1, rough: .04, pattern: 'tiles', color2: '#22242a', scale: 2, bump: .5, ...gls });
+  M('prop.jack_lantern', 'Paper lantern (lit)', 'O', '#f0a030', { rough: .9, sss: .9, sssColor: '#ffc060', emit: '#ff9020', glow: .7, pattern: 'ribs', color2: '#c06010', amount: .5, scale: .6, bump: .5, density: 200, friction: .5, bounce: .1, hit: 'cloth' });
+  M('prop.stained_glass', 'Stained glass (leaded)', 'C', '#c02040', { rough: .08, sss: .8, sssColor: '#ff5060', emit: '#a01830', glow: .25, emitMask: 1, pattern: 'camo', variant: 3, color2: '#2048c0', amount: .5, scale: .7, bump: .1, ...gls });
+  M('prop.chainsaw_ice', 'Dry ice', 'L', '#f4f8fa', { rough: .8, sss: .7, sssColor: '#e0f4ff', pattern: 'grains', color2: '#d4e4ec', amount: .4, bump: .3, density: 1560, friction: .3, bounce: .1, hit: 'ice' });
+  M('prop.pcb_black', 'Circuit board (black)', 'X', '#121416', { rough: .4, coat: .3, pattern: 'grid', variant: 2, color2: '#c8a040', metal2: 1, amount: .8, bump: .2, ptg: 'circuit', ptgP: { mask: 'black', chips: .7 }, ...plas });
+  M('prop.beach_ball', 'Beach ball vinyl (striped)', 'P', '#f6f4ee', { rough: .12, coat: .5, pattern: 'motif', variant: 6, color2: '#1c6ad0', amount: 1, scale: .5, bump: 0, density: 30, friction: .5, bounce: .7, hit: 'plastic' });
+  M('prop.football', 'Leather football (hexagon panels)', 'P', '#f0efea', { rough: .3, coat: .3, pattern: 'mesh', variant: 1, color2: '#f4f3ee', amount: .05, scale: .5, bump: .8, density: 80, friction: .7, bounce: .8, hit: 'plastic' });
+  M('prop.cricket_ball', 'Cricket ball leather (polished)', 'F', '#8a1210', { rough: .22, coat: .7, pattern: 'leather', color2: '#5a0a08', amount: .3, scale: 2.5, bump: .1, density: 900, friction: .4, bounce: .4, hit: 'wood' });
+  M('prop.yoga_mat', 'Yoga mat foam (teal)', 'P', '#1c8a88', { rough: .95, pattern: 'mesh', variant: 2, color2: '#157270', amount: .6, scale: 1.2, bump: .3, density: 150, friction: .95, bounce: .3, hit: 'cloth' });
+  M('prop.sandpaper', 'Sandpaper', 'O', '#a0522a', { rough: 1, pattern: 'grains', variant: 1, color2: '#d08a58', amount: .5, scale: 1.8, bump: .7, density: 1400, friction: 1, bounce: .1 });
+  M('prop.newspaper', 'Newspaper', 'O', '#d8d4c8', { rough: .95, pattern: 'motif', variant: 7, color2: '#2c2b2a', amount: .85, scale: 1, bump: .02, density: 600, friction: .5, bounce: .05, hit: 'cloth' });
+  M('prop.duct_tape', 'Duct tape', 'P', '#9ea2a6', { metal: .4, rough: .4, pattern: 'mesh', variant: 2, color2: '#8a8e92', metal2: .4, amount: 0, scale: 1.6, bump: .1, ...plas });
+  M('prop.crayon', 'Wax crayon (blue)', 'O', '#2456c8', { rough: .5, sss: .5, sssColor: '#5080ff', pattern: 'pitted', color2: '#1c44a0', amount: .3, bump: .2, density: 930, friction: .4, bounce: .15, hit: 'plastic' });
+  M('prop.play_dough', 'Modelling dough (pink)', 'P', '#f0609a', { rough: .75, sss: .5, sssColor: '#ff90b8', pattern: 'wrinkles', color2: '#d84880', amount: .2, scale: .8, bump: .3, density: 1300, friction: .8, bounce: .05, hit: 'flesh' });
+  M('prop.pencil_lead', 'Charcoal stick', 'O', '#1a1a1b', { rough: .95, pattern: 'bark', color2: '#2e2e30', amount: .4, scale: 2, bump: .4, density: 400, friction: .7, bounce: .1, hit: 'wood' });
+  M('prop.sponge', 'Kitchen sponge (green scourer)', 'P', '#3f7a3c', { rough: 1, pattern: 'fuzz', variant: 1, color2: '#2a5628', amount: .5, scale: 2.2, bump: .9, density: 60, friction: .9, bounce: .3, hit: 'cloth' });
+  M('prop.soap', 'Bar soap (lavender)', 'O', '#c4b0dc', { rough: .25, sss: .7, sssColor: '#e0c8ff', pattern: 'veins', color2: '#a890c8', amount: .3, scale: 1.4, bump: 0, density: 1080, friction: .15, bounce: .1, hit: 'plastic' });
+  M('prop.toothpaste', 'Toothpaste (striped gel)', 'L', '#f4f8f8', { rough: .12, coat: .5, sss: .6, pattern: 'motif', variant: 6, color2: '#20a0c0', amount: 1, scale: 1, bump: 0, density: 1300, friction: .3, bounce: 0, hit: 'water' });
+  M('prop.wine_cork_foil', 'Chocolate-coin foil (blue)', 'M', '#2a50c0', { metal: 1, rough: .22, pattern: 'wrinkles', color2: '#5078e0', metal2: 1, amount: .4, scale: 1.2, bump: .8, density: 2700, friction: .4, bounce: .1, hit: 'metal' });
+  M('prop.magma_rock', 'Obsidian with ember veins', 'S', '#0c0b0d', { rough: .08, coat: .5, emit: '#ff5010', glow: 2, emitMask: 1, pattern: 'nebula', variant: 1, color2: '#ff7020', bump: 0, ...rock });
+  M('prop.rune_stone', 'Rune stone (glowing grid)', 'S', '#4a4e50', { rough: .85, emit: '#40ffd0', glow: 1.2, emitMask: 1, pattern: 'grid', color2: '#1c3a38', scale: .4, bump: .2, ...rock });
+  M('ice.popsicle', 'Ice lolly (orange)', 'L', '#f88a28', { rough: .2, sss: .9, sssColor: '#ffb050', pattern: 'patches', color2: '#ffd8a8', amount: .3, scale: 1.5, bump: .15, density: 950, friction: .15, bounce: .1, hit: 'ice' });
+  M('liquid.wet_paint', 'Wet paint drip (magenta)', 'L', '#d0187c', { rough: .05, coat: .8, pattern: 'ripples', bump: .2, density: 1300, friction: .1, bounce: 0, hit: 'water' });
+  M('liquid.mustard', 'Mustard', 'L', '#dca414', { rough: .25, sss: .3, sssColor: '#ffd040', pattern: 'speckle', color2: '#8a6010', amount: .15, scale: 3, bump: .05, density: 1100, friction: .1, bounce: 0, hit: 'water' });
+  M('wood.bookcase', 'Pallet wood (rough pine)', 'W', '#c09a64', { rough: .95, pattern: 'ribs', variant: 3, color2: '#6a4c28', amount: .8, bump: .8, ...woodp });
+  M('road.runway', 'Airport runway (rubber-marked)', 'R', '#5c5e60', { rough: .9, pattern: 'patches', color2: '#232324', amount: .4, scale: 1.2, bump: .1, density: 2400, friction: .85, bounce: .15 });
   const byId = new Map(list.map((m, i) => [m.id, i]));
   const byName = new Map(list.map((m, i) => [m.name.toLowerCase(), i]));
   const lin = h => {

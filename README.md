@@ -1,15 +1,15 @@
 # Material Manager
 
-A material previewer: 500 known, real-world materials on five simple shapes, lit in a small studio. It is the Material Manager mode of FX Lab, built as one self-contained page.
+A material previewer: 800 known, real-world materials on five simple shapes, lit in a small studio. It is the Material Manager mode of FX Lab, built as one self-contained page.
 
 Live: https://dstewart3919.github.io/material-manager/
 
 ## What it does
 
-- **500 materials in 12 groups**: metal, stone and masonry, wood, plastic and rubber, glass and gems, liquid, ice and snow, fabric and leather, ground and plants, organic, paint and special, roads and paving, walls and roofs.
+- **800 materials in 15 groups**: metal, stone and masonry, wood, plastic and rubber, glass and gems, liquid, ice and snow, fabric and leather, ground and plants, organic, paint and special, roads and paving, walls and roofs, interior finishes, skin and creatures, vehicles and armour.
 - **Five shapes**: sphere, torus, square (cube), pyramid, plane.
-- **One material shader**: metals, brushing, clear coat, cloth sheen, thin film, light under the surface, see-through with bending, glow, and 21 patterns.
-- **Baked textures with relief** for 196 of the materials, from the Parallax Texture Generator, tiled without seams.
+- **One material shader**: metals, brushing, clear coat, cloth sheen, thin film, light under the surface, see-through with bending, glow, and 32 patterns.
+- **Baked textures with relief** for 216 of the materials, from the Parallax Texture Generator, tiled without seams.
 - **Library browser** with a picture of every material.
 - **On-screen controls**: shape arrows at the top, previous / next at the bottom; tap the count for the library.
 - **Speed folder**: twenty settings that do less work for the same picture, each one switchable.
@@ -27,10 +27,10 @@ Live: https://dstewart3919.github.io/material-manager/
 | --- | --- |
 | `index.html` | The app, one file. This is what the live link serves. |
 | `src/engine/material_manager/` | The mode: shapes, the shader, the mode itself, the speed half, the studio rooms, the list of shaders found in FX Lab. |
-| `src/engine/assets/` | The material library (500 rows) and its engine system. |
+| `src/engine/assets/` | The material library (800 rows) and its engine system. |
 | `src/tools/` | Checks and builders: library table, seam check, shader scan, the one-file page builder, the library smoke test. |
 | `src/fx-lab-index-hooks.patch` | The six lines FX Lab's page needs for the mode's button. |
-| `docs/materials/` | The library as a table, pictures of all 500, and the inventory of material shaders. |
+| `docs/materials/` | The library as a table, pictures of all 800, and the inventory of material shaders. |
 | `docs/changes/material-manager.md` | What was built and what was measured, version by version. |
 | `canvas-demo.html` | The small 2D demo this repo started with. |
 
@@ -42,7 +42,7 @@ Live: https://dstewart3919.github.io/material-manager/
 2. In FX Lab's `src/`: `python3 -I tools/build.py`, then `python3 -I tools/mm_standalone.py --ptg`.
 3. The result is `split/material-manager.html`; copy it here as `index.html`.
 
-Checks, run in FX Lab's `src/`: `node tools/mm_library_doc.cjs` (500 materials, no id or name twice, every setting valid) and `node tools/mm_seam_check.cjs` (no texture with a seam).
+Checks, run in FX Lab's `src/`: `node tools/mm_library_doc.cjs` (800 materials, no id or name twice, every setting valid) and `node tools/mm_seam_check.cjs` (no texture with a seam).
 
 ## Status
 

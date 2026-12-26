@@ -7,12 +7,12 @@
    cone-map jumps, cheaper self-shadow, packed maps and steps by size on screen for the relief · baked textures and library pictures kept between visits ·
    the scene paused behind the library · big textures sent over a few frames · shaders built in the background.
    MM_FIN()             the last step of a bake, the same code on a worker and on the main thread: {fin(msg), cone(h, N, K)}
-    fin turns the library's arrays into the bytes the GPU takes (colour + roughness, normal + occlusion) and, for 256 px and up,
-    the cone map: for every texel of a half-size map, a level no lower than anything around it, and how far a ray above that level
-    can travel for each unit of height before anything could be in its way. Worked out exactly: one distance transform for each of
-    32 height levels, on a grid that wraps (the textures tile).
+  fin turns the library's arrays into the bytes the GPU takes (colour + roughness, normal + occlusion) and, for 256 px and up,
+  the cone map: for every texel of a half-size map, a level no lower than anything around it, and how far a ray above that level
+  can travel for each unit of height before anything could be in its way. Worked out exactly: one distance transform for each of
+  32 height levels, on a grid that wraps (the textures tile).
    MM_STORE             a small key-value store in the browser (IndexedDB) for baked maps and library pictures; least recently used goes past 160 MB.
-    Every call answers null where the page may not use storage.
+  Every call answers null where the page may not use storage.
    Cost: the cone map adds about a tenth of a second to a 512 px bake and under half a second to a 1024 px one, on the worker.
    ===================================================================== */
 const MM_FIN = function () {
@@ -372,7 +372,7 @@ Object.assign(MaterialManagerFX, {
     const S = o.S || m, pat = T ? 0 : (PE_MAT_PATTERNS[m.pattern] || PE_MAT_PATTERNS.none).id, back = o.back && (m.trans > 0 || m.sss > 0) ? 1 : 0;
     const me = T ? Math.max(0, ['Normal map only', 'Offset', 'Steep', 'Occlusion', 'Relief'].indexOf(S.pomMethod || 'Occlusion')) : 0;
     const coat = m.coat > 0, sss = m.sss > 0, trans = m.trans > 0, sheen = m.sheen > 0, aniso = Math.abs(m.aniso) > .01, ks = this.env.keySpec > 0, grain = !!T && S.grain > 0, psh = !!T && !!S.selfShadow && me >= 2;
-    const key = pat + me * 32 + 256 * ((T ? 1 : 0) + (tri ? 2 : 0) + back * 4 + (coat ? 8 : 0) + (sss ? 16 : 0) + (trans ? 32 : 0) + (sheen ? 64 : 0) + (aniso ? 128 : 0) + (ks ? 256 : 0) + (grain ? 512 : 0) + (psh ? 1024 : 0));
+    const key = pat + me * 64 + 512 * ((T ? 1 : 0) + (tri ? 2 : 0) + back * 4 + (coat ? 8 : 0) + (sss ? 16 : 0) + (trans ? 32 : 0) + (sheen ? 64 : 0) + (aniso ? 128 : 0) + (ks ? 256 : 0) + (grain ? 512 : 0) + (psh ? 1024 : 0));
     const C = this.fits || (this.fits = new Map()), now = performance.now();
     let V = C.get(key);
     if (!V) {

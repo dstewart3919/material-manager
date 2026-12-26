@@ -180,3 +180,17 @@ Asked: 200 more materials, none repeating one the library already has.
 Checked: library table (500, unique, every pattern and texture setting valid); all 200 rendered with no error; library smoke test (500); reload of the library and material manager systems; Game Engine 40 s: errors recorded: 0, 500 given to the material manager; interface walk-through; the standalone page lists 500 in 12 groups (538 KB). Pictures: `docs/materials/library-400.jpg` and `library-500.jpg`.
 
 Not checked: on a real phone.
+
+## v214: 300 more materials, 800 in all, and 11 new patterns (25 Dec 2026)
+
+Asked: 300 more: the gaps listed in chat, skins and creatures, tank materials, vehicles, and free picks.
+
+- 501 to 585 gaps: interior finishes, walls and roofs, food, fabric, sci-fi and effects, metal, minerals, ground. 586 to 685 skins and creatures. 686 to 769 tanks, camouflage, cars, lorries, trains, ships, aircraft and diggers. 770 to 800 free picks (props).
+- Three new groups: Interior finishes, Skin and creatures, Vehicles and armour (15 groups).
+- Eleven new shader patterns (32 in all): stripes, spots (round, rosettes, blotches), scales (round, feathers, pointed), camo (soft, digital, splinter, leaded glass), mesh (chain-link, honeycomb, square, lace), ribs (round, standing seam, roof tiles, boards, slats), armour (bolted plates, blocks, track links), wrinkles (folds, warts), nebula (cloud and stars, lightning, vortex), grid (lines, pixels, solar cells), motif (damask, rug, houndstooth, dots, argyle, bars, print, dimples).
+- Pattern variant slider now goes to 8. The fitted-shader key was widened, as pattern numbers now pass 31.
+- 20 more use a baked texture, each with settings no earlier material uses.
+
+Checked: 800 unique ids and names, every setting valid, no two materials with the same baked texture and settings; all 300 drawn on the sphere and looked at, 21 changed afterwards and drawn again; the 14 fixed views identical, pixel for pixel, to v212; new flat patterns looked at where the surface joins; seam check on 216 textures: one flagged (painted blocks), a mortar line on the tile edge, looked at and recorded, check not rerun in full after that; library smoke test (800); Game Engine: errors recorded: 0; interface walk-through. The page is 602 KB.
+
+Limits: lace, chain-link and mesh are drawn over a dark backing (no real holes); fur has no strands. Not checked: a real phone, or frame rate with the longer all-in-one shader.

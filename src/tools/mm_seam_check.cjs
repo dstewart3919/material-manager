@@ -122,6 +122,7 @@ if (arg.includes('--all'))
    Each was drawn with the join in the middle of the picture and looked at (25 Dec 2026): the courses carry on across it like every other course. */
 const JOINT = { fancobble: ['a row of fans ends on the edge', 'top-bottom'], shingles: ['a course of shingles ends on the edge', 'top-bottom'], thatch: ['a course of thatch ends on the edge', 'top-bottom'],
   /* added with materials 301 to 500, looked at the same way: the plates' riveted edge, the tread's row of lugs (staggered left and right by design) and a course of slates each lie on the tile's edge */
+  cmu: ['a mortar line lies on the edge (painted face; looked at with materials 501 to 800)', 'top-bottom'],
   rivets: ['a riveted plate edge lies on the edge', 'top-bottom'], tyre: ['the tread blocks end on the edge', 'left-right'], slate: ['a course of slates ends on the edge', 'top-bottom'] };
 let bad = 0, joints = 0;
 for (const J of jobs.values()) {

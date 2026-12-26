@@ -15,7 +15,7 @@ class MaterialLibrary extends PESystem {
   static needs = ['matMgr'];
   static uses = ['commands'];
   constructor() {
-    super('assets.matlib', { label: 'Material library: 500 known materials, by id', file: 'assets/pe_matlib.js', groups: [] });
+    super('assets.matlib', { label: 'Material library: 800 known materials, by id', file: 'assets/pe_matlib.js', groups: [] });
     this.added = 0;
     this.kept = [];
   }

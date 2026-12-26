@@ -1,5 +1,5 @@
 /* =====================================================================
-   Predator Engine · material manager · the material shader (material_manager/pe_mat_glsl_shared.js): PE_MAT_PATTERNS, PE_MAT_GLSL. v212.
+   Predator Engine · material manager · the material shader (material_manager/pe_mat_glsl_shared.js): PE_MAT_PATTERNS, PE_MAT_GLSL. v214.
    One shader that can be any of the library's hundred materials (assets/pe_matlib_shared.js). No system in here: only shader text and the pattern table.
    What it adds up, per pixel:
    base       a metal reflects in its own colour and has no body colour; a non-metal reflects white (how strongly comes from its index of refraction)
@@ -10,8 +10,8 @@
    see-through light bends going in and again coming out (the back of the shape is drawn first, so the shader knows where and how it leaves),
   is tinted by how far it travelled inside (Beer–Lambert) and can split into colours (gems)
    glow       light the surface gives off, all over or only in the pattern's cracks
-   pattern    21 patterns that move the colour, roughness, metalness, height (as a bump) and glow: PE_MAT_PATTERNS. Sixteen are solid (worked out from
-  the point in space, so they have no seam on any shape); five are laid out flat (brushed, brick, tiles, weave, carbon) and repeat exactly.
+   pattern    32 patterns that move the colour, roughness, metalness, height (as a bump) and glow: PE_MAT_PATTERNS. Twenty-one are solid (worked out from
+  the point in space, so they have no seam on any shape); eleven are laid out flat (brushed, brick, tiles, weave, carbon, scales, mesh, ribs, armour, grid, motif) and repeat exactly.
    textures   instead of a pattern: the Parallax Texture Generator's tileable maps (colour, normal, occlusion, roughness, height), drawn with that tool's
   parallax occlusion mapping: the view ray is walked down into the height map (occlusion, relief, steep or offset), the surface shadows
   itself, the relief fades out with distance, low parts can hold puddles, rain darkens and smooths, and a fine grain appears close up.
@@ -46,7 +46,19 @@ const PE_MAT_PATTERNS = {
   bark: { id: 18, f: [0, 1.5, 3, 40] },
   ripples: { id: 19, f: [0, .8, 0, 0] },
   cells: { id: 20, f: [14, 3, 0, 60] },
-  stones: { id: 21, f: [9, 0, 0, 40] }
+  stones: { id: 21, f: [9, 0, 0, 40] },
+  /* added with materials 501 to 800 (v214): hides, scales, camouflage, armour, glowing and printed patterns */
+  stripes: { id: 22, f: [0, 1.3, 4, 60] },
+  spots: { id: 23, f: [4.5, 1.6, 7, 60] },
+  scales: { id: 24, f: [0, 0, 0, 40], uv: 1 },
+  camo: { id: 25, f: [3, 2.2, 9, 60] },
+  mesh: { id: 26, f: [0, 0, 0, 40], uv: 1 },
+  ribs: { id: 27, f: [0, 0, 0, 40], uv: 1 },
+  armour: { id: 28, f: [0, 0, 0, 60], uv: 1 },
+  wrinkles: { id: 29, f: [7, 2, 8, 60] },
+  nebula: { id: 30, f: [0, 1.2, 3, 0] },
+  grid: { id: 31, f: [0, 0, 0, 40], uv: 1 },
+  motif: { id: 32, f: [0, 0, 0, 60], uv: 1 }
 };
 const PE_MAT_GLSL = (() => {
   const head = `#version 300 es
@@ -55,7 +67,7 @@ uniform vec4 uFast,uFast2;
 `;
   /* uFast  = shadow: four probes first; relief shadow: fewer, wider reads; relief: cone-map jumps; layered noise: layers finer than a pixel left out
      uFast2 = occlusion and roughness read from the colour and normal maps' fourth channels; relief steps limited by the pixels the ray crosses;
-        (for measuring) the picture is the count of relief steps
+      (for measuring) the picture is the count of relief steps
      All 0: every shader works exactly as it did before v212. */
   /* ---- noise, and the 21 patterns ---- */
   const noise = `
@@ -87,8 +99,8 @@ uniform int uPat; uniform vec4 uPatP,uPatF; uniform vec2 uPatR;
    n a small tilt of the surface (flakes, sparkle), t 1 where the brushing direction turns a quarter (carbon weave) */
 struct MMPat{ float h; float m; float v; float e; vec3 n; float t; };
 MMPat mmPat0(){ MMPat P; P.h=.5; P.m=0.; P.v=1.; P.e=0.; P.n=vec3(0.); P.t=0.; return P; }
-bool mmFlat(){ return uPat==1||uPat==6||uPat==10||uPat==11||uPat==15; }
-/* the five patterns laid out flat. u counts tiles (one tile is a metre at pattern size 1); uPatR is how many tiles there are before the
+bool mmFlat(){ return uPat==1||uPat==6||uPat==10||uPat==11||uPat==15||uPat==24||(uPat>=26&&uPat<=28)||uPat>=31; }
+/* the patterns laid out flat. u counts tiles (one tile is a metre at pattern size 1); uPatR is how many tiles there are before the
    surface meets itself, so every cell number wraps there and the two ends match. n3 is a fine solid noise for the grout. */
 MMPat mmPat2(vec2 u,float n3){
   MMPat P=mmPat0(); float am=uPatP.y, va=uPatP.z;
@@ -116,8 +128,68 @@ MMPat mmPat2(vec2 u,float n3){
     vec2 q=ov>.5?vec2(b.x*36.,id.y):vec2(b.y*36.,id.x), qp=ov>.5?uPatR*vec2(1008.,28.):uPatR.yx*vec2(1008.,28.);
     float fl=mmNp(q,qp,1.);
     P.t=ov; P.h=(ov>.5?sin(f.x*3.14159):sin(f.y*3.14159))*.6+fl*.2; P.m=(1.-ov)*am; P.v=.88+.24*fl; }
+  else if(uPat==24){ /* scales: rows lying over one another, tips down; variant 1: feathers, 2: pointed scales */
+    vec2 b=u*(va>.5&&va<1.5?vec2(6.,8.):vec2(10.,14.)), per=uPatR*(va>.5&&va<1.5?vec2(6.,8.):vec2(10.,14.));
+    float r=floor(b.y), fy=b.y-r, bx=b.x+.5*mod(r,2.), x=fract(bx)-.5, ax=abs(x)*2.;
+    float lo=va>1.5?ax*.95:va>.5?ax*ax*.9:1.-sqrt(max(1.-ax*ax,0.)), d=fy-lo, t=fy*.5;
+    if(d<0.){ r-=1.; bx=b.x+.5*mod(r,2.); x=fract(bx)-.5; t=(fy+1.)*.5; }   /* past the tip: the row underneath shows */
+    vec2 id=mod(vec2(floor(bx),r),per); float rn=mmH(vec3(id,5.));
+    float rim=d<0.?smoothstep(.22,0.,-d):smoothstep(.12,.0,d);
+    P.h=.95-t*.8+(n3-.5)*.06; P.m=clamp(rim*am*(d<0.?1.:.6)+(rn-.5)*.3*am,0.,1.); P.v=(.8+.4*rn)*(d<0.?1.-.35*rim:1.);
+    if(va>.5&&va<1.5){ float sh=1.-smoothstep(.015,.05,abs(x)), ba=sin((t*2.+abs(x)*1.4)*70.), k=1.-smoothstep(.02,.08,max(fwidth(b.x),fwidth(b.y)));
+      P.h+=sh*.12+ba*.05*k; P.v*=1.+ba*.12*k+sh*.25; } }
+  else if(uPat==26){ /* mesh: wires over a dark backing; variant 0 chain-link diamonds, 1 honeycomb panel, 2 square mesh, 3 lace */
+    float w=.03+.14*am, d;
+    if(va<.5){ vec2 b=abs(fract(vec2(u.x+u.y,u.x-u.y)*7.)-.5); d=min(b.x,b.y); }
+    else if(va<1.5){ vec2 q=u*7., s2=vec2(1.,1.75), a=mod(q,s2)-s2*.5, c=mod(q-s2*.5,s2)-s2*.5, g=abs(dot(a,a)<dot(c,c)?a:c);
+      d=.5-max(g.x,dot(g,vec2(.5,.866))); }
+    else if(va<2.5){ vec2 b=abs(fract(u*14.)-.5); d=min(b.x,b.y); }
+    else { vec2 b=fract(u*5.)-.5; float r=length(b), a=atan(b.y,b.x); vec2 g=abs(fract(u*40.)-.5);
+      d=min(abs(r-.3-.06*cos(a*8.)),abs(r-.13-.04*cos(a*4.))); d=min(d,min(g.x,g.y)*.45+.02); w*=.55; }
+    P.m=smoothstep(w,w+.05,d); P.h=.9*(1.-P.m); P.v=.94+.12*n3; }
+  else if(uPat==27){ /* ribs (five kinds): variant 0 round ribs, 1 standing seams, 2 curved roof tiles, 3 flat boards with grooves */
+    if(va>3.5){ float f=fract(u.y*12.), g=1.-smoothstep(.0,.03,f-.62); P.h=g*(.45+.5*sin(clamp(f/.65,0.,1.)*3.14159)); P.m=(1.-g)*am; P.v=.95+.1*n3; }   /* 4 level slats */
+    else if(va<.5){ float c=cos(u.x*16.*6.2831853)*.5+.5; P.h=c; P.m=(1.-c)*am; P.v=.95+.1*n3; }
+    else if(va<1.5){ float f=abs(fract(u.x*4.)-.5), s1=1.-smoothstep(.02,.05,f); P.h=.3+s1*.6; P.m=s1*am; P.v=.96+.08*n3; }
+    else if(va<2.5){ vec2 b=u*vec2(6.,5.), f=fract(b), id=mod(floor(b),uPatR*vec2(6.,5.)); float c=sin(f.x*6.2831853)*.5+.5;
+      P.h=c*.6+(1.-f.y)*.4; P.m=(1.-smoothstep(.0,.07,1.-f.y))*am; P.v=(.78+.4*mmH(vec3(id,4.)))*(.7+.3*c); }
+    else { vec2 b=vec2(u.x*6.,u.y); float f=fract(b.x), g=smoothstep(.0,.05,min(f,1.-f)), id=mod(floor(b.x),uPatR.x*6.);
+      P.h=.2+.6*g; P.m=clamp((1.-g)+(mmNp(u*vec2(90.,3.),uPatR*vec2(90.,3.),id)-.5)*.8,0.,1.)*am; P.v=.88+.24*mmH(vec3(id,2.,9.)); } }
+  else if(uPat==28){ /* armour: variant 0 welded plates with bolts, 1 add-on armour blocks, 2 track links */
+    if(va<.5){ vec2 f=fract(u*2.), c=mod(floor(u*10.),5.), g=fract(u*10.)-.5; float d=min(min(f.x,1.-f.x),min(f.y,1.-f.y));
+      float we=1.-smoothstep(.012,.03,d), at=(c.x<.5||c.x>3.5||c.y<.5||c.y>3.5)?1.:0., bo=(1.-smoothstep(.2,.27,length(g)))*at;
+      P.h=.5+bo*.35+we*(.2+.2*sin((u.x+u.y)*200.))+(n3-.5)*.08; P.m=clamp(we*.8+(1.-smoothstep(.0,.09,abs(length(g)-.29)))*at*.7,0.,1.)*am;
+      P.v=.93+.14*mmH(vec3(mod(floor(u*2.),uPatR*2.),6.)); }
+    else if(va<1.5){ vec2 b=u*vec2(4.,6.), f=fract(b); float d=min(min(f.x,1.-f.x)*1.5,min(f.y,1.-f.y)), e=smoothstep(.05,.14,d);
+      float bo=1.-smoothstep(.07,.1,length(vec2(abs(f.x-.5)-.3,(f.y-.5)*.67)));
+      P.h=e*.75+bo*.2; P.m=clamp(1.-e+bo*.5,0.,1.)*am; P.v=.9+.2*mmH(vec3(mod(floor(b),uPatR*vec2(4.,6.)),8.)); }
+    else { vec2 b=u*vec2(2.,8.), f=fract(b); float ga=smoothstep(.02,.07,min(f.y,1.-f.y))*smoothstep(.01,.03,min(f.x,1.-f.x));
+      float pad=smoothstep(.02,.05,.33-abs(f.y-.5))*smoothstep(.01,.03,.17-abs(abs(f.x-.5)-.24));
+      P.h=ga*.4+pad*.5; P.m=clamp(1.-ga+pad*.6,0.,1.)*am; P.v=.85+.3*n3; } }
+  else if(uPat==31){ /* grid: variant 0 thin glowing lines, 1 screen pixels, 2 solar cells */
+    if(va<.5){ vec2 f=abs(fract(u*8.)-.5); float d=.5-max(f.x,f.y); P.e=1.-smoothstep(.02,.06,d); P.m=P.e; }
+    else if(va<1.5){ vec2 b=u*30., f=abs(fract(b)-.5); float r=mmNp(u*5.,uPatR*5.,3.); P.e=(1.-smoothstep(.3,.42,max(f.x,f.y)))*(.25+1.1*r); P.m=1.-P.e; }
+    else { vec2 f=fract(u*5.), g=fract(u*vec2(5.,60.)); float d=min(min(f.x,1.-f.x),min(f.y,1.-f.y)), k=1.-smoothstep(.2,.6,fwidth(u.y)*60.);
+      P.m=clamp(1.-smoothstep(.012,.025,d)+(1.-smoothstep(.01,.02,abs(abs(f.x-.5)-.18)))*.8+mix(.12,1.-step(.18,g.y),k)*.35,0.,1.)*am; P.h=.5; } }
+  else if(uPat==32){ /* motif: variant 0 damask, 1 rug, 2 houndstooth, 3 dots, 4 argyle */
+    if(va<.5){ vec2 b=u*vec2(4.,3.); b.x+=0.; vec2 f=fract(b)-.5, g=fract(b+.5)-.5; float r=length(f), a=atan(f.x,f.y), r2=length(g), a2=atan(g.x,g.y);
+      float k=1.-smoothstep(.0,.025,r-(.24+.12*cos(a*4.)+.05*cos(a*12.))); k*=smoothstep(.0,.02,abs(r-.13)-.015);
+      float l=1.-smoothstep(.0,.02,r2-(.13+.08*cos(a2*6.))); P.m=max(k,l)*am; P.h=.5+.25*P.m; }
+    else if(va<1.5){ vec2 b=u*vec2(2.,3.), f=fract(b)-.5; float d=abs(f.x)+abs(f.y), z=floor(d*14.); vec2 g=fract(u*vec2(16.,24.))-.5;
+      float bd=step(.43,max(abs(f.x),abs(f.y))); P.m=mix(step(.5,mmH(vec3(z,3.,1.))),step(abs(g.x)+abs(g.y),.3),max(bd,step(.6,d)))*am;
+      P.v=.75+.5*mmH(vec3(z,8.,2.)); P.h=.4+n3*.5; }
+    else if(va<2.5){ vec2 b=u*48., id=floor(b); float ov=step(mod(id.x+id.y,4.),1.5); P.m=(ov>.5?step(4.,mod(id.x,8.)):step(4.,mod(id.y,8.)))*am;
+      P.h=.4+n3*.3+ov*.1; P.v=.95+.1*n3; }
+    else if(va<3.5){ vec2 b=u*6.; b.x+=.5*mod(floor(b.y),2.); P.m=(1.-smoothstep(.2,.225,length(fract(b)-.5)))*am; P.h=.3+.5*(1.-smoothstep(.0,.24,length(fract(b)-.5))); }
+    else if(va<4.5){ vec2 f=abs(fract(u*vec2(4.,3.))-.5), g=abs(fract(u*vec2(4.,3.)+.25)-.5); float ln=1.-smoothstep(.01,.025,abs(g.x-g.y));
+      P.m=step(f.x+f.y,.5)*am; P.v=1.-.4*ln; P.h=.4+n3*.4; }
+    else if(va<6.5){ float x=va<5.5?u.x*4.+u.y*4.:u.x*3., f=abs(fract(x)-.5), w=max(fwidth(x),.004); P.m=smoothstep(.25-w,.25+w,f)*am; }   /* 5 slanting bars, 6 upright bars */
+    else if(va<7.5){ vec2 b=u*vec2(60.,40.), f=fract(b), id=mod(floor(b),uPatR*vec2(60.,40.)); float co=step(.05,abs(fract(u.x*3.)-.5)-.0)*step(abs(fract(u.x*3.)-.5),.45);
+      float wd=step(.22,mmH(vec3(floor(id.x/2.),id.y,3.)))*step(.25,f.y)*step(f.y,.72)*step(.12,f.x), hd=step(.84,fract(u.y*2.));   /* 7 columns of print under a headline */
+      P.m=mix(wd*co,step(.3,mmH(vec3(floor(u.x*24.),floor(u.y*2.),5.)))*step(.88,fract(u.y*2.))*step(fract(u.y*2.),.97),hd)*am; }
+    else { vec2 b=u*8.; b.x+=.5*mod(floor(b.y),2.); float r=length(fract(b)-.5); P.h=.9-.7*(1.-smoothstep(.0,.42,r)); } }   /* 8 dimples */
   return P; }
-/* the sixteen solid patterns: p is the point in the shape's own space */
+/* the solid patterns: p is the point in the shape's own space */
 MMPat mmPattern(vec3 p){
   MMPat P=mmPat0();
   float sc=uPatP.x, am=uPatP.y, va=uPatP.z, tm=uPatP.w; vec3 q=p*sc;
@@ -177,6 +249,30 @@ MMPat mmPattern(vec3 p){
   else if(uPat==21){ /* stones: gravel, rounded stones packed together */
     float gap=1.-smoothstep(.02,.12,V.y-V.x); P.h=1.-smoothstep(.0,.75,V.x)-gap*.3;
     P.m=clamp(gap*.8+step(1.-am*.5,V.z)*.7,0.,1.); P.v=(.8+.4*fract(V.z*9.1))*(.92+.16*n3)*(1.-.35*gap); }
+  else if(uPat==22){ /* stripes: an animal's; variant 1: broken and tapering (tiger) */
+    float y=q.y*4.5+(n1-.5)*4.+sin(q.x*2.3+q.z*1.7)*.4, s1=abs(fract(y)-.5)*2., w=am*(.6+.8*n2);
+    if(va>.5) w*=smoothstep(.25,.6,mmN(vec3(q.x*2.6,q.y*4.,q.z*2.6)+5.))*1.25;
+    P.m=1.-smoothstep(w-.06,w+.06,s1); P.h=.4+n3*.4; P.v=.88+.24*n2; }
+  else if(uPat==23){ /* spots: variant 0 round spots, 1 rosettes (leopard), 2 large blotches (cow) */
+    if(va>1.5){ float th=.66-.32*am; P.m=smoothstep(th-.012,th+.012,n1*.88+n2*.12); }
+    else { float d=V.x+(n2-.5)*.35, r=(.16+.34*am)*(.75+.5*V.z); P.m=1.-smoothstep(r-.03,r+.03,d);
+      if(va>.5){ float in1=1.-smoothstep(r*.55-.03,r*.55+.03,d), br=smoothstep(.3,.42,mmN(q*9.+3.)); P.m*=(1.-in1)*br; P.v=1.-.22*in1; } }
+    P.e=P.m; P.h=.4+n3*.4; P.v*=.9+.2*n2; }
+  else if(uPat==25){ /* camo: hard-edged shapes in three tones (the third is the second colour's dark); variant 1: digital, 2: splinter */
+    float a,b2; if(va>1.5){ a=V.z; b2=fract(V.z*7.3); P.m=step(1.-am,a); P.v=mix(1.,.45,step(.7,b2));
+      if(va>2.5){ float ld=smoothstep(.03,.05,V.y-V.x); P.m*=ld; P.v=mix(.01,.75+.5*b2,ld); P.e=ld; P.h=1.-ld; } }   /* 3 leaded glass */
+    else { vec3 c=va>.5?(floor(q*14.)+.5)/14.:q; a=mmF(c*uPatF.y,va>.5?4:3); b2=mmF(c*uPatF.y*1.15+17.,va>.5?4:3); float e=va>.5?.002:.012, th=.6-.2*am;
+      P.m=smoothstep(th-e,th+e,a); P.v=mix(1.,.4,smoothstep(.57-e,.57+e,b2)); }
+    P.h=.45+n3*.1; }
+  else if(uPat==29){ /* wrinkles: folded hide; variant 1: warts */
+    if(va>.5){ float w=(1.-smoothstep(.05,.5,V.x))*smoothstep(.25,.6,V.z); P.h=.3+w*.65+n3*.08; P.m=w*am; P.v=.85+.3*n1; }
+    else { float c1=pow(1.-abs(mmN(q*vec3(6.,11.,6.)+n1*4.)*2.-1.),5.), c2=pow(1.-abs(mmN(q*vec3(19.,13.,19.)+n2*2.)*2.-1.),5.), c=clamp(c1+c2*.55,0.,1.);
+      P.h=1.-c*.8+(n3-.5)*.1; P.m=c*am; P.v=.88+.24*n1; } }
+  else if(uPat==30){ /* nebula: glowing cloud with stars; variant 1: lightning, 2: a turning vortex */
+    if(va<.5){ float c=mmF(q*2.+vec3(n1,n2,n1)*2.6,5); vec3 sc3=q*22., st=mmH3(floor(sc3)); float sr=length(fract(sc3)-.5);
+      P.e=pow(smoothstep(.4,.75,c),1.6)*.9+step(.965,st.x)*(1.-smoothstep(.08,.3,sr))*2.5; P.m=smoothstep(.35,.7,c)*am; }
+    else if(va<1.5){ float r1=1.-abs(mmF(q*1.7+vec3(0.,tm*.15,0.),5)*2.-1.), r2=1.-abs(mmF(q*3.1+9.,4)*2.-1.); P.e=pow(r1,26.)+pow(r2,40.)*.5; P.m=P.e; }
+    else { float r=length(q.xy)*2., a=atan(q.y,q.x); P.e=pow(.5+.5*sin(a*3.+r*9.-tm*1.5+n1*4.),2.)*(.4+n2); P.m=1.-P.e; } }
   return P; }
 `;
   /* ---- the Parallax Texture Generator's parallax occlusion mapping (github: parallax-texture-generator, src/main.js), with this shader's names.

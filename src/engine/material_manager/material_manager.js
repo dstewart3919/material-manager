@@ -1,9 +1,9 @@
 /* =====================================================================
-   Predator Engine · material manager · the Material Manager mode (material_manager/material_manager.js): MaterialManagerFX. v213.
+   Predator Engine · material manager · the Material Manager mode (material_manager/material_manager.js): MaterialManagerFX. v214.
    The fourth top-level mode of FX Lab (beside Effects, Game Engine and WebGPU Engine): one shape, one material, a room to reflect, and the library to pick from.
    What is in it:
    the shape tool     sphere, torus, square (cube), pyramid, plane (PE_SHAPES, pe_shapes.js)
-   the library        500 known materials (PE_MATLIB, assets/pe_matlib_shared.js); a browser with a small rendered ball of each, drawn with its baked
+   the library        800 known materials (PE_MATLIB, assets/pe_matlib_shared.js); a browser with a small rendered ball of each, drawn with its baked
   texture where it has one (a small set of maps is baked for the picture, one material at a time, and freed again);
   Previous / Next step through one group or all: two arrows on the screen itself, with where you are between them (tap that for the library); the shape has its own two arrows at the top of the view; every number of the chosen material is a slider, so it can be changed and saved
   as one of "My materials" (kept in this browser)
@@ -22,7 +22,7 @@
    the height map's levels on one (setting Texture: bake on), with a main-thread option that runs the same code and gives the same maps.
    ===================================================================== */
 const MaterialManagerFX = {
-  id: 'material_manager', name: 'Material Manager', tag: '500 known materials · shape tool · every material shader',
+  id: 'material_manager', name: 'Material Manager', tag: '800 known materials · shape tool · every material shader',
   blurb: 'Pick a shape and a material. The library holds 300 real materials, each with its look (colour, metal, roughness, how it bends and tints light, coat, sheen, glow, pattern) and its feel (density, friction, bounce). Every number is a slider: change one and save it as your own. Drag to orbit, pinch or scroll to zoom.',
   postDefaults: { renderScale: 1, bloom: .3, bloomThresh: 1.6, vignette: .15, grain: 0, tonemap: 'PBR Neutral' },
   MASKS: ['All over', 'In the cracks', 'Where the second colour is not'],
@@ -53,7 +53,7 @@ const MaterialManagerFX = {
       Material: {
         material: { v: m.name, options: [...names, ...this.custom.map(c => c.name)], label: 'Material', rebuild: 1 },
         group: { v: 'All', options: ['All', ...L.groups], label: 'Group for Next / Previous' },
-        _note: 'Library opens all 500 with a picture of each. Changing a slider below changes this copy only; Save as mine keeps it.'
+        _note: 'Library opens all 800 with a picture of each. Changing a slider below changes this copy only; Save as mine keeps it.'
       },
       Shape: {
         shape: { v: PE_SHAPES.names[0], options: PE_SHAPES.names, label: 'Shape', rebuild: 1, keep: 1 },
@@ -75,7 +75,7 @@ const MaterialManagerFX = {
       },
       Pattern: {
         pattern: { v: m.pattern, options: Object.keys(PE_MAT_PATTERNS), label: 'Pattern' },
-        scale: [m.scale, .1, 6, .01, 'Pattern size (higher = finer)'], amount: [m.amount, 0, 1, .01, 'Pattern amount'], variant: [m.variant, 0, 2, 1, 'Pattern variant'],
+        scale: [m.scale, .1, 6, .01, 'Pattern size (higher = finer)'], amount: [m.amount, 0, 1, .01, 'Pattern amount'], variant: [m.variant, 0, 8, 1, 'Pattern variant'],
         bump: [m.bump, 0, 2, .01, 'Bump'], color2: { type: 'color', v: m.color2 || m.color, label: 'Second colour' }, rough2: [m.rough2 < 0 ? m.rough : m.rough2, 0, 1, .01, 'Second colour: roughness'], metal2: [m.metal2 < 0 ? m.metal : m.metal2, 0, 1, .01, 'Second colour: metal']
       },
       Texture: {
@@ -158,7 +158,7 @@ const MaterialManagerFX = {
   get buttons() {
     const M = MaterialManagerFX;
     /* Previous and Next are on the screen (nav), so they can be used with the panel shut; with that turned off they are put back here (panelSync) */
-    return [['Library (500)', () => M.openLibrary(), 'pri'], ['Shaders found', () => M.openCatalog()],
+    return [['Library (800)', () => M.openLibrary(), 'pri'], ['Shaders found', () => M.openCatalog()],
       ['Save as mine', () => M.saveMine()], ['Material JSON', () => M.openJson()], ['Reset view', () => M.resetView()]];
   },
   /* ---------- set-up ---------- */
@@ -663,7 +663,7 @@ const MaterialManagerFX = {
     }
     /* 1 and 17: when nothing that shows has changed for two frames, nothing is drawn and the picture on the screen stays. Only two patterns move by
        themselves (ripples, and the glow in cracks). A frame is still drawn every two seconds, in case the browser has let go of the picture. */
-    const pid = (PE_MAT_PATTERNS[m.pattern] || PE_MAT_PATTERNS.none).id, anim = !tex && (pid === 19 || (pid === 16 && m.glow > 0));
+    const pid = (PE_MAT_PATTERNS[m.pattern] || PE_MAT_PATTERNS.none).id, anim = !tex && (pid === 19 || ((pid === 16 || pid === 30) && m.glow > 0));
     const ch = pch0 | this.sigChanged(out, t, anim, tex, mv, TS, lay0);
     this.quiet = ch ? 0 : (this.quiet || 0) + 1;
     if ((F.still || (F.lib && this.libOpen())) && this.quiet >= 2 && !this.held() && !(this.wake > 0) && now - (this.drawnAt || 0) < 2000) {
@@ -1347,4 +1347,4 @@ const MaterialManagerFX = {
     };
   }
 };
-CREDITS[0][1].push(['Material Manager', 'A shape tool (sphere, torus, cube, pyramid, plane), a library of 500 known materials and one material shader (GGX reflection, clear coat, sheen, thin film, light under the surface, two-surface refraction with Beer–Lambert tint, 21 solid patterns), five lighting rooms prefiltered on the GPU, and the Parallax Texture Generator\u2019s tileable maps drawn with that tool\u2019s parallax occlusion mapping (occlusion and relief walks, self-shadow, puddles), laid without a seam. Written for FX Lab. Metal reflectances, indices of refraction and densities are typical published values; the split-sum environment approximation is after Karis (2013, 2014) and the cloth sheen after Estevez and Kulla (2017).', '', 'Material Manager']);
+CREDITS[0][1].push(['Material Manager', 'A shape tool (sphere, torus, cube, pyramid, plane), a library of 800 known materials and one material shader (GGX reflection, clear coat, sheen, thin film, light under the surface, two-surface refraction with Beer–Lambert tint, 21 solid patterns), five lighting rooms prefiltered on the GPU, and the Parallax Texture Generator\u2019s tileable maps drawn with that tool\u2019s parallax occlusion mapping (occlusion and relief walks, self-shadow, puddles), laid without a seam. Written for FX Lab. Metal reflectances, indices of refraction and densities are typical published values; the split-sum environment approximation is after Karis (2013, 2014) and the cloth sheen after Estevez and Kulla (2017).', '', 'Material Manager']);
