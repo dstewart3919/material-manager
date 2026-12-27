@@ -1,6 +1,6 @@
 /* =====================================================================
    Predator Engine · material manager · the material shader (material_manager/pe_mat_glsl_shared.js): PE_MAT_PATTERNS, PE_MAT_GLSL. v220.
-   One shader that can be any of the library's 860 materials (assets/pe_matlib_shared.js). No system in here: only shader text and the pattern table.
+   One shader that can be any of the library's 904 materials (assets/pe_matlib_shared.js). No system in here: only shader text and the pattern table.
    What it adds up, per pixel:
    base       a metal reflects in its own colour and has no body colour; a non-metal reflects white (how strongly comes from its index of refraction)
      and scatters its body colour. GGX highlight, Smith shadowing, Schlick Fresnel; stretched highlights for brushed surfaces (anisotropy).
@@ -321,7 +321,7 @@ float mmPomSh(vec2 uv,float h0,vec3 L){
     if(df>0.) s=max(s,df*uPom.w*(1.-float(i)/n)); p+=du; hh+=dh; }
   return 1.-clamp(s,0.,1.); }
 /* one lay of the maps (weight w): where the view ray lands, then colour, normal, occlusion, roughness, self-shadow and puddle there */
-struct MMS{ vec3 alb; vec3 n; float ao; float ro; float sh; float wet; float h; };
+struct MMS{ vec3 alb; vec3 n; float ao; float ro; float sh; float wet; float h; vec2 mg; };
 void mmLay(inout MMS S,float w,vec2 uv,vec2 gx,vec2 gy,vec3 T,vec3 B,vec3 Ng,vec3 V,vec3 L){
   mmGX=gx; mmGY=gy; float lod=log2(max(length(gx),length(gy))*uTex.z+1e-8);
   mmLod=lod; mmPx=max(min(length(gx),length(gy))*uTex.z,1e-4); mmFk=1.-smoothstep(uTex.w,uTex.w+1.5,lod); mmDep=uTex.x*mmFk;   /* the relief fades out where the height map is seen small */
@@ -332,6 +332,7 @@ void mmLay(inout MMS S,float w,vec2 uv,vec2 gx,vec2 gy,vec3 T,vec3 B,vec3 Ng,vec
   tn.xy*=uTex.y; float sh=1.;
   if(uPom.w>0.&&uPom.x>1.5){ vec3 Lt=normalize(vec3(dot(L,T),dot(L,B),dot(L,Ng))); if(Lt.z>0.) sh=mmPomSh(t,1.-dh,Lt); }
   float wet=uWet.x>0.?smoothstep(1.-uWet.x-.012,1.-uWet.x+.002,dh):0.;
+  if(uSurf2.z<0.) S.mg+=textureGrad(uTOrh,t,gx,gy).ba*w;                  /* a texture with its own metal and glow maps */
   a*=uTint*(1.-min(.55,(1.-m2.r)*uCav));                              /* crevices a little darker, as scanned textures have them */
   S.alb+=a*w; S.n+=normalize(T*tn.x+B*tn.y+Ng*tn.z)*w; S.ao+=clamp(1.-(1.-m2.r)*uWet.w,0.,1.)*w; S.ro+=m2.g*w; S.sh+=sh*w; S.wet+=wet*w; S.h+=(1.-dh)*w; }
 `;
@@ -431,7 +432,7 @@ void main(){
   float gz=smoothstep(.03,.32,dot(Ng,V)); /* bumps fade out towards the silhouette, where a bump worked out from screen neighbours goes wild */
   vec3 hot=vec3(0.);
   if(uTexOn==1){ /* the baked maps */
-    MMS S; S.alb=vec3(0.); S.n=vec3(0.); S.ao=0.; S.ro=0.; S.sh=0.; S.wet=0.; S.h=0.;
+    MMS S; S.alb=vec3(0.); S.n=vec3(0.); S.ao=0.; S.ro=0.; S.sh=0.; S.wet=0.; S.h=0.; S.mg=vec2(0.);
     if(!tri) mmLay(S,1.,uvm,gmx,gmy,T0,B0,Ng,V,uKeyD);
     else {
       if(LK_HJOIN){ vec3 t2=clamp((an-(max(an.x,max(an.y,an.z))-.24))/.24,0.,1.);   /* where two lays meet the higher one shows: stones stay whole */
@@ -440,10 +441,10 @@ void main(){
       if(tw.x>0.) mmLay(S,tw.x,pX,vec2(-sg.x*dOx.z,dOx.y),vec2(-sg.x*dOy.z,dOy.y),TX,BX,Ng,V,uKeyD);
       if(tw.y>0.) mmLay(S,tw.y,pY,vec2(dOx.x,-sg.y*dOx.z),vec2(dOy.x,-sg.y*dOy.z),TY,BY,Ng,V,uKeyD);
       if(tw.z>0.) mmLay(S,tw.z,pZ,vec2(sg.z*dOx.x,dOx.y),vec2(sg.z*dOy.x,dOy.y),TZ,BZ,Ng,V,uKeyD); }
-    base=S.alb; rough=clamp(S.ro,.03,1.); psh=S.sh; wet=S.wet; metal=uSurf2.z; N=normalize(S.n);
+    base=S.alb; rough=clamp(S.ro,.03,1.); psh=S.sh; wet=S.wet; metal=uSurf2.z<0.?S.mg.x:uSurf2.z; N=normalize(S.n);
     if(LK_HOLE){ hole=1.-smoothstep(uLkC.x*.5-.08,uLkC.x*.5+.08,textureGrad(uTH,uvm,gmx,gmy).r); if(hole>.98) discard; }
     ao=mix(S.ao,1.,uSss.a*.7);                                   /* light under the surface fills the hollows (snow, wax, marble) */
-    hot=base*smoothstep(.03,.15,base.r-base.b*2.)*3.;            /* where the colour map itself is red-hot */
+    hot=uSurf2.z<0.?base*S.mg.y*1.6:base*smoothstep(.03,.15,base.r-base.b*2.)*3.;            /* where the colour map itself is red-hot */
     /* a fine grain that only shows close up, where the maps run out of detail (rough surfaces only) */
     float px=max(length(dFdx(vP)),length(dFdy(vP))), gk=uWet.z*smoothstep(.0007,.00025,px)*smoothstep(.25,.7,rough)*(1.-wet);
     float gn=mmN(vO*900.)*.65+mmN(vO*2300.)*.35*smoothstep(.0003,.0001,px);
@@ -509,7 +510,7 @@ void main(){
   if(LK_GLINT) col+=uKeyC*sh*smoothstep(0.,.15,nl)*uLkB.w*mmGlint(vO,Ng,H)*mix(vec3(1.),base*1.5,metal*.7+.2);
   /* glow: uEmit.a 0 all over, 1 in the pattern's cracks, 2 where the second colour is not. Under baked maps a masked glow follows the map's
      own hot colours instead (lava), as strong as the material's glow. */
-  vec3 lum=uTexOn==1&&uEmit.a>.5?hot*dot(uEmit.rgb,vec3(.5)):uEmit.rgb*(uEmit.a<.5?1.:uEmit.a<1.5?pt.e:1.-pt.m); if(LK_FLOW) lum*=mmFlow(vO,uPatP.w); col+=lum;
+  vec3 lum=uTexOn==1&&uEmit.a>.5?hot*(uSurf2.z<0.?uEmit.rgb:vec3(dot(uEmit.rgb,vec3(.5)))):uEmit.rgb*(uEmit.a<.5?1.:uEmit.a<1.5?pt.e:1.-pt.m); if(LK_FLOW) lum*=mmFlow(vO,uPatP.w); col+=lum;
   if(uOut==1){ col*=uExpo; col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.); col=pow(col,vec3(1./2.2)); }
   if(uFast2.z>.5) col=vec3(mmIt);                               /* for measuring: the picture is the number of relief steps taken */
   o=vec4(col,uOut==1?1.:1.+max(lum.r,max(lum.g,lum.b))); if(LK_HOLE&&hole>0.) o.a=1.-hole; }`; /* fourth channel: 1 + how much of this is the surface's own light (mm_sky.js: bloom) */

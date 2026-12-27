@@ -116,7 +116,7 @@
         for (let c = 0; c < 3; c++)
           avg[c] += Math.pow(M.alb[i * 3 + c], 2.2) / n;
       const tint = this.texU(P, { avg, res: N, cav: 0 }).uTint, met = m.ptgMetal >= 0 ? m.ptgMetal : m.metal, R = {};
-      const lit = m.glow > 0 && m.emitMask, ss = (a, b, x) => {
+      const lit = m.glow > 0 && m.emitMask, em = PE_MATLIB.lin(m.emit || '#ffffff'), ss = (a, b, x) => {
         const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
         return t * t * (3 - 2 * t);
       };
@@ -133,13 +133,13 @@
         }
         if (lit) {
           /* a lava texture glows where its own colour is red-hot, as in the shader */
-          const q = [0, 1, 2].map(c => Math.pow(M.alb[i * 3 + c], 2.2) * tint[c]), hot = ss(.03, .15, q[0] - q[2] * 2);
+          const q = [0, 1, 2].map(c => Math.pow(M.alb[i * 3 + c], 2.2) * tint[c]), hot = M.lit ? M.lit[i] : ss(.03, .15, q[0] - q[2] * 2);
           for (let c = 0; c < 3; c++)
-            R.glow[o + c] = enc(q[c] * hot);
+            R.glow[o + c] = enc(q[c] * hot * (M.lit ? em[c] : 1));
         }
         R.orm[o] = occ;
         R.orm[o + 1] = ro;
-        R.orm[o + 2] = b8(met);
+        R.orm[o + 2] = b8(M.met ? M.met[i] : met);
         for (const k in R)
           R[k][o + 3] = 255;
       }

@@ -63,7 +63,7 @@ const PE_SHAPES = {
     for (let j = 0; j <= nv; j++)
       for (let i = 0; i <= nu; i++) {
         const th = j / nv * Math.PI, ph = i / nu * Math.PI * 2, st = Math.sin(th), n = [st * Math.cos(ph), Math.cos(th), st * Math.sin(ph)];
-        A.v([n[0] * R, n[1] * R, n[2] * R], n, [-Math.sin(ph), 0, Math.cos(ph)], [i / nu, 1 - j / nv], -1);
+        A.v([n[0] * R, n[1] * R, n[2] * R], n, [Math.sin(ph), 0, -Math.cos(ph)], [1 - i / nu, 1 - j / nv]);
       }
     for (let j = 0; j < nv; j++)
       for (let i = 0; i < nu; i++) {
@@ -210,7 +210,7 @@ const PE_SHAPES = {
       const p = prof[Math.max(0, j - 1)], q = prof[Math.min(n - 1, j + 1)], dr = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dr, dy) || 1, nr = prof[j][2] != null ? prof[j][2] : dy / l, ny = prof[j][3] != null ? prof[j][3] : -dr / l;
       for (let i = 0; i <= nu; i++) {
         const a = i / nu * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-        A.v([prof[j][0] * c, prof[j][1], prof[j][0] * s], [nr * c, ny, nr * s], [-s, 0, c], [i / nu, len[j] / len[n - 1]], -1);
+        A.v([prof[j][0] * c, prof[j][1], prof[j][0] * s], [nr * c, ny, nr * s], [s, 0, -c], [1 - i / nu, len[j] / len[n - 1]]);
       }
     }
     for (let j = 0; j < n - 1; j++)
@@ -313,7 +313,7 @@ const PE_SHAPES = {
           const d = T[0] * N[0] + T[1] * N[1] + T[2] * N[2];
           T = T.map((v, k) => v - N[k] * d);
           l = Math.hypot(T[0], T[1], T[2]);
-          A.v([G[p], G[p + 1], G[p + 2]], N, [T[0] / l, T[1] / l, T[2] / l], [.5 + s * c / (2 * S), .5 + s * sn / (2 * S)], -1);
+          A.v([G[p], G[p + 1], G[p + 2]], N, [-T[0] / l, -T[1] / l, -T[2] / l], [.5 - s * c / (2 * S), .5 + s * sn / (2 * S)]);
         }
       }
     }
@@ -328,7 +328,7 @@ const PE_SHAPES = {
         const d = T[0] * N[0] + T[1] * N[1] + T[2] * N[2];
         T = T.map((v, k) => v - N[k] * d);
         l = Math.hypot(...T);
-        A.v(p, N, T.map(v => v / l), [.5 + s * c / (2 * S), .5 + s * sn / (2 * S)], -1);
+        A.v(p, N, T.map(v => -v / l), [.5 - s * c / (2 * S), .5 + s * sn / (2 * S)]);
       }
     for (let j = 0; j < nr; j++)
       for (let i = 0; i < nu; i++) {

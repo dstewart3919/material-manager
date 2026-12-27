@@ -3,7 +3,7 @@
    The fourth top-level mode of FX Lab (beside Effects, Game Engine and WebGPU Engine): one shape, one material, a room to reflect, and the library to pick from.
    What is in it:
    the shape tool     sphere, torus, square (cube), pyramid, plane, cylinder, vase, cloth (PE_SHAPES, pe_shapes.js)
-   the library        860 known materials (PE_MATLIB, assets/pe_matlib_shared.js); a browser with a small rendered ball of each, drawn with its baked
+   the library        904 known materials (PE_MATLIB, assets/pe_matlib_shared.js); a browser with a small rendered ball of each, drawn with its baked
    texture where it has one (a small set of maps is baked for the picture, one material at a time, and freed again);
    Previous / Next step through one group or all: two arrows on the screen itself, with where you are between them (tap that for the library); the shape has its own two arrows at the top of the view; every number of the chosen material is a slider, so it can be changed and saved
    as one of "My materials" (kept in this browser)
@@ -23,9 +23,11 @@
    Baking a texture runs on worker threads, in the tool's own message protocol: rows in bands on up to four threads, then occlusion, normals and
    the height map's levels on one (setting Texture: bake on), with a main-thread option that runs the same code and gives the same maps.
    ===================================================================== */
+/* metal under a baked texture: one number for all of it, or -1 where the texture has its own metal and glow maps (pe_ptg_rig_shared.js) */
+const PTG_MET = m => m.ptg && typeof PTG !== 'undefined' && PTG.rig && PTG.rig.has(m.ptg) ? -1 : m.ptgMetal >= 0 ? m.ptgMetal : m.metal;
 const MaterialManagerFX = {
-  id: 'material_manager', name: 'Material Manager', tag: '860 known materials · shape tool · every material shader',
-  blurb: 'Pick a shape and a material. The library holds 860 materials, each with its look (colour, metal, roughness, how it bends and tints light, coat, sheen, glow, pattern) and its feel (density, friction, bounce). Every number is a slider: change one and save it as your own. Drag to orbit, pinch or scroll to zoom.',
+  id: 'material_manager', name: 'Material Manager', tag: '904 known materials · shape tool · every material shader',
+  blurb: 'Pick a shape and a material. The library holds 904 materials, each with its look (colour, metal, roughness, how it bends and tints light, coat, sheen, glow, pattern) and its feel (density, friction, bounce). Every number is a slider: change one and save it as your own. Drag to orbit, pinch or scroll to zoom.',
   postDefaults: { renderScale: 1, bloom: .3, bloomThresh: 1.6, vignette: .15, grain: 0, tonemap: 'PBR Neutral' },
   MASKS: ['All over', 'In the cracks', 'Where the second colour is not'],
   HITS: ['metal', 'concrete', 'wood', 'glass', 'plastic', 'rubber', 'ceramic', 'cloth', 'flesh', 'dirt', 'water', 'ice', 'snow', 'lava'],
@@ -55,7 +57,7 @@ const MaterialManagerFX = {
       Material: {
         material: { v: m.name, options: [...names, ...this.custom.map(c => c.name)], label: 'Material', rebuild: 1 },
         group: { v: 'All', options: ['All', 'Favourites', ...L.groups], label: 'Group for Next / Previous' },
-        _note: 'Library opens all 860 with a picture of each. Changing a slider below changes this copy only; Save as mine keeps it.'
+        _note: 'Library opens all 904 with a picture of each. Changing a slider below changes this copy only; Save as mine keeps it.'
       },
       Shape: {
         shape: { v: PE_SHAPES.names[0], options: PE_SHAPES.names, label: 'Shape', rebuild: 1, keep: 1 },
@@ -170,7 +172,7 @@ const MaterialManagerFX = {
   get buttons() {
     const M = MaterialManagerFX;
     /* Previous and Next are on the screen (nav), so they can be used with the panel shut; with that turned off they are put back here (panelSync) */
-    return [['Library (860)', () => M.openLibrary(), 'pri'], ['Shaders found', () => M.openCatalog()],
+    return [['Library (904)', () => M.openLibrary(), 'pri'], ['Shaders found', () => M.openCatalog()],
       ['Save as mine', () => M.saveMine()], ['Material JSON', () => M.openJson()], ['Reset view', () => M.resetView()]];
   },
   /* ---------- set-up ---------- */
@@ -434,7 +436,7 @@ const MaterialManagerFX = {
     const lin = PE_MATLIB.lin, pat = PE_MAT_PATTERNS[m.pattern] || PE_MAT_PATTERNS.none, mask = typeof m.emitMask === 'number' ? m.emitMask : Math.max(0, this.MASKS.indexOf(m.emitMask));
     const f0 = Math.pow((m.ior - 1) / (m.ior + 1), 2), sh = lin(m.sheenColor || '#ffffff'), em = lin(m.emit || '#000000'), ab = lin(m.absorb || '#ffffff'), ss = lin(m.sssColor || '#ffffff');
     return {
-      uBase: lin(m.color), uBase2: lin(m.color2 || m.color), uSurf: [m.metal, m.rough, f0, m.spec], uSurf2: [m.rough2 < 0 ? m.rough : m.rough2, m.metal2 < 0 ? m.metal : m.metal2, m.ptgMetal >= 0 ? m.ptgMetal : m.metal, 0],
+      uBase: lin(m.color), uBase2: lin(m.color2 || m.color), uSurf: [m.metal, m.rough, f0, m.spec], uSurf2: [m.rough2 < 0 ? m.rough : m.rough2, m.metal2 < 0 ? m.metal : m.metal2, PTG_MET(m), 0],
       uCoat: [m.coat, m.coatRough, 0, 0], uSheen: [sh[0] * m.sheen, sh[1] * m.sheen, sh[2] * m.sheen, .5], uSss: [ss[0], ss[1], ss[2], m.sss],
       uTrans: [m.trans, m.ior, m.depth, m.disp], uAbsorb: [ab[0], ab[1], ab[2], m.thin ? 1 : 0], uEmit: [em[0] * m.glow, em[1] * m.glow, em[2] * m.glow, mask],
       uFx: [m.aniso, m.film, m.filmNm, m.bump], uPat: { i: pat.id }, uPatP: [m.scale, m.amount, m.variant, t], uPatF: pat.f
@@ -882,7 +884,7 @@ const MaterialManagerFX = {
   ptgLocal(msg) {
     if (!this.ptgHere) {
       const port = {}, out = [];
-      PTG_MAKE(port, m => out.push(m));
+      PTG_ALL.make(port, m => out.push(m));
       this.ptgHere = { port, out };
     }
     const H = this.ptgHere;
@@ -901,7 +903,7 @@ const MaterialManagerFX = {
     /* the texture library, and after it the last step of a bake (mm_fast.js: MM_FIN), which answers messages of its own type */
     const fin = `;(function(){const F=(${MM_FIN.toString()})(),o=self.onmessage;self.onmessage=function(e){const q=e.data;if(!q||q.type!=='mmFin')return o.call(self,e);` +
       `try{const r=F.fin(q);r.id=q.id;const t=[r.a.buffer,r.n.buffer,r.o.buffer];if(r.cone)t.push(r.cone.buffer);postMessage(r,t);}catch(err){postMessage({id:q.id,error:String(err&&err.message||err)});}};})();`;
-    const url = URL.createObjectURL(new Blob([`(${PTG_MAKE.toString()})(self,(m,t)=>postMessage(m,t||[]));` + fin], { type: 'text/javascript' }));
+    const url = URL.createObjectURL(new Blob([PTG_ALL.src() + fin], { type: 'text/javascript' }));
     const W = this.wk = { list: [], waits: new Map(), id: 0 };
     const fail = () => {
       /* a page that may not start workers: everything waiting is told, and is then done on this thread with the same result */
@@ -954,8 +956,12 @@ const MaterialManagerFX = {
       threads = bands.length;
       parts = await Promise.all(bands.map(async ([y0, y1], j) => [y0, await this.ptgCall(W.list[j], gen(y0, y1))]));
     }
-    const alb = new Float32Array(N * N * 3), h = new Float32Array(N * N), r = new Float32Array(N * N);
+    const alb = new Float32Array(N * N * 3), h = new Float32Array(N * N), r = new Float32Array(N * N), rig = PTG.rig.has(job.id), met = rig ? new Float32Array(N * N) : null, lit = rig ? new Float32Array(N * N) : null;
     for (const [y0, d] of parts) {
+      if (rig) {
+        met.set(d.m, y0 * N);
+        lit.set(d.e, y0 * N);
+      }
       alb.set(d.alb, y0 * N * 3);
       h.set(d.h, y0 * N);
       r.set(d.r, y0 * N);
@@ -972,11 +978,11 @@ const MaterialManagerFX = {
     const k = hi > lo ? Math.min(1 / (hi - lo), 8) : 1;
     for (let i = 0; i < h.length; i++)
       h[i] = (h[i] - lo) * k;
-    const pm = { type: 'post', h, N, D: .05, nup: false };
+    const pm = { type: 'post', h, N, D: PTG.rig.depth(job.id), nup: false };
     if (main)
       await new Promise(r2 => setTimeout(r2, 0));
     const post = main ? this.ptgLocal(pm) : await this.ptgCall(this.wk.list[0], pm);
-    return { alb, r, occ: post.occ, nrm: post.nrm, mips: post.mips, threads, h };
+    return { alb, r, occ: PTG.rig.shade(job.id, post.occ), nrm: post.nrm, mips: post.mips, threads, h, met, lit };
   },
   async bake(job) {
     const t0 = performance.now(), F = this.F || {};
@@ -1005,8 +1011,9 @@ const MaterialManagerFX = {
         threads = M.threads;
         /* 11, 13: the bytes for the GPU and the cone map, on the worker when there is one */
         K = await this.finish(job.res, M, main, !!F.cone);
+        K.rig = M.met ? 1 : 0;
         if (sk)
-          MM_STORE.put(sk, { a: K.a, n: K.n, mips: K.mips, cone: K.cone, coneM: K.coneM, coneK: K.coneK, coneS: K.coneS, avg: K.avg }, job.res * job.res * 11);
+          MM_STORE.put(sk, { a: K.a, n: K.n, o: K.rig ? K.o : undefined, mips: K.mips, cone: K.cone, coneM: K.coneM, coneK: K.coneK, coneS: K.coneS, avg: K.avg }, job.res * job.res * 11);
       }
       /* 18: a big set goes to the GPU one texture a frame */
       const tx = F.slow && job.res >= 1024 ? await this.sendSlow(job.res, K) : this.sendNow(job.res, K);
@@ -1033,7 +1040,7 @@ const MaterialManagerFX = {
   },
   /* the library's arrays as textures, at once (the small pictures use this; a bake goes through finish and send in mm_fast.js, the same bytes) */
   upload(N, M) {
-    return this.sendNow(N, Object.assign(this.finL().fin({ N, alb: M.alb, r: M.r, occ: M.occ, nrm: M.nrm }), { mips: M.mips }));
+    return this.sendNow(N, Object.assign(this.finL().fin({ N, alb: M.alb, r: M.r, occ: M.occ, nrm: M.nrm, met: M.met, lit: M.lit }), { mips: M.mips }));
   },
   /* ---------- the read-out, the library browser, the shader list ---------- */
   css() {
@@ -1411,4 +1418,4 @@ const MaterialManagerFX = {
     };
   }
 };
-CREDITS[0][1].push(['Material Manager', 'A shape tool (sphere, torus, cube, pyramid, plane), a library of 860 known materials and one material shader (GGX reflection, clear coat, sheen, thin film, light under the surface, two-surface refraction with Beer–Lambert tint, 21 solid patterns), five lighting rooms prefiltered on the GPU, and the Parallax Texture Generator\u2019s tileable maps drawn with that tool\u2019s parallax occlusion mapping (occlusion and relief walks, self-shadow, puddles), laid without a seam. Written for FX Lab. Metal reflectances, indices of refraction and densities are typical published values; the split-sum environment approximation is after Karis (2013, 2014) and the cloth sheen after Estevez and Kulla (2017).', '', 'Material Manager']);
+CREDITS[0][1].push(['Material Manager', 'A shape tool (sphere, torus, cube, pyramid, plane), a library of 904 known materials and one material shader (GGX reflection, clear coat, sheen, thin film, light under the surface, two-surface refraction with Beer–Lambert tint, 21 solid patterns), five lighting rooms prefiltered on the GPU, and the Parallax Texture Generator\u2019s tileable maps drawn with that tool\u2019s parallax occlusion mapping (occlusion and relief walks, self-shadow, puddles), laid without a seam. Written for FX Lab. Metal reflectances, indices of refraction and densities are typical published values; the split-sum environment approximation is after Karis (2013, 2014) and the cloth sheen after Estevez and Kulla (2017).', '', 'Material Manager']);

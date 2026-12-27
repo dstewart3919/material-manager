@@ -273,7 +273,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec2 uv=gl_FragCoord.xy/uN, tx=uM/u
     if (!G.port) {
       G.port = {};
       G.out = [];
-      PTG_MAKE(G.port, m => G.out.push(m));
+      PTG_ALL.make(G.port, m => G.out.push(m));
     }
     G.out.length = 0;
     G.port.onmessage({ data: msg });
@@ -286,7 +286,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec2 uv=gl_FragCoord.xy/uN, tx=uM/u
     if (G.wk || G.noWorker || typeof Worker === 'undefined')
       return G.wk;
     try {
-      const url = URL.createObjectURL(new Blob([`(${PTG_MAKE.toString()})(self,(m,t)=>postMessage(m,t||[]));`], { type: 'text/javascript' })), W = G.wk = { list: [], waits: new Map(), id: 0 };
+      const url = URL.createObjectURL(new Blob([PTG_ALL.src()], { type: 'text/javascript' })), W = G.wk = { list: [], waits: new Map(), id: 0 };
       const n = Math.max(1, Math.min(4, ((typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 2) - 1));
       for (let i = 0; i < n; i++) {
         const w = new Worker(url);
@@ -319,6 +319,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec2 uv=gl_FragCoord.xy/uN, tx=uM/u
     W.list[i % W.list.length].postMessage(msg);
   });
   const ptgMaps = async (id, P, seed, N) => {
+    const lib = typeof PTG !== 'undefined' ? PTG : G.lib || (G.lib = PTG_ALL.make({}, () => { }));
     const run = async (W) => {
       const k = Math.min(W ? W.list.length : 4, Math.ceil(N / 64)), step = Math.ceil(N / k), parts = [], jobs = [];
       for (let y0 = 0; y0 < N; y0 += step)
@@ -330,8 +331,12 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec2 uv=gl_FragCoord.xy/uN, tx=uM/u
           await new Promise(r => setTimeout(r, 0));
           parts.push(local({ ...j, id: 0 }));
         }
-      const alb = new Float32Array(N * N * 3), h = new Float32Array(N * N), r = new Float32Array(N * N);
+      const alb = new Float32Array(N * N * 3), h = new Float32Array(N * N), r = new Float32Array(N * N), met = parts[0].m ? new Float32Array(N * N) : null, lit = met && new Float32Array(N * N);
       parts.forEach((d, i) => {
+        if (met) {
+          met.set(d.m, jobs[i].y0 * N);
+          lit.set(d.e, jobs[i].y0 * N);
+        }
         alb.set(d.alb, jobs[i].y0 * N * 3);
         h.set(d.h, jobs[i].y0 * N);
         r.set(d.r, jobs[i].y0 * N);
@@ -344,8 +349,8 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec2 uv=gl_FragCoord.xy/uN, tx=uM/u
       const s = hi > lo ? Math.min(1 / (hi - lo), 8) : 1;
       for (let i = 0; i < h.length; i++)
         h[i] = (h[i] - lo) * s;
-      const pm = { type: 'post', h, N, D: .05, nup: false }, post = W ? await call(W, 0, pm) : local({ ...pm, id: 0 });
-      return { alb, r, h, occ: post.occ, nrm: post.nrm };
+      const pm = { type: 'post', h, N, D: lib.rig.depth(id), nup: false }, post = W ? await call(W, 0, pm) : local({ ...pm, id: 0 });
+      return { alb, r, h, occ: lib.rig.shade(id, post.occ), nrm: post.nrm, met, lit };
     };
     const W = pool();
     try {
@@ -437,7 +442,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec2 uv=gl_FragCoord.xy/uN, tx=uM/u
     let M = null, src;
     const sd = (J.seed * 13 + own1(J.m0.id)) % 97;
     if (J.ptg) {
-      const lib = typeof PTG !== 'undefined' ? PTG : G.lib || (G.lib = PTG_MAKE({}, () => { }));
+      const lib = typeof PTG !== 'undefined' ? PTG : G.lib || (G.lib = PTG_ALL.make({}, () => { }));
       M = await ptgMaps(J.ptg, { ...lib.defaults(J.ptg), ...(m.ptgP || {}) }, J.seed, N);
     }
     const back = o.gl ? keep(gl) : null, K = kit(gl);
@@ -458,12 +463,12 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec2 uv=gl_FragCoord.xy/uN, tx=uM/u
             c[q + k] = M.nrm[i * st + k];
           }
           const r = (M.alb[i * 3] * ti[0]) ** 2.2, bl = (M.alb[i * 3 + 2] * ti[2]) ** 2.2, t = Math.max(0, Math.min(1, (r - bl * 2 - .03) / .12));
-          a[q + 3] = m.glow > 0 && m.emitMask ? b8(t * t * (3 - 2 * t)) : 255;
+          a[q + 3] = m.glow > 0 && m.emitMask ? b8(M.lit ? M.lit[i] : t * t * (3 - 2 * t)) : 255;
           const h = Math.round(Math.max(0, Math.min(1, M.h[i])) * 65535);
           b[q] = h >> 8;
           b[q + 1] = h & 255;
           b[q + 2] = b8(M.r[i]);
-          b[q + 3] = met;
+          b[q + 3] = M.met ? b8(M.met[i]) : met;
           c[q + 3] = b8(1 - Math.min(1, M.occ[i] * 2.2));
         }
         src = [texOf(gl, N, a), texOf(gl, N, b), texOf(gl, N, c)];

@@ -19,7 +19,7 @@ vm.createContext(ctx);
 vm.runInContext(rd('engine/assets/pe_matlib_shared.js') + '\nthis.L=PE_MATLIB;', ctx);
 const src = rd('new_effects65.js'), i = src.indexOf('const PTG_MAKE=function(self,postMessage){'), j = src.indexOf('\n', src.indexOf('const PTG=PTG_MAKE(', i));
 /* the library is driven the way the Material Manager drives it: through its message port, so each texture gets its own settings */
-vm.runInContext(src.slice(i, j) + '\nthis.PTG=PTG; this.port={}; this.out=[]; PTG_MAKE(this.port,m=>this.out.push(m));', ctx);
+vm.runInContext(src.slice(i, j) + '\n' + rd('engine/assets/pe_ptg_rig_shared.js') + '\nthis.PTG=PTG; this.port={}; this.out=[]; PTG_ALL.make(this.port,m=>this.out.push(m));', ctx);
 /* rows y0..y1 of a texture's maps: colour as brightness, height, roughness */
 const band = (id, P, y0, y1) => {
   ctx.out.length = 0;

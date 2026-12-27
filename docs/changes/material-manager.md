@@ -351,3 +351,12 @@ Asked for by the building app. New files: `engine/assets/pe_matbake_shared.js` (
 Checked: 1,470 bakes (all 860, the insides, 574 damaged), no seams; a caller's WebGL state comes back; pack against live bakes; the panel by touch at phone size, on the page and in the full app; the old view identical to v221 in 7 views; engine log "errors recorded: 0".
 Also fixed: `tools/pe_manifest.py` ignored `@after` when the named file was itself new, so in the full app (not the standalone page) the speed file loaded before the finish and tools files. `mm_library_doc.cjs` works again.
 Not tested: a real phone; the building app itself.
+
+## v223: 44 materials for the Rig & Motion Lab, as files and in the library (27 Dec 2026)
+
+- **New textures** for the Parallax Texture Generator in `engine/assets/pe_ptg_rig_shared.js` (38 generators, 44 materials for the 30 items asked for). They join through one new line in the generator (`PTG.more`, also in `tools/mkptg.py`); the generator's own textures are unchanged.
+- **Library 860 -> 904**, new group "Rig and hull detail". Repeats were looked for first: none. Near ones kept apart: Gunmetal (no texture), Gun barrel (phosphate), Hydraulic hose (braided), car radiator, sci-fi panel.
+- **Metal and glow maps:** these textures carry their own metal and glow for each texel, in the viewer (`uTOrh.b` and `.a`), the baker, MatKit and the 3D-model export. Their bumps and shade use the true depth; all other textures as before.
+- **Files:** `rig-textures/` in the material-manager repo. 1024 px for all, 2048 for 20, two trim sheets, one manifest.
+- **Changed look, a fix:** the sphere, cylinder, vase and cloth showed textures mirrored (writing read backwards). They are now the right way round, so a picture with a direction is flipped from before.
+- **Checked:** 524 files, no seams (the raw tiles; lossy WebP moves an edge by about one level of 255), green up in all, the four hull tiles meet each other, 20 strips repeat. 1,514 bakes at 128 px without a seam. Before the mirror fix 11 of 12 old views were identical to v222 pixel by pixel (lava moves by itself and differs from itself as much). Phone, tools, flow and full-app tests pass, engine "errors recorded: 0". Not tested: a real phone, a graphics chip, the Rig & Motion Lab itself.

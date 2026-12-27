@@ -1,0 +1,450 @@
+{
+ "sheet": "machine_trim",
+ "title": "Machine detail (group B)",
+ "size": [
+  2048,
+  2048
+ ],
+ "files": {
+  "color": "trims/machine_trim_color.webp",
+  "detail": "trims/machine_trim_detail.webp",
+  "normal": "trims/machine_trim_normal.webp",
+  "height": "trims/machine_trim_height.webp",
+  "roughness": "trims/machine_trim_roughness.webp",
+  "metallic": "trims/machine_trim_metallic.webp",
+  "ao": "trims/machine_trim_ao.webp",
+  "mask": "trims/machine_trim_mask.webp"
+ },
+ "strips": [
+  {
+   "name": "bolt_rows_hex",
+   "ids": [
+    "mech.hex_bolts"
+   ],
+   "item": 8,
+   "pixels": {
+    "x": 0,
+    "y": 8,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.00390625,
+    "v1": 0.06640625
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.93359375,
+    "v1": 0.99609375
+   },
+   "realSizeCm": {
+    "width": 48.0,
+    "height": 3.0
+   },
+   "repeatsAcross": 4,
+   "parallaxDepthMm": 9,
+   "bleedPixels": 8,
+   "tint": "#5c6166"
+  },
+  {
+   "name": "bolt_rows_socket",
+   "ids": [
+    "mech.socket_screws"
+   ],
+   "item": 8,
+   "pixels": {
+    "x": 0,
+    "y": 152,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.07421875,
+    "v1": 0.13671875
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.86328125,
+    "v1": 0.92578125
+   },
+   "realSizeCm": {
+    "width": 48.0,
+    "height": 3.0
+   },
+   "repeatsAcross": 4,
+   "parallaxDepthMm": 10,
+   "bleedPixels": 8,
+   "tint": "#5c6166"
+  },
+  {
+   "name": "bolt_rows_flush",
+   "ids": [
+    "mech.flush_screws"
+   ],
+   "item": 8,
+   "pixels": {
+    "x": 0,
+    "y": 296,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.14453125,
+    "v1": 0.20703125
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.79296875,
+    "v1": 0.85546875
+   },
+   "realSizeCm": {
+    "width": 48.0,
+    "height": 3.0
+   },
+   "repeatsAcross": 4,
+   "parallaxDepthMm": 3,
+   "bleedPixels": 8,
+   "tint": "#5c6166"
+  },
+  {
+   "name": "vent_slats",
+   "ids": [
+    "mech.vent_slats"
+   ],
+   "item": 9,
+   "pixels": {
+    "x": 0,
+    "y": 440,
+    "width": 2048,
+    "height": 160
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.21484375,
+    "v1": 0.29296875
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.70703125,
+    "v1": 0.78515625
+   },
+   "realSizeCm": {
+    "width": 96.0,
+    "height": 8.0
+   },
+   "repeatsAcross": 6,
+   "parallaxDepthMm": 16,
+   "bleedPixels": 8,
+   "tint": "#4c5257"
+  },
+  {
+   "name": "vent_louvres",
+   "ids": [
+    "mech.louvres"
+   ],
+   "item": 9,
+   "pixels": {
+    "x": 0,
+    "y": 616,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.30078125,
+    "v1": 0.36328125
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.63671875,
+    "v1": 0.69921875
+   },
+   "realSizeCm": {
+    "width": 64.0,
+    "height": 4.0
+   },
+   "repeatsAcross": 4,
+   "parallaxDepthMm": 11,
+   "bleedPixels": 8,
+   "tint": "#6b6e69"
+  },
+  {
+   "name": "shroud_holes_round",
+   "ids": [
+    "mech.shroud_round"
+   ],
+   "item": 10,
+   "pixels": {
+    "x": 0,
+    "y": 760,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.37109375,
+    "v1": 0.43359375
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.56640625,
+    "v1": 0.62890625
+   },
+   "realSizeCm": {
+    "width": 48.0,
+    "height": 3.0
+   },
+   "repeatsAcross": 8,
+   "parallaxDepthMm": 3.5,
+   "bleedPixels": 8,
+   "tint": "#33363b"
+  },
+  {
+   "name": "shroud_holes_slotted",
+   "ids": [
+    "mech.shroud_slots"
+   ],
+   "item": 10,
+   "pixels": {
+    "x": 0,
+    "y": 904,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.44140625,
+    "v1": 0.50390625
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.49609375,
+    "v1": 0.55859375
+   },
+   "realSizeCm": {
+    "width": 48.0,
+    "height": 3.2
+   },
+   "repeatsAcross": 5,
+   "parallaxDepthMm": 4,
+   "bleedPixels": 8,
+   "tint": "#33363b"
+  },
+  {
+   "name": "cooling_fins",
+   "ids": [
+    "mech.cooling_fins"
+   ],
+   "item": 11,
+   "pixels": {
+    "x": 0,
+    "y": 1048,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.51171875,
+    "v1": 0.57421875
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.42578125,
+    "v1": 0.48828125
+   },
+   "realSizeCm": {
+    "width": 48.0,
+    "height": 3.0
+   },
+   "repeatsAcross": 8,
+   "parallaxDepthMm": 12,
+   "bleedPixels": 8,
+   "tint": "#707378"
+  },
+  {
+   "name": "accessory_rail",
+   "ids": [
+    "mech.rail"
+   ],
+   "item": 12,
+   "pixels": {
+    "x": 0,
+    "y": 1192,
+    "width": 2048,
+    "height": 160
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.58203125,
+    "v1": 0.66015625
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.33984375,
+    "v1": 0.41796875
+   },
+   "realSizeCm": {
+    "width": 36.0,
+    "height": 3.0
+   },
+   "repeatsAcross": 6,
+   "parallaxDepthMm": 5,
+   "bleedPixels": 8,
+   "tint": "#242526"
+  },
+  {
+   "name": "hose_braided",
+   "ids": [
+    "mech.braided_hose"
+   ],
+   "item": 13,
+   "pixels": {
+    "x": 0,
+    "y": 1368,
+    "width": 2048,
+    "height": 96
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.66796875,
+    "v1": 0.71484375
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.28515625,
+    "v1": 0.33203125
+   },
+   "realSizeCm": {
+    "width": 33.6,
+    "height": 1.6
+   },
+   "repeatsAcross": 7,
+   "parallaxDepthMm": 7,
+   "bleedPixels": 8,
+   "tint": "#999ca1"
+  },
+  {
+   "name": "cable_bundle",
+   "ids": [
+    "mech.cable_bundle"
+   ],
+   "item": 13,
+   "pixels": {
+    "x": 0,
+    "y": 1480,
+    "width": 2048,
+    "height": 192
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.72265625,
+    "v1": 0.81640625
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.18359375,
+    "v1": 0.27734375
+   },
+   "realSizeCm": {
+    "width": 66.0,
+    "height": 6.0
+   },
+   "repeatsAcross": 11,
+   "parallaxDepthMm": 11,
+   "bleedPixels": 8,
+   "tint": "#121213"
+  },
+  {
+   "name": "bellows_joint",
+   "ids": [
+    "mech.bellows"
+   ],
+   "item": 14,
+   "pixels": {
+    "x": 0,
+    "y": 1688,
+    "width": 2048,
+    "height": 64
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.82421875,
+    "v1": 0.85546875
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.14453125,
+    "v1": 0.17578125
+   },
+   "realSizeCm": {
+    "width": 64.0,
+    "height": 2.0
+   },
+   "repeatsAcross": 8,
+   "parallaxDepthMm": 9,
+   "bleedPixels": 8,
+   "tint": "#1a1a1b"
+  },
+  {
+   "name": "panel_lines_hatches",
+   "ids": [
+    "mech.panel_hatches"
+   ],
+   "item": 15,
+   "pixels": {
+    "x": 0,
+    "y": 1768,
+    "width": 2048,
+    "height": 256
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.86328125,
+    "v1": 0.98828125
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.01171875,
+    "v1": 0.13671875
+   },
+   "realSizeCm": {
+    "width": 960.0,
+    "height": 120.0
+   },
+   "repeatsAcross": 8,
+   "parallaxDepthMm": 12,
+   "bleedPixels": 8,
+   "tint": "#8c9194"
+  }
+ ],
+ "note": "Every strip runs the full width and repeats left to right without a seam. Do not repeat a strip up and down; bleedPixels of its own content lie above and below it. uvFromTop is for glTF and three.js with flipY off, uvFromBottom for flipY on."
+}

@@ -1,0 +1,22 @@
+diff --git a/src/new_effects65.js b/src/new_effects65.js
+index b5dad1d..fd10fe6 100644
+--- a/src/new_effects65.js
++++ b/src/new_effects65.js
+@@ -1959,5 +1959,6 @@ self.onmessage = e => {
+ };
+ 
+ ;return { GROUPS, META, defaults(id){ const p=META.find(m=>m.id===id), o={}; if(!p) return o; for(const a of p.p||[]) o[a[0]]=a[5]; for(const a of p.sel||[]) o[a[0]]=a[2][0][0]; return o; },
++  more(f){ const T={def,REG,META,ss,cl,mix,hash,rng,vn,fbm}; f(T,self,postMessage); if(T.rig) this.rig=T.rig; return this; },
+   gen(id,N,seed){ Y0=0; Y1=N; return run(id,N,this.defaults(id),seed); }, post(h,N,D){ return { occ:occlusion(h,N), nrm:normals(h,N,D) }; } }; };
+ const PTG=PTG_MAKE({},function(){});   /* v187: the library is a named function, so its source can be shipped to a worker thread (ground texture layers: engine/core/pe_bg_jobs.js) */
+diff --git a/src/tools/mkptg.py b/src/tools/mkptg.py
+index c42e963..4b50087 100644
+--- a/src/tools/mkptg.py
++++ b/src/tools/mkptg.py
+@@ -7,5 +7,6 @@ lib = src[i:j]
+ out = ('/* Parallax Texture Generator material library (github.com/dstewart3919/dstewart3919.github.io/tree/main/parallax-texture-generator) — its worker script, unchanged, run on the main thread by tools/mkptg.py */\n'
+        'const PTG_MAKE=function(self,postMessage){' + lib + '\n'
+        ';return { GROUPS, META, defaults(id){ const p=META.find(m=>m.id===id), o={}; if(!p) return o; for(const a of p.p||[]) o[a[0]]=a[5]; for(const a of p.sel||[]) o[a[0]]=a[2][0][0]; return o; },\n'
++       '  more(f){ const T={def,REG,META,ss,cl,mix,hash,rng,vn,fbm}; f(T,self,postMessage); if(T.rig) this.rig=T.rig; return this; },\n'
+        '  gen(id,N,seed){ Y0=0; Y1=N; return run(id,N,this.defaults(id),seed); }, post(h,N,D){ return { occ:occlusion(h,N), nrm:normals(h,N,D) }; } }; };\nconst PTG=PTG_MAKE({},function(){});\n')
+ open(sys.argv[2], 'w', encoding='utf8').write(out); print('bytes', len(out))

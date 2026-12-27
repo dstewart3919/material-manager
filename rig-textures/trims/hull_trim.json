@@ -1,0 +1,260 @@
+{
+ "sheet": "hull_trim",
+ "title": "Ship hull detail (group C)",
+ "size": [
+  2048,
+  2048
+ ],
+ "files": {
+  "color": "trims/hull_trim_color.webp",
+  "detail": "trims/hull_trim_detail.webp",
+  "normal": "trims/hull_trim_normal.webp",
+  "height": "trims/hull_trim_height.webp",
+  "roughness": "trims/hull_trim_roughness.webp",
+  "metallic": "trims/hull_trim_metallic.webp",
+  "ao": "trims/hull_trim_ao.webp",
+  "mask": "trims/hull_trim_mask.webp",
+  "glow": "trims/hull_trim_glow.webp"
+ },
+ "strips": [
+  {
+   "name": "hull_machinery_abcd",
+   "ids": [
+    "ship.machinery_a",
+    "ship.machinery_b",
+    "ship.machinery_c",
+    "ship.machinery_d"
+   ],
+   "item": 16,
+   "pixels": {
+    "x": 0,
+    "y": 16,
+    "width": 2048,
+    "height": 512
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.0078125,
+    "v1": 0.2578125
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.7421875,
+    "v1": 0.9921875
+   },
+   "realSizeCm": {
+    "width": 1600.0,
+    "height": 400.0
+   },
+   "repeatsAcross": 1,
+   "parallaxDepthMm": 260,
+   "bleedPixels": 16,
+   "tint": "#6b7075"
+  },
+  {
+   "name": "windows_sparse",
+   "ids": [
+    "ship.windows_low"
+   ],
+   "item": 17,
+   "pixels": {
+    "x": 0,
+    "y": 560,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.2734375,
+    "v1": 0.3359375
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.6640625,
+    "v1": 0.7265625
+   },
+   "realSizeCm": {
+    "width": 12000.0,
+    "height": 800.0
+   },
+   "repeatsAcross": 5,
+   "parallaxDepthMm": 220,
+   "bleedPixels": 16,
+   "tint": "#666b73"
+  },
+  {
+   "name": "windows_medium",
+   "ids": [
+    "ship.windows_mid"
+   ],
+   "item": 17,
+   "pixels": {
+    "x": 0,
+    "y": 720,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.3515625,
+    "v1": 0.4140625
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.5859375,
+    "v1": 0.6484375
+   },
+   "realSizeCm": {
+    "width": 9600.0,
+    "height": 600.0
+   },
+   "repeatsAcross": 4,
+   "parallaxDepthMm": 220,
+   "bleedPixels": 16,
+   "tint": "#666b73"
+  },
+  {
+   "name": "windows_dense",
+   "ids": [
+    "ship.windows_high"
+   ],
+   "item": 17,
+   "pixels": {
+    "x": 0,
+    "y": 880,
+    "width": 2048,
+    "height": 128
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.4296875,
+    "v1": 0.4921875
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.5078125,
+    "v1": 0.5703125
+   },
+   "realSizeCm": {
+    "width": 9600.0,
+    "height": 600.0
+   },
+   "repeatsAcross": 4,
+   "parallaxDepthMm": 220,
+   "bleedPixels": 16,
+   "tint": "#666b73"
+  },
+  {
+   "name": "armour_plate_layers",
+   "ids": [
+    "ship.armour_layers"
+   ],
+   "item": 18,
+   "pixels": {
+    "x": 0,
+    "y": 1040,
+    "width": 2048,
+    "height": 256
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.5078125,
+    "v1": 0.6328125
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.3671875,
+    "v1": 0.4921875
+   },
+   "realSizeCm": {
+    "width": 3200.0,
+    "height": 400.0
+   },
+   "repeatsAcross": 4,
+   "parallaxDepthMm": 160,
+   "bleedPixels": 16,
+   "tint": "#787d80"
+  },
+  {
+   "name": "pipe_conduit_runs",
+   "ids": [
+    "ship.pipe_runs"
+   ],
+   "item": 19,
+   "pixels": {
+    "x": 0,
+    "y": 1328,
+    "width": 2048,
+    "height": 384
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.6484375,
+    "v1": 0.8359375
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.1640625,
+    "v1": 0.3515625
+   },
+   "realSizeCm": {
+    "width": 1000.0,
+    "height": 200.0
+   },
+   "repeatsAcross": 5,
+   "parallaxDepthMm": 170,
+   "bleedPixels": 16,
+   "tint": "#737575"
+  },
+  {
+   "name": "hangar_trim",
+   "ids": [
+    "ship.hangar_trim"
+   ],
+   "item": 20,
+   "pixels": {
+    "x": 0,
+    "y": 1744,
+    "width": 2048,
+    "height": 256
+   },
+   "uvFromTop": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.8515625,
+    "v1": 0.9765625
+   },
+   "uvFromBottom": {
+    "u0": 0,
+    "u1": 1,
+    "v0": 0.0234375,
+    "v1": 0.1484375
+   },
+   "realSizeCm": {
+    "width": 2400.0,
+    "height": 300.0
+   },
+   "repeatsAcross": 4,
+   "parallaxDepthMm": 240,
+   "bleedPixels": 16,
+   "tint": "#80858a"
+  }
+ ],
+ "note": "Every strip runs the full width and repeats left to right without a seam. Do not repeat a strip up and down; bleedPixels of its own content lie above and below it. uvFromTop is for glTF and three.js with flipY off, uvFromBottom for flipY on.",
+ "glow": {
+  "color": "#ffffff",
+  "multiplyBy": "colour map"
+ }
+}

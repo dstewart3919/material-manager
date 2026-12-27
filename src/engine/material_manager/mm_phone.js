@@ -302,7 +302,7 @@ const MM_LS = {
       const md = document.getElementById('mmLib'), bar = md.querySelector('.mmg'), inp = document.createElement('input');
       inp.type = 'search';
       inp.id = 'mmFind';
-      inp.placeholder = 'Search 860 materials';
+      inp.placeholder = 'Search 904 materials';
       inp.setAttribute('aria-label', 'Search the materials');
       inp.autocomplete = 'off';
       inp.value = this.libQ || '';

@@ -1,6 +1,6 @@
 /* =====================================================================
-   Predator Engine · assets · the material library (assets/pe_matlib_shared.js): PE_MATLIB. v221.  @after engine/assets/pe_material_mgr.js
-   Eight hundred and sixty known materials. The first hundred are in order of how common they are; 101 to 300 and then 301 to 860 are by family (roads and paving, walls and
+   Predator Engine · assets · the material library (assets/pe_matlib_shared.js): PE_MATLIB. v223.  @after engine/assets/pe_material_mgr.js
+   Nine hundred and four known materials. The first hundred are in order of how common they are; 101 to 300 and then 301 to 904 are by family (roads and paving, walls and
    roofs, metals, stone, wood and so on), the more common of each first. Every texture of the Parallax Texture Generator has a material here.
    For each: what it looks like (colour, metal or not, roughness, how it bends and tints light,
    clear coat, cloth sheen, light under the surface, glow, a surface pattern) and what it is like to touch and hit (density, friction, bounce, hit sound class).
@@ -28,7 +28,7 @@
    ===================================================================== */
 const PE_MATLIB = (() => {
   const G = { M: 'Metal', S: 'Stone and masonry', W: 'Wood', P: 'Plastic and rubber', C: 'Glass and gems', L: 'Liquid, ice and snow', F: 'Fabric and leather', N: 'Ground and plants', O: 'Organic', X: 'Paint and special', R: 'Roads and paving',
-    B: 'Walls and roofs', I: 'Interior finishes', A: 'Skin and creatures', V: 'Vehicles and armour', K: 'Spacecraft' };
+    B: 'Walls and roofs', I: 'Interior finishes', A: 'Skin and creatures', V: 'Vehicles and armour', K: 'Spacecraft', T: 'Rig and hull detail' };
   const defaults = { metal: 0, rough: .5, ior: 1.5, spec: 1, coat: 0, coatRough: .06, sheen: 0, sheenColor: '#ffffff', sss: 0, sssColor: '#ffffff', trans: 0, absorb: '#ffffff', depth: 1, disp: 0, thin: 0,
     emit: '#000000', glow: 0, emitMask: 0, aniso: 0, film: 0, filmNm: 380, pattern: 'none', scale: 1, amount: .5, variant: 0, bump: .5, color2: '#808080', rough2: -1, metal2: -1, ptg: '', ptgP: null, ptgIso: 0, ptgAuto: 1, ptgMetal: -1, ptgTint: 0, ptgPuddle: 0,
     density: 1000, friction: .5, bounce: .3, frictionRule: 'average', bounceRule: 'average', hit: 'concrete' };
@@ -959,6 +959,52 @@ const PE_MATLIB = (() => {
   M('train.coal_wagon', 'Coal wagon (rust and black dust)', 'V', '#7c4226', { rough: .95, pattern: 'patches', color2: '#141212', rough2: 1, amount: .5, scale: 1.1, bump: .5, ...steel });
   M('boat.sail', 'Racing sail (carbon and film)', 'V', '#2b2b2e', { rough: .3, sss: .4, sssColor: '#fff4d8', pattern: 'mesh', color2: '#dedac8', amount: 0, scale: .7, bump: .15, ...cloth });
   M('boat.kayak', 'Kayak plastic (red and yellow swirl)', 'V', '#e8a010', { rough: .42, pattern: 'spots', variant: 2, color2: '#c8201c', amount: .3, scale: .6, bump: .03, ...plas });
+  /* ---- 861 to 904: the Rig & Motion Lab's list, wraps, machine detail, hulls, organic, blades and finishes; textures in pe_ptg_rig_shared.js (27 Dec 2026) ---- */
+  const gm = { density: 7850, friction: .45, bounce: .35, hit: 'metal' }, flsh = { density: 1100, friction: .5, bounce: .2, hit: 'flesh' }, rig = (id, name, color, ptg, ptgP, o) => M(id, name, 'T', color, { pattern: 'none', ptg, ptgP, ...o });
+  rig('wrap.wire_gold', 'Wire wrap (twisted gold)', '#d49e3d', 'rigwire', { metal: 'gold' }, { metal: 1, rough: .3, ...gm, density: 19300 });
+  rig('wrap.wire_steel', 'Wire wrap (twisted steel)', '#a8abb0', 'rigwire', { metal: 'steel' }, { metal: 1, rough: .3, ...gm });
+  rig('wrap.leather_strip', 'Leather strip wrap (spiral)', '#5c331c', 'rigstrip', null, { rough: .62, density: 860, friction: .7, bounce: .15, hit: 'cloth' });
+  rig('wrap.cord_diamond', 'Flat cord wrap (diamond gaps)', '#171a24', 'rigcord', null, { rough: .85, density: 900, friction: .75, bounce: .1, hit: 'cloth' });
+  rig('wrap.paracord', 'Paracord wrap', '#4a4f30', 'rigpara', null, { rough: .82, density: 1000, friction: .7, bounce: .1, hit: 'cloth' });
+  rig('grip.stippled', 'Grip, stippled polymer', '#161617', 'rigstipple', null, { rough: .75, ptgIso: 1, density: 1140, friction: .75, bounce: .3, hit: 'plastic' });
+  rig('grip.checkered', 'Grip, checkered wood', '#5c3017', 'rigchecker', null, { rough: .5, density: 650, friction: .7, bounce: .3, hit: 'wood' });
+  rig('grip.ribbed', 'Grip, ribbed rubber', '#131314', 'rigrubber', null, { rough: .8, density: 1150, friction: 1, bounce: .6, hit: 'rubber' });
+  rig('mech.hex_bolts', 'Bolt rows (hex heads)', '#5c6166', 'righex', null, { rough: .5, ...gm });
+  rig('mech.socket_screws', 'Screw rows (socket heads)', '#5c6166', 'rigsocket', null, { rough: .5, ...gm });
+  rig('mech.flush_screws', 'Screw rows (flush, cross slot)', '#5c6166', 'rigflush', null, { rough: .5, ...gm });
+  rig('mech.vent_slats', 'Vent slats', '#4c5257', 'rigslats', null, { rough: .5, ...gm });
+  rig('mech.louvres', 'Pressed louvres', '#6b6e69', 'riglouvre', null, { rough: .5, ...gm });
+  rig('mech.shroud_round', 'Barrel shroud (round holes)', '#33363b', 'righoles', null, { metal: .9, rough: .4, ...gm });
+  rig('mech.shroud_slots', 'Barrel shroud (slots)', '#33363b', 'rigslots', null, { metal: .9, rough: .4, ...gm });
+  rig('mech.cooling_fins', 'Cooling fins (machined)', '#707378', 'rigfins', null, { metal: .95, rough: .4, ...gm, density: 2700 });
+  rig('mech.rail', 'Accessory rail (cross slots)', '#242526', 'rigrail', null, { metal: .75, rough: .5, ...gm, density: 2750 });
+  rig('mech.braided_hose', 'Hoses in steel braid', '#999ca1', 'rigbraid', null, { metal: 1, rough: .35, density: 3000, friction: .5, bounce: .3, hit: 'metal' });
+  rig('mech.cable_bundle', 'Cable bundle (strapped)', '#121213', 'rigcables', null, { rough: .45, density: 1900, friction: .6, bounce: .3, hit: 'rubber' });
+  rig('mech.bellows', 'Bellows joint (rubber)', '#1a1a1b', 'rigbellows', null, { rough: .6, density: 1200, friction: .9, bounce: .6, hit: 'rubber' });
+  rig('mech.panel_hatches', 'Panel lines with access hatches', '#8c9194', 'righatch', null, { rough: .5, ...gm, density: 2750 });
+  rig('ship.machinery_a', 'Dense hull machinery A', '#6b7075', 'rigmachine', { part: 'a' }, { metal: .35, rough: .5, ...gm });
+  rig('ship.machinery_b', 'Dense hull machinery B', '#6b7075', 'rigmachine', { part: 'b' }, { metal: .35, rough: .5, ...gm });
+  rig('ship.machinery_c', 'Dense hull machinery C', '#6b7075', 'rigmachine', { part: 'c' }, { metal: .35, rough: .5, ...gm });
+  rig('ship.machinery_d', 'Dense hull machinery D', '#6b7075', 'rigmachine', { part: 'd' }, { metal: .35, rough: .5, ...gm });
+  rig('ship.windows_low', 'Lit window rows (sparse)', '#666b73', 'rigwindows', { decks: 6, lit: .5 }, { metal: .25, rough: .5, emit: '#ffffff', glow: 2, emitMask: 2, ...gm });
+  rig('ship.windows_mid', 'Lit window rows (medium)', '#666b73', 'rigwindows', { decks: 12, lit: .62 }, { metal: .25, rough: .5, emit: '#ffffff', glow: 2, emitMask: 2, ...gm });
+  rig('ship.windows_high', 'Lit window rows (dense)', '#666b73', 'rigwindows', { decks: 24, lit: .72 }, { metal: .25, rough: .5, emit: '#ffffff', glow: 2, emitMask: 2, ...gm });
+  rig('ship.armour_layers', 'Hull armour, layered with seams', '#787d80', 'rigarmour', null, { metal: .3, rough: .5, ...gm });
+  rig('ship.pipe_runs', 'Pipe and conduit runs', '#737575', 'rigpipes', null, { metal: .35, rough: .5, ...gm });
+  rig('ship.hangar_trim', 'Hangar and docking-bay trim', '#80858a', 'righangar', null, { metal: .25, rough: .5, emit: '#ffffff', glow: 2, emitMask: 2, ...gm });
+  rig('alien.carapace', 'Carapace, overlapping plates', '#33261a', 'rigcarapace', null, { rough: .4, coat: .25, coatRough: .25, ...flsh, density: 1300 });
+  rig('alien.sinew', 'Sinew and tendon (ribbed)', '#9e4d40', 'rigsinew', null, { rough: .35, sss: .3, sssColor: '#d86a50', ...flsh });
+  rig('alien.vein_flesh', 'Wet flesh with glowing veins', '#6b1f21', 'rigflesh', null, { rough: .2, coat: .4, coatRough: .1, sss: .25, sssColor: '#c83020', emit: '#ffc890', glow: 2.6, emitMask: 2, ...flsh });
+  rig('alien.bone_cracked', 'Bone, porous and cracked', '#ccbd9c', 'rigbone', null, { rough: .6, sss: .25, sssColor: '#f0dcb0', density: 1900, friction: .5, bounce: .25, hit: 'stone' });
+  rig('alien.spines', 'Rows of small spines', '#3d2e29', 'rigspines', null, { rough: .4, ...flsh });
+  rig('alien.suckers', 'Rows of suckers', '#75333d', 'rigsuckers', null, { rough: .3, coat: .3, coatRough: .15, sss: .3, sssColor: '#e07060', ...flsh, friction: 1 });
+  rig('blade.scrollwork', 'Engraved scrollwork (steel)', '#b3b0a8', 'rigscroll', null, { metal: 1, rough: .3, ...gm });
+  rig('blade.sign_band', 'Sign band (glowing, invented marks)', '#4d4f57', 'rigrunes', null, { metal: .95, rough: .4, emit: '#59d9ff', glow: 3, emitMask: 2, ...gm });
+  rig('blade.fuller', 'Blade with fuller and ground edge', '#b8babf', 'rigblade', null, { metal: 1, rough: .25, ...gm });
+  rig('finish.blued', 'Gun finish, polished blue', '#131726', 'rigblued', null, { metal: 1, rough: .28, ...gm });
+  rig('finish.phosphate', 'Gun finish, phosphate grey', '#454745', 'rigphos', null, { metal: .6, rough: .75, ptgIso: 1, ...gm });
+  rig('finish.ceramic', 'Gun finish, ceramic coat (tan)', '#6e5e45', 'rigceramic', null, { rough: .6, ptgIso: 1, ...gm });
+  rig('finish.edge_wear', 'Edge wear over dark paint', '#1f2124', 'rigwear', null, { rough: .5, ptgIso: 1, ...gm });
   const byId = new Map(list.map((m, i) => [m.id, i]));
   const byName = new Map(list.map((m, i) => [m.name.toLowerCase(), i]));
   const lin = h => {

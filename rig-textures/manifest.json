@@ -1,0 +1,1707 @@
+{
+ "name": "Rig & Motion Lab textures",
+ "version": 1,
+ "made": "Parallax Texture Generator, fx-lab Material Manager",
+ "count": 44,
+ "conventions": {
+  "normal": "glTF / OpenGL, green up",
+  "color": "sRGB, includes the tint",
+  "detail": "sRGB, no tint: colour = detail / 0.8 x mix(1, tint, mask.r), worked out in linear light",
+  "height": "white is high; parallaxDepthMm is from black to white",
+  "roughness": "linear",
+  "metallic": "linear",
+  "ao": "linear, white is open",
+  "mask": "linear: r where the tint applies, g raised edges, b hollows",
+  "glow": "linear, how strongly it shines; times the colour named under glow",
+  "firstRow": "top of the picture"
+ },
+ "materials": [
+  {
+   "id": "wrap.wire_gold",
+   "name": "Wire wrap (twisted gold)",
+   "item": 1,
+   "itemName": "Twisted wire wrap",
+   "group": "A",
+   "files": {
+    "color": "textures/wire_wrap_gold/wire_wrap_gold_color.webp",
+    "detail": "textures/wire_wrap_gold/wire_wrap_gold_detail.webp",
+    "normal": "textures/wire_wrap_gold/wire_wrap_gold_normal.webp",
+    "height": "textures/wire_wrap_gold/wire_wrap_gold_height.webp",
+    "roughness": "textures/wire_wrap_gold/wire_wrap_gold_roughness.webp",
+    "metallic": "textures/wire_wrap_gold/wire_wrap_gold_metallic.webp",
+    "ao": "textures/wire_wrap_gold/wire_wrap_gold_ao.webp",
+    "mask": "textures/wire_wrap_gold/wire_wrap_gold_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    2.4,
+    2.4
+   ],
+   "parallaxDepthMm": 1.2,
+   "roughness": [
+    0.25,
+    0.6
+   ],
+   "metallic": [
+    0.48,
+    1
+   ],
+   "tint": "#d49e3d",
+   "seamless": true
+  },
+  {
+   "id": "wrap.wire_steel",
+   "name": "Wire wrap (twisted steel)",
+   "item": 1,
+   "itemName": "Twisted wire wrap",
+   "group": "A",
+   "files": {
+    "color": "textures/wire_wrap_steel/wire_wrap_steel_color.webp",
+    "detail": "textures/wire_wrap_steel/wire_wrap_steel_detail.webp",
+    "normal": "textures/wire_wrap_steel/wire_wrap_steel_normal.webp",
+    "height": "textures/wire_wrap_steel/wire_wrap_steel_height.webp",
+    "roughness": "textures/wire_wrap_steel/wire_wrap_steel_roughness.webp",
+    "metallic": "textures/wire_wrap_steel/wire_wrap_steel_metallic.webp",
+    "ao": "textures/wire_wrap_steel/wire_wrap_steel_ao.webp",
+    "mask": "textures/wire_wrap_steel/wire_wrap_steel_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    2.4,
+    2.4
+   ],
+   "parallaxDepthMm": 1.2,
+   "roughness": [
+    0.25,
+    0.6
+   ],
+   "metallic": [
+    0.48,
+    1
+   ],
+   "tint": "#a8abb0",
+   "seamless": true
+  },
+  {
+   "id": "wrap.leather_strip",
+   "name": "Leather strip wrap (spiral)",
+   "item": 2,
+   "itemName": "Leather strip spiral wrap",
+   "group": "A",
+   "files": {
+    "color": "textures/leather_strip_wrap/leather_strip_wrap_color.webp",
+    "detail": "textures/leather_strip_wrap/leather_strip_wrap_detail.webp",
+    "normal": "textures/leather_strip_wrap/leather_strip_wrap_normal.webp",
+    "height": "textures/leather_strip_wrap/leather_strip_wrap_height.webp",
+    "roughness": "textures/leather_strip_wrap/leather_strip_wrap_roughness.webp",
+    "metallic": "textures/leather_strip_wrap/leather_strip_wrap_metallic.webp",
+    "ao": "textures/leather_strip_wrap/leather_strip_wrap_ao.webp",
+    "mask": "textures/leather_strip_wrap/leather_strip_wrap_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/leather_strip_wrap/leather_strip_wrap_color.webp",
+    "detail": "textures-2k/leather_strip_wrap/leather_strip_wrap_detail.webp",
+    "normal": "textures-2k/leather_strip_wrap/leather_strip_wrap_normal.webp",
+    "height": "textures-2k/leather_strip_wrap/leather_strip_wrap_height.webp",
+    "roughness": "textures-2k/leather_strip_wrap/leather_strip_wrap_roughness.webp",
+    "metallic": "textures-2k/leather_strip_wrap/leather_strip_wrap_metallic.webp",
+    "ao": "textures-2k/leather_strip_wrap/leather_strip_wrap_ao.webp",
+    "mask": "textures/leather_strip_wrap/leather_strip_wrap_mask.webp"
+   },
+   "tileSizeCm": [
+    6.0,
+    6.0
+   ],
+   "parallaxDepthMm": 1.8,
+   "roughness": [
+    0.51,
+    0.88
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#5c331c",
+   "seamless": true
+  },
+  {
+   "id": "wrap.cord_diamond",
+   "name": "Flat cord wrap (diamond gaps)",
+   "item": 3,
+   "itemName": "Flat cord wrap with diamond gaps",
+   "group": "A",
+   "files": {
+    "color": "textures/cord_wrap_diamond/cord_wrap_diamond_color.webp",
+    "detail": "textures/cord_wrap_diamond/cord_wrap_diamond_detail.webp",
+    "normal": "textures/cord_wrap_diamond/cord_wrap_diamond_normal.webp",
+    "height": "textures/cord_wrap_diamond/cord_wrap_diamond_height.webp",
+    "roughness": "textures/cord_wrap_diamond/cord_wrap_diamond_roughness.webp",
+    "metallic": "textures/cord_wrap_diamond/cord_wrap_diamond_metallic.webp",
+    "ao": "textures/cord_wrap_diamond/cord_wrap_diamond_ao.webp",
+    "mask": "textures/cord_wrap_diamond/cord_wrap_diamond_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/cord_wrap_diamond/cord_wrap_diamond_color.webp",
+    "detail": "textures-2k/cord_wrap_diamond/cord_wrap_diamond_detail.webp",
+    "normal": "textures-2k/cord_wrap_diamond/cord_wrap_diamond_normal.webp",
+    "height": "textures-2k/cord_wrap_diamond/cord_wrap_diamond_height.webp",
+    "roughness": "textures-2k/cord_wrap_diamond/cord_wrap_diamond_roughness.webp",
+    "metallic": "textures-2k/cord_wrap_diamond/cord_wrap_diamond_metallic.webp",
+    "ao": "textures-2k/cord_wrap_diamond/cord_wrap_diamond_ao.webp",
+    "mask": "textures/cord_wrap_diamond/cord_wrap_diamond_mask.webp"
+   },
+   "tileSizeCm": [
+    4.5,
+    4.5
+   ],
+   "parallaxDepthMm": 2.6,
+   "roughness": [
+    0.5,
+    0.86
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#171a24",
+   "seamless": true
+  },
+  {
+   "id": "wrap.paracord",
+   "name": "Paracord wrap",
+   "item": 4,
+   "itemName": "Paracord wrap",
+   "group": "A",
+   "files": {
+    "color": "textures/paracord_wrap/paracord_wrap_color.webp",
+    "detail": "textures/paracord_wrap/paracord_wrap_detail.webp",
+    "normal": "textures/paracord_wrap/paracord_wrap_normal.webp",
+    "height": "textures/paracord_wrap/paracord_wrap_height.webp",
+    "roughness": "textures/paracord_wrap/paracord_wrap_roughness.webp",
+    "metallic": "textures/paracord_wrap/paracord_wrap_metallic.webp",
+    "ao": "textures/paracord_wrap/paracord_wrap_ao.webp",
+    "mask": "textures/paracord_wrap/paracord_wrap_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    3.2,
+    3.2
+   ],
+   "parallaxDepthMm": 2,
+   "roughness": [
+    0.82,
+    0.82
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#4a4f30",
+   "seamless": true
+  },
+  {
+   "id": "grip.stippled",
+   "name": "Grip, stippled polymer",
+   "item": 5,
+   "itemName": "Stippled polymer grip",
+   "group": "A",
+   "files": {
+    "color": "textures/grip_stippled/grip_stippled_color.webp",
+    "detail": "textures/grip_stippled/grip_stippled_detail.webp",
+    "normal": "textures/grip_stippled/grip_stippled_normal.webp",
+    "height": "textures/grip_stippled/grip_stippled_height.webp",
+    "roughness": "textures/grip_stippled/grip_stippled_roughness.webp",
+    "metallic": "textures/grip_stippled/grip_stippled_metallic.webp",
+    "ao": "textures/grip_stippled/grip_stippled_ao.webp",
+    "mask": "textures/grip_stippled/grip_stippled_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    3.0,
+    3.0
+   ],
+   "parallaxDepthMm": 0.8,
+   "roughness": [
+    0.61,
+    0.84
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#161617",
+   "seamless": true
+  },
+  {
+   "id": "grip.checkered",
+   "name": "Grip, checkered wood",
+   "item": 6,
+   "itemName": "Checkered wood grip",
+   "group": "A",
+   "files": {
+    "color": "textures/grip_checkered_wood/grip_checkered_wood_color.webp",
+    "detail": "textures/grip_checkered_wood/grip_checkered_wood_detail.webp",
+    "normal": "textures/grip_checkered_wood/grip_checkered_wood_normal.webp",
+    "height": "textures/grip_checkered_wood/grip_checkered_wood_height.webp",
+    "roughness": "textures/grip_checkered_wood/grip_checkered_wood_roughness.webp",
+    "metallic": "textures/grip_checkered_wood/grip_checkered_wood_metallic.webp",
+    "ao": "textures/grip_checkered_wood/grip_checkered_wood_ao.webp",
+    "mask": "textures/grip_checkered_wood/grip_checkered_wood_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    3.0,
+    3.0
+   ],
+   "parallaxDepthMm": 0.9,
+   "roughness": [
+    0.46,
+    0.8
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#5c3017",
+   "seamless": true
+  },
+  {
+   "id": "grip.ribbed",
+   "name": "Grip, ribbed rubber",
+   "item": 7,
+   "itemName": "Ribbed rubber grip",
+   "group": "A",
+   "files": {
+    "color": "textures/grip_ribbed_rubber/grip_ribbed_rubber_color.webp",
+    "detail": "textures/grip_ribbed_rubber/grip_ribbed_rubber_detail.webp",
+    "normal": "textures/grip_ribbed_rubber/grip_ribbed_rubber_normal.webp",
+    "height": "textures/grip_ribbed_rubber/grip_ribbed_rubber_height.webp",
+    "roughness": "textures/grip_ribbed_rubber/grip_ribbed_rubber_roughness.webp",
+    "metallic": "textures/grip_ribbed_rubber/grip_ribbed_rubber_metallic.webp",
+    "ao": "textures/grip_ribbed_rubber/grip_ribbed_rubber_ao.webp",
+    "mask": "textures/grip_ribbed_rubber/grip_ribbed_rubber_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    4.0,
+    4.0
+   ],
+   "parallaxDepthMm": 2.2,
+   "roughness": [
+    0.68,
+    0.92
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#131314",
+   "seamless": true
+  },
+  {
+   "id": "mech.hex_bolts",
+   "name": "Bolt rows (hex heads)",
+   "item": 8,
+   "itemName": "Bolt and screw rows",
+   "group": "B",
+   "files": {
+    "color": "textures/bolt_rows_hex/bolt_rows_hex_color.webp",
+    "detail": "textures/bolt_rows_hex/bolt_rows_hex_detail.webp",
+    "normal": "textures/bolt_rows_hex/bolt_rows_hex_normal.webp",
+    "height": "textures/bolt_rows_hex/bolt_rows_hex_height.webp",
+    "roughness": "textures/bolt_rows_hex/bolt_rows_hex_roughness.webp",
+    "metallic": "textures/bolt_rows_hex/bolt_rows_hex_metallic.webp",
+    "ao": "textures/bolt_rows_hex/bolt_rows_hex_ao.webp",
+    "mask": "textures/bolt_rows_hex/bolt_rows_hex_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    12.0,
+    12.0
+   ],
+   "parallaxDepthMm": 9,
+   "roughness": [
+    0.32,
+    0.76
+   ],
+   "metallic": [
+    0.12,
+    1
+   ],
+   "tint": "#5c6166",
+   "seamless": true
+  },
+  {
+   "id": "mech.socket_screws",
+   "name": "Screw rows (socket heads)",
+   "item": 8,
+   "itemName": "Bolt and screw rows",
+   "group": "B",
+   "files": {
+    "color": "textures/bolt_rows_socket/bolt_rows_socket_color.webp",
+    "detail": "textures/bolt_rows_socket/bolt_rows_socket_detail.webp",
+    "normal": "textures/bolt_rows_socket/bolt_rows_socket_normal.webp",
+    "height": "textures/bolt_rows_socket/bolt_rows_socket_height.webp",
+    "roughness": "textures/bolt_rows_socket/bolt_rows_socket_roughness.webp",
+    "metallic": "textures/bolt_rows_socket/bolt_rows_socket_metallic.webp",
+    "ao": "textures/bolt_rows_socket/bolt_rows_socket_ao.webp",
+    "mask": "textures/bolt_rows_socket/bolt_rows_socket_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    12.0,
+    12.0
+   ],
+   "parallaxDepthMm": 10,
+   "roughness": [
+    0.36,
+    0.76
+   ],
+   "metallic": [
+    0.12,
+    1
+   ],
+   "tint": "#5c6166",
+   "seamless": true
+  },
+  {
+   "id": "mech.flush_screws",
+   "name": "Screw rows (flush, cross slot)",
+   "item": 8,
+   "itemName": "Bolt and screw rows",
+   "group": "B",
+   "files": {
+    "color": "textures/bolt_rows_flush/bolt_rows_flush_color.webp",
+    "detail": "textures/bolt_rows_flush/bolt_rows_flush_detail.webp",
+    "normal": "textures/bolt_rows_flush/bolt_rows_flush_normal.webp",
+    "height": "textures/bolt_rows_flush/bolt_rows_flush_height.webp",
+    "roughness": "textures/bolt_rows_flush/bolt_rows_flush_roughness.webp",
+    "metallic": "textures/bolt_rows_flush/bolt_rows_flush_metallic.webp",
+    "ao": "textures/bolt_rows_flush/bolt_rows_flush_ao.webp",
+    "mask": "textures/bolt_rows_flush/bolt_rows_flush_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    12.0,
+    12.0
+   ],
+   "parallaxDepthMm": 3,
+   "roughness": [
+    0.34,
+    0.76
+   ],
+   "metallic": [
+    0.12,
+    1
+   ],
+   "tint": "#5c6166",
+   "seamless": true
+  },
+  {
+   "id": "mech.vent_slats",
+   "name": "Vent slats",
+   "item": 9,
+   "itemName": "Vent slats and louvres",
+   "group": "B",
+   "files": {
+    "color": "textures/vent_slats/vent_slats_color.webp",
+    "detail": "textures/vent_slats/vent_slats_detail.webp",
+    "normal": "textures/vent_slats/vent_slats_normal.webp",
+    "height": "textures/vent_slats/vent_slats_height.webp",
+    "roughness": "textures/vent_slats/vent_slats_roughness.webp",
+    "metallic": "textures/vent_slats/vent_slats_metallic.webp",
+    "ao": "textures/vent_slats/vent_slats_ao.webp",
+    "mask": "textures/vent_slats/vent_slats_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    16.0,
+    16.0
+   ],
+   "parallaxDepthMm": 16,
+   "roughness": [
+    0.38,
+    0.95
+   ],
+   "metallic": [
+    0,
+    0.84
+   ],
+   "tint": "#4c5257",
+   "seamless": true
+  },
+  {
+   "id": "mech.louvres",
+   "name": "Pressed louvres",
+   "item": 9,
+   "itemName": "Vent slats and louvres",
+   "group": "B",
+   "files": {
+    "color": "textures/vent_louvres/vent_louvres_color.webp",
+    "detail": "textures/vent_louvres/vent_louvres_detail.webp",
+    "normal": "textures/vent_louvres/vent_louvres_normal.webp",
+    "height": "textures/vent_louvres/vent_louvres_height.webp",
+    "roughness": "textures/vent_louvres/vent_louvres_roughness.webp",
+    "metallic": "textures/vent_louvres/vent_louvres_metallic.webp",
+    "ao": "textures/vent_louvres/vent_louvres_ao.webp",
+    "mask": "textures/vent_louvres/vent_louvres_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    16.0,
+    16.0
+   ],
+   "parallaxDepthMm": 11,
+   "roughness": [
+    0.35,
+    0.95
+   ],
+   "metallic": [
+    0,
+    0.87
+   ],
+   "tint": "#6b6e69",
+   "seamless": true
+  },
+  {
+   "id": "mech.shroud_round",
+   "name": "Barrel shroud (round holes)",
+   "item": 10,
+   "itemName": "Barrel-shroud holes",
+   "group": "B",
+   "files": {
+    "color": "textures/shroud_holes_round/shroud_holes_round_color.webp",
+    "detail": "textures/shroud_holes_round/shroud_holes_round_detail.webp",
+    "normal": "textures/shroud_holes_round/shroud_holes_round_normal.webp",
+    "height": "textures/shroud_holes_round/shroud_holes_round_height.webp",
+    "roughness": "textures/shroud_holes_round/shroud_holes_round_roughness.webp",
+    "metallic": "textures/shroud_holes_round/shroud_holes_round_metallic.webp",
+    "ao": "textures/shroud_holes_round/shroud_holes_round_ao.webp",
+    "mask": "textures/shroud_holes_round/shroud_holes_round_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    6.0,
+    6.0
+   ],
+   "parallaxDepthMm": 3.5,
+   "roughness": [
+    0.32,
+    0.5
+   ],
+   "metallic": [
+    0.6,
+    0.97
+   ],
+   "tint": "#33363b",
+   "seamless": true
+  },
+  {
+   "id": "mech.shroud_slots",
+   "name": "Barrel shroud (slots)",
+   "item": 10,
+   "itemName": "Barrel-shroud holes",
+   "group": "B",
+   "files": {
+    "color": "textures/shroud_holes_slotted/shroud_holes_slotted_color.webp",
+    "detail": "textures/shroud_holes_slotted/shroud_holes_slotted_detail.webp",
+    "normal": "textures/shroud_holes_slotted/shroud_holes_slotted_normal.webp",
+    "height": "textures/shroud_holes_slotted/shroud_holes_slotted_height.webp",
+    "roughness": "textures/shroud_holes_slotted/shroud_holes_slotted_roughness.webp",
+    "metallic": "textures/shroud_holes_slotted/shroud_holes_slotted_metallic.webp",
+    "ao": "textures/shroud_holes_slotted/shroud_holes_slotted_ao.webp",
+    "mask": "textures/shroud_holes_slotted/shroud_holes_slotted_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    9.6,
+    9.6
+   ],
+   "parallaxDepthMm": 4,
+   "roughness": [
+    0.32,
+    0.5
+   ],
+   "metallic": [
+    0.6,
+    0.97
+   ],
+   "tint": "#33363b",
+   "seamless": true
+  },
+  {
+   "id": "mech.cooling_fins",
+   "name": "Cooling fins (machined)",
+   "item": 11,
+   "itemName": "Cooling fins",
+   "group": "B",
+   "files": {
+    "color": "textures/cooling_fins/cooling_fins_color.webp",
+    "detail": "textures/cooling_fins/cooling_fins_detail.webp",
+    "normal": "textures/cooling_fins/cooling_fins_normal.webp",
+    "height": "textures/cooling_fins/cooling_fins_height.webp",
+    "roughness": "textures/cooling_fins/cooling_fins_roughness.webp",
+    "metallic": "textures/cooling_fins/cooling_fins_metallic.webp",
+    "ao": "textures/cooling_fins/cooling_fins_ao.webp",
+    "mask": "textures/cooling_fins/cooling_fins_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    6.0,
+    6.0
+   ],
+   "parallaxDepthMm": 12,
+   "roughness": [
+    0.37,
+    0.83
+   ],
+   "metallic": [
+    0.43,
+    0.97
+   ],
+   "tint": "#707378",
+   "seamless": true
+  },
+  {
+   "id": "mech.rail",
+   "name": "Accessory rail (cross slots)",
+   "item": 12,
+   "itemName": "Accessory rail slots",
+   "group": "B",
+   "files": {
+    "color": "textures/accessory_rail/accessory_rail_color.webp",
+    "detail": "textures/accessory_rail/accessory_rail_detail.webp",
+    "normal": "textures/accessory_rail/accessory_rail_normal.webp",
+    "height": "textures/accessory_rail/accessory_rail_height.webp",
+    "roughness": "textures/accessory_rail/accessory_rail_roughness.webp",
+    "metallic": "textures/accessory_rail/accessory_rail_metallic.webp",
+    "ao": "textures/accessory_rail/accessory_rail_ao.webp",
+    "mask": "textures/accessory_rail/accessory_rail_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    6.0,
+    6.0
+   ],
+   "parallaxDepthMm": 5,
+   "roughness": [
+    0.36,
+    0.75
+   ],
+   "metallic": [
+    0.42,
+    0.95
+   ],
+   "tint": "#242526",
+   "seamless": true
+  },
+  {
+   "id": "mech.braided_hose",
+   "name": "Hoses in steel braid",
+   "item": 13,
+   "itemName": "Braided hose and bundled cables",
+   "group": "B",
+   "files": {
+    "color": "textures/hose_braided/hose_braided_color.webp",
+    "detail": "textures/hose_braided/hose_braided_detail.webp",
+    "normal": "textures/hose_braided/hose_braided_normal.webp",
+    "height": "textures/hose_braided/hose_braided_height.webp",
+    "roughness": "textures/hose_braided/hose_braided_roughness.webp",
+    "metallic": "textures/hose_braided/hose_braided_metallic.webp",
+    "ao": "textures/hose_braided/hose_braided_ao.webp",
+    "mask": "textures/hose_braided/hose_braided_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    4.8,
+    4.8
+   ],
+   "parallaxDepthMm": 7,
+   "roughness": [
+    0.3,
+    0.96
+   ],
+   "metallic": [
+    0,
+    1
+   ],
+   "tint": "#999ca1",
+   "seamless": true
+  },
+  {
+   "id": "mech.cable_bundle",
+   "name": "Cable bundle (strapped)",
+   "item": 13,
+   "itemName": "Braided hose and bundled cables",
+   "group": "B",
+   "files": {
+    "color": "textures/cable_bundle/cable_bundle_color.webp",
+    "detail": "textures/cable_bundle/cable_bundle_detail.webp",
+    "normal": "textures/cable_bundle/cable_bundle_normal.webp",
+    "height": "textures/cable_bundle/cable_bundle_height.webp",
+    "roughness": "textures/cable_bundle/cable_bundle_roughness.webp",
+    "metallic": "textures/cable_bundle/cable_bundle_metallic.webp",
+    "ao": "textures/cable_bundle/cable_bundle_ao.webp",
+    "mask": "textures/cable_bundle/cable_bundle_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/cable_bundle/cable_bundle_color.webp",
+    "detail": "textures-2k/cable_bundle/cable_bundle_detail.webp",
+    "normal": "textures-2k/cable_bundle/cable_bundle_normal.webp",
+    "height": "textures-2k/cable_bundle/cable_bundle_height.webp",
+    "roughness": "textures-2k/cable_bundle/cable_bundle_roughness.webp",
+    "metallic": "textures-2k/cable_bundle/cable_bundle_metallic.webp",
+    "ao": "textures-2k/cable_bundle/cable_bundle_ao.webp",
+    "mask": "textures/cable_bundle/cable_bundle_mask.webp"
+   },
+   "tileSizeCm": [
+    6.0,
+    6.0
+   ],
+   "parallaxDepthMm": 11,
+   "roughness": [
+    0.42,
+    0.95
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#121213",
+   "seamless": true
+  },
+  {
+   "id": "mech.bellows",
+   "name": "Bellows joint (rubber)",
+   "item": 14,
+   "itemName": "Bellows joint",
+   "group": "B",
+   "files": {
+    "color": "textures/bellows_joint/bellows_joint_color.webp",
+    "detail": "textures/bellows_joint/bellows_joint_detail.webp",
+    "normal": "textures/bellows_joint/bellows_joint_normal.webp",
+    "height": "textures/bellows_joint/bellows_joint_height.webp",
+    "roughness": "textures/bellows_joint/bellows_joint_roughness.webp",
+    "metallic": "textures/bellows_joint/bellows_joint_metallic.webp",
+    "ao": "textures/bellows_joint/bellows_joint_ao.webp",
+    "mask": "textures/bellows_joint/bellows_joint_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    8.0,
+    8.0
+   ],
+   "parallaxDepthMm": 9,
+   "roughness": [
+    0.49,
+    0.81
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#1a1a1b",
+   "seamless": true
+  },
+  {
+   "id": "mech.panel_hatches",
+   "name": "Panel lines with access hatches",
+   "item": 15,
+   "itemName": "Panel lines with hatches",
+   "group": "B",
+   "files": {
+    "color": "textures/panel_lines_hatches/panel_lines_hatches_color.webp",
+    "detail": "textures/panel_lines_hatches/panel_lines_hatches_detail.webp",
+    "normal": "textures/panel_lines_hatches/panel_lines_hatches_normal.webp",
+    "height": "textures/panel_lines_hatches/panel_lines_hatches_height.webp",
+    "roughness": "textures/panel_lines_hatches/panel_lines_hatches_roughness.webp",
+    "metallic": "textures/panel_lines_hatches/panel_lines_hatches_metallic.webp",
+    "ao": "textures/panel_lines_hatches/panel_lines_hatches_ao.webp",
+    "mask": "textures/panel_lines_hatches/panel_lines_hatches_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/panel_lines_hatches/panel_lines_hatches_color.webp",
+    "detail": "textures-2k/panel_lines_hatches/panel_lines_hatches_detail.webp",
+    "normal": "textures-2k/panel_lines_hatches/panel_lines_hatches_normal.webp",
+    "height": "textures-2k/panel_lines_hatches/panel_lines_hatches_height.webp",
+    "roughness": "textures-2k/panel_lines_hatches/panel_lines_hatches_roughness.webp",
+    "metallic": "textures-2k/panel_lines_hatches/panel_lines_hatches_metallic.webp",
+    "ao": "textures-2k/panel_lines_hatches/panel_lines_hatches_ao.webp",
+    "mask": "textures/panel_lines_hatches/panel_lines_hatches_mask.webp"
+   },
+   "tileSizeCm": [
+    120.0,
+    120.0
+   ],
+   "parallaxDepthMm": 12,
+   "roughness": [
+    0.36,
+    0.79
+   ],
+   "metallic": [
+    0.06,
+    0.91
+   ],
+   "tint": "#8c9194",
+   "seamless": true,
+   "normalMadeForDepthMm": 36
+  },
+  {
+   "id": "ship.machinery_a",
+   "name": "Dense hull machinery A",
+   "item": 16,
+   "itemName": "Dense hull machinery",
+   "group": "C",
+   "files": {
+    "color": "textures/hull_machinery_a/hull_machinery_a_color.webp",
+    "detail": "textures/hull_machinery_a/hull_machinery_a_detail.webp",
+    "normal": "textures/hull_machinery_a/hull_machinery_a_normal.webp",
+    "height": "textures/hull_machinery_a/hull_machinery_a_height.webp",
+    "roughness": "textures/hull_machinery_a/hull_machinery_a_roughness.webp",
+    "metallic": "textures/hull_machinery_a/hull_machinery_a_metallic.webp",
+    "ao": "textures/hull_machinery_a/hull_machinery_a_ao.webp",
+    "mask": "textures/hull_machinery_a/hull_machinery_a_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/hull_machinery_a/hull_machinery_a_color.webp",
+    "detail": "textures-2k/hull_machinery_a/hull_machinery_a_detail.webp",
+    "normal": "textures-2k/hull_machinery_a/hull_machinery_a_normal.webp",
+    "height": "textures-2k/hull_machinery_a/hull_machinery_a_height.webp",
+    "roughness": "textures-2k/hull_machinery_a/hull_machinery_a_roughness.webp",
+    "metallic": "textures-2k/hull_machinery_a/hull_machinery_a_metallic.webp",
+    "ao": "textures-2k/hull_machinery_a/hull_machinery_a_ao.webp",
+    "mask": "textures/hull_machinery_a/hull_machinery_a_mask.webp"
+   },
+   "tileSizeCm": [
+    400.0,
+    400.0
+   ],
+   "parallaxDepthMm": 260,
+   "roughness": [
+    0.37,
+    0.72
+   ],
+   "metallic": [
+    0.21,
+    0.81
+   ],
+   "tint": "#6b7075",
+   "seamless": true
+  },
+  {
+   "id": "ship.machinery_b",
+   "name": "Dense hull machinery B",
+   "item": 16,
+   "itemName": "Dense hull machinery",
+   "group": "C",
+   "files": {
+    "color": "textures/hull_machinery_b/hull_machinery_b_color.webp",
+    "detail": "textures/hull_machinery_b/hull_machinery_b_detail.webp",
+    "normal": "textures/hull_machinery_b/hull_machinery_b_normal.webp",
+    "height": "textures/hull_machinery_b/hull_machinery_b_height.webp",
+    "roughness": "textures/hull_machinery_b/hull_machinery_b_roughness.webp",
+    "metallic": "textures/hull_machinery_b/hull_machinery_b_metallic.webp",
+    "ao": "textures/hull_machinery_b/hull_machinery_b_ao.webp",
+    "mask": "textures/hull_machinery_b/hull_machinery_b_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/hull_machinery_b/hull_machinery_b_color.webp",
+    "detail": "textures-2k/hull_machinery_b/hull_machinery_b_detail.webp",
+    "normal": "textures-2k/hull_machinery_b/hull_machinery_b_normal.webp",
+    "height": "textures-2k/hull_machinery_b/hull_machinery_b_height.webp",
+    "roughness": "textures-2k/hull_machinery_b/hull_machinery_b_roughness.webp",
+    "metallic": "textures-2k/hull_machinery_b/hull_machinery_b_metallic.webp",
+    "ao": "textures-2k/hull_machinery_b/hull_machinery_b_ao.webp",
+    "mask": "textures/hull_machinery_b/hull_machinery_b_mask.webp"
+   },
+   "tileSizeCm": [
+    400.0,
+    400.0
+   ],
+   "parallaxDepthMm": 260,
+   "roughness": [
+    0.37,
+    0.72
+   ],
+   "metallic": [
+    0.21,
+    0.81
+   ],
+   "tint": "#6b7075",
+   "seamless": true
+  },
+  {
+   "id": "ship.machinery_c",
+   "name": "Dense hull machinery C",
+   "item": 16,
+   "itemName": "Dense hull machinery",
+   "group": "C",
+   "files": {
+    "color": "textures/hull_machinery_c/hull_machinery_c_color.webp",
+    "detail": "textures/hull_machinery_c/hull_machinery_c_detail.webp",
+    "normal": "textures/hull_machinery_c/hull_machinery_c_normal.webp",
+    "height": "textures/hull_machinery_c/hull_machinery_c_height.webp",
+    "roughness": "textures/hull_machinery_c/hull_machinery_c_roughness.webp",
+    "metallic": "textures/hull_machinery_c/hull_machinery_c_metallic.webp",
+    "ao": "textures/hull_machinery_c/hull_machinery_c_ao.webp",
+    "mask": "textures/hull_machinery_c/hull_machinery_c_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/hull_machinery_c/hull_machinery_c_color.webp",
+    "detail": "textures-2k/hull_machinery_c/hull_machinery_c_detail.webp",
+    "normal": "textures-2k/hull_machinery_c/hull_machinery_c_normal.webp",
+    "height": "textures-2k/hull_machinery_c/hull_machinery_c_height.webp",
+    "roughness": "textures-2k/hull_machinery_c/hull_machinery_c_roughness.webp",
+    "metallic": "textures-2k/hull_machinery_c/hull_machinery_c_metallic.webp",
+    "ao": "textures-2k/hull_machinery_c/hull_machinery_c_ao.webp",
+    "mask": "textures/hull_machinery_c/hull_machinery_c_mask.webp"
+   },
+   "tileSizeCm": [
+    400.0,
+    400.0
+   ],
+   "parallaxDepthMm": 260,
+   "roughness": [
+    0.37,
+    0.72
+   ],
+   "metallic": [
+    0.21,
+    0.81
+   ],
+   "tint": "#6b7075",
+   "seamless": true
+  },
+  {
+   "id": "ship.machinery_d",
+   "name": "Dense hull machinery D",
+   "item": 16,
+   "itemName": "Dense hull machinery",
+   "group": "C",
+   "files": {
+    "color": "textures/hull_machinery_d/hull_machinery_d_color.webp",
+    "detail": "textures/hull_machinery_d/hull_machinery_d_detail.webp",
+    "normal": "textures/hull_machinery_d/hull_machinery_d_normal.webp",
+    "height": "textures/hull_machinery_d/hull_machinery_d_height.webp",
+    "roughness": "textures/hull_machinery_d/hull_machinery_d_roughness.webp",
+    "metallic": "textures/hull_machinery_d/hull_machinery_d_metallic.webp",
+    "ao": "textures/hull_machinery_d/hull_machinery_d_ao.webp",
+    "mask": "textures/hull_machinery_d/hull_machinery_d_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/hull_machinery_d/hull_machinery_d_color.webp",
+    "detail": "textures-2k/hull_machinery_d/hull_machinery_d_detail.webp",
+    "normal": "textures-2k/hull_machinery_d/hull_machinery_d_normal.webp",
+    "height": "textures-2k/hull_machinery_d/hull_machinery_d_height.webp",
+    "roughness": "textures-2k/hull_machinery_d/hull_machinery_d_roughness.webp",
+    "metallic": "textures-2k/hull_machinery_d/hull_machinery_d_metallic.webp",
+    "ao": "textures-2k/hull_machinery_d/hull_machinery_d_ao.webp",
+    "mask": "textures/hull_machinery_d/hull_machinery_d_mask.webp"
+   },
+   "tileSizeCm": [
+    400.0,
+    400.0
+   ],
+   "parallaxDepthMm": 260,
+   "roughness": [
+    0.37,
+    0.72
+   ],
+   "metallic": [
+    0.21,
+    0.81
+   ],
+   "tint": "#6b7075",
+   "seamless": true
+  },
+  {
+   "id": "ship.windows_low",
+   "name": "Lit window rows (sparse)",
+   "item": 17,
+   "itemName": "Lit window rows",
+   "group": "C",
+   "files": {
+    "color": "textures/windows_sparse/windows_sparse_color.webp",
+    "detail": "textures/windows_sparse/windows_sparse_detail.webp",
+    "normal": "textures/windows_sparse/windows_sparse_normal.webp",
+    "height": "textures/windows_sparse/windows_sparse_height.webp",
+    "roughness": "textures/windows_sparse/windows_sparse_roughness.webp",
+    "metallic": "textures/windows_sparse/windows_sparse_metallic.webp",
+    "ao": "textures/windows_sparse/windows_sparse_ao.webp",
+    "mask": "textures/windows_sparse/windows_sparse_mask.webp",
+    "glow": "textures/windows_sparse/windows_sparse_glow.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/windows_sparse/windows_sparse_color.webp",
+    "detail": "textures-2k/windows_sparse/windows_sparse_detail.webp",
+    "normal": "textures-2k/windows_sparse/windows_sparse_normal.webp",
+    "height": "textures-2k/windows_sparse/windows_sparse_height.webp",
+    "roughness": "textures-2k/windows_sparse/windows_sparse_roughness.webp",
+    "metallic": "textures-2k/windows_sparse/windows_sparse_metallic.webp",
+    "ao": "textures-2k/windows_sparse/windows_sparse_ao.webp",
+    "mask": "textures/windows_sparse/windows_sparse_mask.webp",
+    "glow": "textures-2k/windows_sparse/windows_sparse_glow.webp"
+   },
+   "tileSizeCm": [
+    2400.0,
+    2400.0
+   ],
+   "parallaxDepthMm": 220,
+   "roughness": [
+    0.12,
+    0.84
+   ],
+   "metallic": [
+    0,
+    0.25
+   ],
+   "tint": "#666b73",
+   "seamless": true,
+   "normalMadeForDepthMm": 720,
+   "glow": {
+    "color": "#ffffff",
+    "multiplyBy": "colour map"
+   }
+  },
+  {
+   "id": "ship.windows_mid",
+   "name": "Lit window rows (medium)",
+   "item": 17,
+   "itemName": "Lit window rows",
+   "group": "C",
+   "files": {
+    "color": "textures/windows_medium/windows_medium_color.webp",
+    "detail": "textures/windows_medium/windows_medium_detail.webp",
+    "normal": "textures/windows_medium/windows_medium_normal.webp",
+    "height": "textures/windows_medium/windows_medium_height.webp",
+    "roughness": "textures/windows_medium/windows_medium_roughness.webp",
+    "metallic": "textures/windows_medium/windows_medium_metallic.webp",
+    "ao": "textures/windows_medium/windows_medium_ao.webp",
+    "mask": "textures/windows_medium/windows_medium_mask.webp",
+    "glow": "textures/windows_medium/windows_medium_glow.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/windows_medium/windows_medium_color.webp",
+    "detail": "textures-2k/windows_medium/windows_medium_detail.webp",
+    "normal": "textures-2k/windows_medium/windows_medium_normal.webp",
+    "height": "textures-2k/windows_medium/windows_medium_height.webp",
+    "roughness": "textures-2k/windows_medium/windows_medium_roughness.webp",
+    "metallic": "textures-2k/windows_medium/windows_medium_metallic.webp",
+    "ao": "textures-2k/windows_medium/windows_medium_ao.webp",
+    "mask": "textures/windows_medium/windows_medium_mask.webp",
+    "glow": "textures-2k/windows_medium/windows_medium_glow.webp"
+   },
+   "tileSizeCm": [
+    2400.0,
+    2400.0
+   ],
+   "parallaxDepthMm": 220,
+   "roughness": [
+    0.12,
+    0.84
+   ],
+   "metallic": [
+    0,
+    0.25
+   ],
+   "tint": "#666b73",
+   "seamless": true,
+   "normalMadeForDepthMm": 720,
+   "glow": {
+    "color": "#ffffff",
+    "multiplyBy": "colour map"
+   }
+  },
+  {
+   "id": "ship.windows_high",
+   "name": "Lit window rows (dense)",
+   "item": 17,
+   "itemName": "Lit window rows",
+   "group": "C",
+   "files": {
+    "color": "textures/windows_dense/windows_dense_color.webp",
+    "detail": "textures/windows_dense/windows_dense_detail.webp",
+    "normal": "textures/windows_dense/windows_dense_normal.webp",
+    "height": "textures/windows_dense/windows_dense_height.webp",
+    "roughness": "textures/windows_dense/windows_dense_roughness.webp",
+    "metallic": "textures/windows_dense/windows_dense_metallic.webp",
+    "ao": "textures/windows_dense/windows_dense_ao.webp",
+    "mask": "textures/windows_dense/windows_dense_mask.webp",
+    "glow": "textures/windows_dense/windows_dense_glow.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/windows_dense/windows_dense_color.webp",
+    "detail": "textures-2k/windows_dense/windows_dense_detail.webp",
+    "normal": "textures-2k/windows_dense/windows_dense_normal.webp",
+    "height": "textures-2k/windows_dense/windows_dense_height.webp",
+    "roughness": "textures-2k/windows_dense/windows_dense_roughness.webp",
+    "metallic": "textures-2k/windows_dense/windows_dense_metallic.webp",
+    "ao": "textures-2k/windows_dense/windows_dense_ao.webp",
+    "mask": "textures/windows_dense/windows_dense_mask.webp",
+    "glow": "textures-2k/windows_dense/windows_dense_glow.webp"
+   },
+   "tileSizeCm": [
+    2400.0,
+    2400.0
+   ],
+   "parallaxDepthMm": 220,
+   "roughness": [
+    0.12,
+    0.84
+   ],
+   "metallic": [
+    0,
+    0.25
+   ],
+   "tint": "#666b73",
+   "seamless": true,
+   "normalMadeForDepthMm": 720,
+   "glow": {
+    "color": "#ffffff",
+    "multiplyBy": "colour map"
+   }
+  },
+  {
+   "id": "ship.armour_layers",
+   "name": "Hull armour, layered with seams",
+   "item": 18,
+   "itemName": "Armour plate layers",
+   "group": "C",
+   "files": {
+    "color": "textures/armour_plate_layers/armour_plate_layers_color.webp",
+    "detail": "textures/armour_plate_layers/armour_plate_layers_detail.webp",
+    "normal": "textures/armour_plate_layers/armour_plate_layers_normal.webp",
+    "height": "textures/armour_plate_layers/armour_plate_layers_height.webp",
+    "roughness": "textures/armour_plate_layers/armour_plate_layers_roughness.webp",
+    "metallic": "textures/armour_plate_layers/armour_plate_layers_metallic.webp",
+    "ao": "textures/armour_plate_layers/armour_plate_layers_ao.webp",
+    "mask": "textures/armour_plate_layers/armour_plate_layers_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/armour_plate_layers/armour_plate_layers_color.webp",
+    "detail": "textures-2k/armour_plate_layers/armour_plate_layers_detail.webp",
+    "normal": "textures-2k/armour_plate_layers/armour_plate_layers_normal.webp",
+    "height": "textures-2k/armour_plate_layers/armour_plate_layers_height.webp",
+    "roughness": "textures-2k/armour_plate_layers/armour_plate_layers_roughness.webp",
+    "metallic": "textures-2k/armour_plate_layers/armour_plate_layers_metallic.webp",
+    "ao": "textures-2k/armour_plate_layers/armour_plate_layers_ao.webp",
+    "mask": "textures/armour_plate_layers/armour_plate_layers_mask.webp"
+   },
+   "tileSizeCm": [
+    800.0,
+    800.0
+   ],
+   "parallaxDepthMm": 160,
+   "roughness": [
+    0.43,
+    0.79
+   ],
+   "metallic": [
+    0.14,
+    0.73
+   ],
+   "tint": "#787d80",
+   "seamless": true,
+   "normalMadeForDepthMm": 240
+  },
+  {
+   "id": "ship.pipe_runs",
+   "name": "Pipe and conduit runs",
+   "item": 19,
+   "itemName": "Pipe and conduit runs",
+   "group": "C",
+   "files": {
+    "color": "textures/pipe_conduit_runs/pipe_conduit_runs_color.webp",
+    "detail": "textures/pipe_conduit_runs/pipe_conduit_runs_detail.webp",
+    "normal": "textures/pipe_conduit_runs/pipe_conduit_runs_normal.webp",
+    "height": "textures/pipe_conduit_runs/pipe_conduit_runs_height.webp",
+    "roughness": "textures/pipe_conduit_runs/pipe_conduit_runs_roughness.webp",
+    "metallic": "textures/pipe_conduit_runs/pipe_conduit_runs_metallic.webp",
+    "ao": "textures/pipe_conduit_runs/pipe_conduit_runs_ao.webp",
+    "mask": "textures/pipe_conduit_runs/pipe_conduit_runs_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/pipe_conduit_runs/pipe_conduit_runs_color.webp",
+    "detail": "textures-2k/pipe_conduit_runs/pipe_conduit_runs_detail.webp",
+    "normal": "textures-2k/pipe_conduit_runs/pipe_conduit_runs_normal.webp",
+    "height": "textures-2k/pipe_conduit_runs/pipe_conduit_runs_height.webp",
+    "roughness": "textures-2k/pipe_conduit_runs/pipe_conduit_runs_roughness.webp",
+    "metallic": "textures-2k/pipe_conduit_runs/pipe_conduit_runs_metallic.webp",
+    "ao": "textures-2k/pipe_conduit_runs/pipe_conduit_runs_ao.webp",
+    "mask": "textures/pipe_conduit_runs/pipe_conduit_runs_mask.webp"
+   },
+   "tileSizeCm": [
+    200.0,
+    200.0
+   ],
+   "parallaxDepthMm": 170,
+   "roughness": [
+    0.36,
+    0.6
+   ],
+   "metallic": [
+    0.2,
+    0.96
+   ],
+   "tint": "#737575",
+   "seamless": true
+  },
+  {
+   "id": "ship.hangar_trim",
+   "name": "Hangar and docking-bay trim",
+   "item": 20,
+   "itemName": "Hangar and docking-bay trim",
+   "group": "C",
+   "files": {
+    "color": "textures/hangar_trim/hangar_trim_color.webp",
+    "detail": "textures/hangar_trim/hangar_trim_detail.webp",
+    "normal": "textures/hangar_trim/hangar_trim_normal.webp",
+    "height": "textures/hangar_trim/hangar_trim_height.webp",
+    "roughness": "textures/hangar_trim/hangar_trim_roughness.webp",
+    "metallic": "textures/hangar_trim/hangar_trim_metallic.webp",
+    "ao": "textures/hangar_trim/hangar_trim_ao.webp",
+    "mask": "textures/hangar_trim/hangar_trim_mask.webp",
+    "glow": "textures/hangar_trim/hangar_trim_glow.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/hangar_trim/hangar_trim_color.webp",
+    "detail": "textures-2k/hangar_trim/hangar_trim_detail.webp",
+    "normal": "textures-2k/hangar_trim/hangar_trim_normal.webp",
+    "height": "textures-2k/hangar_trim/hangar_trim_height.webp",
+    "roughness": "textures-2k/hangar_trim/hangar_trim_roughness.webp",
+    "metallic": "textures-2k/hangar_trim/hangar_trim_metallic.webp",
+    "ao": "textures-2k/hangar_trim/hangar_trim_ao.webp",
+    "mask": "textures/hangar_trim/hangar_trim_mask.webp",
+    "glow": "textures-2k/hangar_trim/hangar_trim_glow.webp"
+   },
+   "tileSizeCm": [
+    600.0,
+    600.0
+   ],
+   "parallaxDepthMm": 240,
+   "roughness": [
+    0.2,
+    0.83
+   ],
+   "metallic": [
+    0,
+    1
+   ],
+   "tint": "#80858a",
+   "seamless": true,
+   "glow": {
+    "color": "#ffffff",
+    "multiplyBy": "colour map"
+   }
+  },
+  {
+   "id": "alien.carapace",
+   "name": "Carapace, overlapping plates",
+   "item": 21,
+   "itemName": "Carapace plates",
+   "group": "D",
+   "files": {
+    "color": "textures/carapace_plates/carapace_plates_color.webp",
+    "detail": "textures/carapace_plates/carapace_plates_detail.webp",
+    "normal": "textures/carapace_plates/carapace_plates_normal.webp",
+    "height": "textures/carapace_plates/carapace_plates_height.webp",
+    "roughness": "textures/carapace_plates/carapace_plates_roughness.webp",
+    "metallic": "textures/carapace_plates/carapace_plates_metallic.webp",
+    "ao": "textures/carapace_plates/carapace_plates_ao.webp",
+    "mask": "textures/carapace_plates/carapace_plates_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/carapace_plates/carapace_plates_color.webp",
+    "detail": "textures-2k/carapace_plates/carapace_plates_detail.webp",
+    "normal": "textures-2k/carapace_plates/carapace_plates_normal.webp",
+    "height": "textures-2k/carapace_plates/carapace_plates_height.webp",
+    "roughness": "textures-2k/carapace_plates/carapace_plates_roughness.webp",
+    "metallic": "textures-2k/carapace_plates/carapace_plates_metallic.webp",
+    "ao": "textures-2k/carapace_plates/carapace_plates_ao.webp",
+    "mask": "textures/carapace_plates/carapace_plates_mask.webp"
+   },
+   "tileSizeCm": [
+    12.0,
+    12.0
+   ],
+   "parallaxDepthMm": 6,
+   "roughness": [
+    0.32,
+    0.75
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#33261a",
+   "seamless": true
+  },
+  {
+   "id": "alien.sinew",
+   "name": "Sinew and tendon (ribbed)",
+   "item": 22,
+   "itemName": "Sinew and tendon",
+   "group": "D",
+   "files": {
+    "color": "textures/sinew_tendon/sinew_tendon_color.webp",
+    "detail": "textures/sinew_tendon/sinew_tendon_detail.webp",
+    "normal": "textures/sinew_tendon/sinew_tendon_normal.webp",
+    "height": "textures/sinew_tendon/sinew_tendon_height.webp",
+    "roughness": "textures/sinew_tendon/sinew_tendon_roughness.webp",
+    "metallic": "textures/sinew_tendon/sinew_tendon_metallic.webp",
+    "ao": "textures/sinew_tendon/sinew_tendon_ao.webp",
+    "mask": "textures/sinew_tendon/sinew_tendon_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    8.0,
+    8.0
+   ],
+   "parallaxDepthMm": 4,
+   "roughness": [
+    0.25,
+    0.46
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#9e4c40",
+   "seamless": true
+  },
+  {
+   "id": "alien.vein_flesh",
+   "name": "Wet flesh with glowing veins",
+   "item": 23,
+   "itemName": "Veined wet flesh",
+   "group": "D",
+   "files": {
+    "color": "textures/flesh_glowing_veins/flesh_glowing_veins_color.webp",
+    "detail": "textures/flesh_glowing_veins/flesh_glowing_veins_detail.webp",
+    "normal": "textures/flesh_glowing_veins/flesh_glowing_veins_normal.webp",
+    "height": "textures/flesh_glowing_veins/flesh_glowing_veins_height.webp",
+    "roughness": "textures/flesh_glowing_veins/flesh_glowing_veins_roughness.webp",
+    "metallic": "textures/flesh_glowing_veins/flesh_glowing_veins_metallic.webp",
+    "ao": "textures/flesh_glowing_veins/flesh_glowing_veins_ao.webp",
+    "mask": "textures/flesh_glowing_veins/flesh_glowing_veins_mask.webp",
+    "glow": "textures/flesh_glowing_veins/flesh_glowing_veins_glow.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/flesh_glowing_veins/flesh_glowing_veins_color.webp",
+    "detail": "textures-2k/flesh_glowing_veins/flesh_glowing_veins_detail.webp",
+    "normal": "textures-2k/flesh_glowing_veins/flesh_glowing_veins_normal.webp",
+    "height": "textures-2k/flesh_glowing_veins/flesh_glowing_veins_height.webp",
+    "roughness": "textures-2k/flesh_glowing_veins/flesh_glowing_veins_roughness.webp",
+    "metallic": "textures-2k/flesh_glowing_veins/flesh_glowing_veins_metallic.webp",
+    "ao": "textures-2k/flesh_glowing_veins/flesh_glowing_veins_ao.webp",
+    "mask": "textures/flesh_glowing_veins/flesh_glowing_veins_mask.webp",
+    "glow": "textures-2k/flesh_glowing_veins/flesh_glowing_veins_glow.webp"
+   },
+   "tileSizeCm": [
+    10.0,
+    10.0
+   ],
+   "parallaxDepthMm": 5,
+   "roughness": [
+    0.15,
+    0.33
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#6b1f21",
+   "seamless": true,
+   "glow": {
+    "color": "#ff6a1e",
+    "multiplyBy": "color"
+   }
+  },
+  {
+   "id": "alien.bone_cracked",
+   "name": "Bone, porous and cracked",
+   "item": 24,
+   "itemName": "Bone with pores and cracks",
+   "group": "D",
+   "files": {
+    "color": "textures/bone_pores_cracks/bone_pores_cracks_color.webp",
+    "detail": "textures/bone_pores_cracks/bone_pores_cracks_detail.webp",
+    "normal": "textures/bone_pores_cracks/bone_pores_cracks_normal.webp",
+    "height": "textures/bone_pores_cracks/bone_pores_cracks_height.webp",
+    "roughness": "textures/bone_pores_cracks/bone_pores_cracks_roughness.webp",
+    "metallic": "textures/bone_pores_cracks/bone_pores_cracks_metallic.webp",
+    "ao": "textures/bone_pores_cracks/bone_pores_cracks_ao.webp",
+    "mask": "textures/bone_pores_cracks/bone_pores_cracks_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/bone_pores_cracks/bone_pores_cracks_color.webp",
+    "detail": "textures-2k/bone_pores_cracks/bone_pores_cracks_detail.webp",
+    "normal": "textures-2k/bone_pores_cracks/bone_pores_cracks_normal.webp",
+    "height": "textures-2k/bone_pores_cracks/bone_pores_cracks_height.webp",
+    "roughness": "textures-2k/bone_pores_cracks/bone_pores_cracks_roughness.webp",
+    "metallic": "textures-2k/bone_pores_cracks/bone_pores_cracks_metallic.webp",
+    "ao": "textures-2k/bone_pores_cracks/bone_pores_cracks_ao.webp",
+    "mask": "textures/bone_pores_cracks/bone_pores_cracks_mask.webp"
+   },
+   "tileSizeCm": [
+    8.0,
+    8.0
+   ],
+   "parallaxDepthMm": 2,
+   "roughness": [
+    0.51,
+    0.89
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#ccbd9c",
+   "seamless": true
+  },
+  {
+   "id": "alien.spines",
+   "name": "Rows of small spines",
+   "item": 25,
+   "itemName": "Spines and suckers",
+   "group": "D",
+   "files": {
+    "color": "textures/spine_rows/spine_rows_color.webp",
+    "detail": "textures/spine_rows/spine_rows_detail.webp",
+    "normal": "textures/spine_rows/spine_rows_normal.webp",
+    "height": "textures/spine_rows/spine_rows_height.webp",
+    "roughness": "textures/spine_rows/spine_rows_roughness.webp",
+    "metallic": "textures/spine_rows/spine_rows_metallic.webp",
+    "ao": "textures/spine_rows/spine_rows_ao.webp",
+    "mask": "textures/spine_rows/spine_rows_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    4.0,
+    4.0
+   ],
+   "parallaxDepthMm": 5,
+   "roughness": [
+    0.27,
+    0.5
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#3d2e29",
+   "seamless": true
+  },
+  {
+   "id": "alien.suckers",
+   "name": "Rows of suckers",
+   "item": 25,
+   "itemName": "Spines and suckers",
+   "group": "D",
+   "files": {
+    "color": "textures/sucker_rows/sucker_rows_color.webp",
+    "detail": "textures/sucker_rows/sucker_rows_detail.webp",
+    "normal": "textures/sucker_rows/sucker_rows_normal.webp",
+    "height": "textures/sucker_rows/sucker_rows_height.webp",
+    "roughness": "textures/sucker_rows/sucker_rows_roughness.webp",
+    "metallic": "textures/sucker_rows/sucker_rows_metallic.webp",
+    "ao": "textures/sucker_rows/sucker_rows_ao.webp",
+    "mask": "textures/sucker_rows/sucker_rows_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    12.0,
+    12.0
+   ],
+   "parallaxDepthMm": 7,
+   "roughness": [
+    0.21,
+    0.43
+   ],
+   "metallic": [
+    0,
+    0
+   ],
+   "tint": "#75333d",
+   "seamless": true
+  },
+  {
+   "id": "blade.scrollwork",
+   "name": "Engraved scrollwork (steel)",
+   "item": 26,
+   "itemName": "Engraved scrollwork",
+   "group": "E",
+   "files": {
+    "color": "textures/engraved_scrollwork/engraved_scrollwork_color.webp",
+    "detail": "textures/engraved_scrollwork/engraved_scrollwork_detail.webp",
+    "normal": "textures/engraved_scrollwork/engraved_scrollwork_normal.webp",
+    "height": "textures/engraved_scrollwork/engraved_scrollwork_height.webp",
+    "roughness": "textures/engraved_scrollwork/engraved_scrollwork_roughness.webp",
+    "metallic": "textures/engraved_scrollwork/engraved_scrollwork_metallic.webp",
+    "ao": "textures/engraved_scrollwork/engraved_scrollwork_ao.webp",
+    "mask": "textures/engraved_scrollwork/engraved_scrollwork_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/engraved_scrollwork/engraved_scrollwork_color.webp",
+    "detail": "textures-2k/engraved_scrollwork/engraved_scrollwork_detail.webp",
+    "normal": "textures-2k/engraved_scrollwork/engraved_scrollwork_normal.webp",
+    "height": "textures-2k/engraved_scrollwork/engraved_scrollwork_height.webp",
+    "roughness": "textures-2k/engraved_scrollwork/engraved_scrollwork_roughness.webp",
+    "metallic": "textures-2k/engraved_scrollwork/engraved_scrollwork_metallic.webp",
+    "ao": "textures-2k/engraved_scrollwork/engraved_scrollwork_ao.webp",
+    "mask": "textures/engraved_scrollwork/engraved_scrollwork_mask.webp"
+   },
+   "tileSizeCm": [
+    8.0,
+    8.0
+   ],
+   "parallaxDepthMm": 0.5,
+   "roughness": [
+    0.24,
+    0.56
+   ],
+   "metallic": [
+    0.51,
+    1
+   ],
+   "tint": "#b2b0a8",
+   "seamless": true,
+   "normalMadeForDepthMm": 1.12
+  },
+  {
+   "id": "blade.sign_band",
+   "name": "Sign band (glowing, invented marks)",
+   "item": 27,
+   "itemName": "Sign band with glow",
+   "group": "E",
+   "files": {
+    "color": "textures/sign_band_glow/sign_band_glow_color.webp",
+    "detail": "textures/sign_band_glow/sign_band_glow_detail.webp",
+    "normal": "textures/sign_band_glow/sign_band_glow_normal.webp",
+    "height": "textures/sign_band_glow/sign_band_glow_height.webp",
+    "roughness": "textures/sign_band_glow/sign_band_glow_roughness.webp",
+    "metallic": "textures/sign_band_glow/sign_band_glow_metallic.webp",
+    "ao": "textures/sign_band_glow/sign_band_glow_ao.webp",
+    "mask": "textures/sign_band_glow/sign_band_glow_mask.webp",
+    "glow": "textures/sign_band_glow/sign_band_glow_glow.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/sign_band_glow/sign_band_glow_color.webp",
+    "detail": "textures-2k/sign_band_glow/sign_band_glow_detail.webp",
+    "normal": "textures-2k/sign_band_glow/sign_band_glow_normal.webp",
+    "height": "textures-2k/sign_band_glow/sign_band_glow_height.webp",
+    "roughness": "textures-2k/sign_band_glow/sign_band_glow_roughness.webp",
+    "metallic": "textures-2k/sign_band_glow/sign_band_glow_metallic.webp",
+    "ao": "textures-2k/sign_band_glow/sign_band_glow_ao.webp",
+    "mask": "textures/sign_band_glow/sign_band_glow_mask.webp",
+    "glow": "textures-2k/sign_band_glow/sign_band_glow_glow.webp"
+   },
+   "tileSizeCm": [
+    9.0,
+    9.0
+   ],
+   "parallaxDepthMm": 1.2,
+   "roughness": [
+    0.3,
+    0.63
+   ],
+   "metallic": [
+    0,
+    0.95
+   ],
+   "tint": "#4c4f57",
+   "seamless": true,
+   "normalMadeForDepthMm": 1.8,
+   "glow": {
+    "color": "#59d9ff",
+    "multiplyBy": "color"
+   }
+  },
+  {
+   "id": "blade.fuller",
+   "name": "Blade with fuller and ground edge",
+   "item": 28,
+   "itemName": "Blade with fuller and edge",
+   "group": "E",
+   "files": {
+    "color": "textures/blade_fuller_edge/blade_fuller_edge_color.webp",
+    "detail": "textures/blade_fuller_edge/blade_fuller_edge_detail.webp",
+    "normal": "textures/blade_fuller_edge/blade_fuller_edge_normal.webp",
+    "height": "textures/blade_fuller_edge/blade_fuller_edge_height.webp",
+    "roughness": "textures/blade_fuller_edge/blade_fuller_edge_roughness.webp",
+    "metallic": "textures/blade_fuller_edge/blade_fuller_edge_metallic.webp",
+    "ao": "textures/blade_fuller_edge/blade_fuller_edge_ao.webp",
+    "mask": "textures/blade_fuller_edge/blade_fuller_edge_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    5.0,
+    5.0
+   ],
+   "parallaxDepthMm": 2.4,
+   "roughness": [
+    0.1,
+    0.45
+   ],
+   "metallic": [
+    0.93,
+    1
+   ],
+   "tint": "#b8babf",
+   "seamless": true
+  },
+  {
+   "id": "finish.blued",
+   "name": "Gun finish, polished blue",
+   "item": 29,
+   "itemName": "Gun finishes",
+   "group": "E",
+   "files": {
+    "color": "textures/finish_blued/finish_blued_color.webp",
+    "detail": "textures/finish_blued/finish_blued_detail.webp",
+    "normal": "textures/finish_blued/finish_blued_normal.webp",
+    "height": "textures/finish_blued/finish_blued_height.webp",
+    "roughness": "textures/finish_blued/finish_blued_roughness.webp",
+    "metallic": "textures/finish_blued/finish_blued_metallic.webp",
+    "ao": "textures/finish_blued/finish_blued_ao.webp",
+    "mask": "textures/finish_blued/finish_blued_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    5.0,
+    5.0
+   ],
+   "parallaxDepthMm": 0.015,
+   "roughness": [
+    0.22,
+    0.34
+   ],
+   "metallic": [
+    1,
+    1
+   ],
+   "tint": "#131726",
+   "seamless": true,
+   "normalMadeForDepthMm": 0.055
+  },
+  {
+   "id": "finish.phosphate",
+   "name": "Gun finish, phosphate grey",
+   "item": 29,
+   "itemName": "Gun finishes",
+   "group": "E",
+   "files": {
+    "color": "textures/finish_phosphate/finish_phosphate_color.webp",
+    "detail": "textures/finish_phosphate/finish_phosphate_detail.webp",
+    "normal": "textures/finish_phosphate/finish_phosphate_normal.webp",
+    "height": "textures/finish_phosphate/finish_phosphate_height.webp",
+    "roughness": "textures/finish_phosphate/finish_phosphate_roughness.webp",
+    "metallic": "textures/finish_phosphate/finish_phosphate_metallic.webp",
+    "ao": "textures/finish_phosphate/finish_phosphate_ao.webp",
+    "mask": "textures/finish_phosphate/finish_phosphate_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    5.0,
+    5.0
+   ],
+   "parallaxDepthMm": 0.06,
+   "roughness": [
+    0.67,
+    0.82
+   ],
+   "metallic": [
+    0.6,
+    0.6
+   ],
+   "tint": "#454745",
+   "seamless": true
+  },
+  {
+   "id": "finish.ceramic",
+   "name": "Gun finish, ceramic coat (tan)",
+   "item": 29,
+   "itemName": "Gun finishes",
+   "group": "E",
+   "files": {
+    "color": "textures/finish_ceramic/finish_ceramic_color.webp",
+    "detail": "textures/finish_ceramic/finish_ceramic_detail.webp",
+    "normal": "textures/finish_ceramic/finish_ceramic_normal.webp",
+    "height": "textures/finish_ceramic/finish_ceramic_height.webp",
+    "roughness": "textures/finish_ceramic/finish_ceramic_roughness.webp",
+    "metallic": "textures/finish_ceramic/finish_ceramic_metallic.webp",
+    "ao": "textures/finish_ceramic/finish_ceramic_ao.webp",
+    "mask": "textures/finish_ceramic/finish_ceramic_mask.webp"
+   },
+   "files2048": null,
+   "tileSizeCm": [
+    5.0,
+    5.0
+   ],
+   "parallaxDepthMm": 0.05,
+   "roughness": [
+    0.56,
+    0.66
+   ],
+   "metallic": [
+    0.05,
+    0.05
+   ],
+   "tint": "#6e5e45",
+   "seamless": true,
+   "normalMadeForDepthMm": 0.055
+  },
+  {
+   "id": "finish.edge_wear",
+   "name": "Edge wear over dark paint",
+   "item": 30,
+   "itemName": "Edge-wear layer",
+   "group": "E",
+   "files": {
+    "color": "textures/edge_wear_layer/edge_wear_layer_color.webp",
+    "detail": "textures/edge_wear_layer/edge_wear_layer_detail.webp",
+    "normal": "textures/edge_wear_layer/edge_wear_layer_normal.webp",
+    "height": "textures/edge_wear_layer/edge_wear_layer_height.webp",
+    "roughness": "textures/edge_wear_layer/edge_wear_layer_roughness.webp",
+    "metallic": "textures/edge_wear_layer/edge_wear_layer_metallic.webp",
+    "ao": "textures/edge_wear_layer/edge_wear_layer_ao.webp",
+    "mask": "textures/edge_wear_layer/edge_wear_layer_mask.webp"
+   },
+   "files2048": {
+    "color": "textures-2k/edge_wear_layer/edge_wear_layer_color.webp",
+    "detail": "textures-2k/edge_wear_layer/edge_wear_layer_detail.webp",
+    "normal": "textures-2k/edge_wear_layer/edge_wear_layer_normal.webp",
+    "height": "textures-2k/edge_wear_layer/edge_wear_layer_height.webp",
+    "roughness": "textures-2k/edge_wear_layer/edge_wear_layer_roughness.webp",
+    "metallic": "textures-2k/edge_wear_layer/edge_wear_layer_metallic.webp",
+    "ao": "textures-2k/edge_wear_layer/edge_wear_layer_ao.webp",
+    "mask": "textures/edge_wear_layer/edge_wear_layer_mask.webp"
+   },
+   "tileSizeCm": [
+    50.0,
+    50.0
+   ],
+   "parallaxDepthMm": 0.4,
+   "roughness": [
+    0.32,
+    0.59
+   ],
+   "metallic": [
+    0.1,
+    1.0
+   ],
+   "tint": "#1f2124",
+   "seamless": true,
+   "normalMadeForDepthMm": 1.5,
+   "overlay": {
+    "map": "mask",
+    "channel": "g",
+    "use": "worn = smoothstep(1 - amount - 0.03, 1 - amount + 0.03, mask.g + edge) ; mix your colour, roughness and metallic toward bare metal by worn. amount 0..1; edge = how close to an edge the point is, if you know it."
+   }
+  }
+ ],
+ "trimSheets": [
+  "trims/machine_trim.json",
+  "trims/hull_trim.json"
+ ]
+}

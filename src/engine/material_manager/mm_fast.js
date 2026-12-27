@@ -131,7 +131,8 @@ const MM_FIN = function () {
         a[d + 2] = Math.round(cl(q.alb[s * 3 + 2]) * 255);
         o[d] = Math.round((1 - cl(q.occ[s] * 2.2)) * 255);
         o[d + 1] = Math.round(cl(q.r[s]) * 255);
-        o[d + 3] = 255;
+        o[d + 2] = q.met ? Math.round(q.met[s] * 255) : 0;
+        o[d + 3] = q.lit ? Math.round(q.lit[s] * 255) : 255;
         n[d] = q.nrm[s * 4];
         n[d + 1] = q.nrm[s * 4 + 1];
         n[d + 2] = q.nrm[s * 4 + 2];
@@ -577,11 +578,11 @@ Object.assign(MaterialManagerFX, {
   },
   /* the library's arrays as bytes for the GPU, with the cone map: on a worker (the arrays are handed over, not copied), or here with the same result */
   async finish(N, M, main, cone) {
-    const msg = { type: 'mmFin', N, alb: M.alb, r: M.r, occ: M.occ, nrm: M.nrm, h: cone ? M.h : null, cone: !!cone };
+    const msg = { type: 'mmFin', N, alb: M.alb, r: M.r, occ: M.occ, nrm: M.nrm, met: M.met, lit: M.lit, h: cone ? M.h : null, cone: !!cone };
     let R = null;
     if (!main && this.wk && !this.noWorker)
       try {
-        const bufs = [...new Set([M.alb, M.r, M.occ, M.nrm, cone ? M.h : null].filter(a => a && a.buffer instanceof ArrayBuffer).map(a => a.buffer))];
+        const bufs = [...new Set([M.alb, M.r, M.occ, M.nrm, M.met, M.lit, cone ? M.h : null].filter(a => a && a.buffer instanceof ArrayBuffer).map(a => a.buffer))];
         R = await this.ptgCall(this.wk.list[0], msg, bufs);
       }
       catch (e) {
@@ -654,7 +655,7 @@ Object.assign(MaterialManagerFX, {
     return B;
   },
   storeVer() {
-    return this.sVer || (this.sVer = 'v212.' + (typeof PTG_MAKE !== 'undefined' ? PTG_MAKE.toString().length : 0));
+    return this.sVer || (this.sVer = 'v212.' + (typeof PTG_MAKE !== 'undefined' ? PTG_MAKE.toString().length + PTG_RIG.toString().length : 0));
   },
   /* ---------- 16: the library's small pictures, kept between visits and made only for the cards in view ---------- */
   thumbSig(name) {
