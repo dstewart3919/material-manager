@@ -45,7 +45,7 @@ const MM_LS = {
       F.auto = P.spAuto !== false;
       F.cap = P.spCap === '30' ? 30 : P.spCap === '60' ? 60 : 0;
       F.quick = P.spTex !== false;
-      F.uFast2[3] = P.spConvex !== false && P.shadows && this.mesh && !['torus', 'vase', 'cloth'].includes(this.mesh.geo.id) ? 1 : 0;
+      F.uFast2[3] = P.spConvex !== false && P.shadows && this.mesh && !['torus', 'vase', 'cloth', 'knot'].includes(this.mesh.geo.id) ? 1 : 0;
       return F;
     },
     matU(m, t) {
@@ -302,7 +302,7 @@ const MM_LS = {
       const md = document.getElementById('mmLib'), bar = md.querySelector('.mmg'), inp = document.createElement('input');
       inp.type = 'search';
       inp.id = 'mmFind';
-      inp.placeholder = 'Search 904 materials';
+      inp.placeholder = 'Search 946 materials';
       inp.setAttribute('aria-label', 'Search the materials');
       inp.autocomplete = 'off';
       inp.value = this.libQ || '';

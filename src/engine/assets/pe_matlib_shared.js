@@ -1,6 +1,6 @@
 /* =====================================================================
-   Predator Engine · assets · the material library (assets/pe_matlib_shared.js): PE_MATLIB. v223.  @after engine/assets/pe_material_mgr.js
-   Nine hundred and four known materials. The first hundred are in order of how common they are; 101 to 300 and then 301 to 904 are by family (roads and paving, walls and
+   Predator Engine · assets · the material library (assets/pe_matlib_shared.js): PE_MATLIB. v226.  @after engine/assets/pe_material_mgr.js
+   Nine hundred and forty-six known materials. The first hundred are in order of how common they are; 101 to 300 and then 301 to 946 are by family (roads and paving, walls and
    roofs, metals, stone, wood and so on), the more common of each first. Every texture of the Parallax Texture Generator has a material here.
    For each: what it looks like (colour, metal or not, roughness, how it bends and tints light,
    clear coat, cloth sheen, light under the surface, glow, a surface pattern) and what it is like to touch and hit (density, friction, bounce, hit sound class).
@@ -31,6 +31,7 @@ const PE_MATLIB = (() => {
     B: 'Walls and roofs', I: 'Interior finishes', A: 'Skin and creatures', V: 'Vehicles and armour', K: 'Spacecraft', T: 'Rig and hull detail' };
   const defaults = { metal: 0, rough: .5, ior: 1.5, spec: 1, coat: 0, coatRough: .06, sheen: 0, sheenColor: '#ffffff', sss: 0, sssColor: '#ffffff', trans: 0, absorb: '#ffffff', depth: 1, disp: 0, thin: 0,
     emit: '#000000', glow: 0, emitMask: 0, aniso: 0, film: 0, filmNm: 380, pattern: 'none', scale: 1, amount: .5, variant: 0, bump: .5, color2: '#808080', rough2: -1, metal2: -1, ptg: '', ptgP: null, ptgIso: 0, ptgAuto: 1, ptgMetal: -1, ptgTint: 0, ptgPuddle: 0,
+    layer: 0, layColor: '#d08030', layThick: .6, layRough: .05, layMilk: 0, layUneven: .3, lob2: 0, lobRough: .5, edge: '#ffffff', shade: 'Normal', mixWith: 'None', mixHow: 'Patches', mixAmt: .5, mixSize: 1, mixSoft: .15, move: 'Still', moveAmt: .5, moveSpeed: 1, raise: 0, dissolve: 0, disColor: '#ff7a18', disSize: 1, heat: 0, rim: 0, rimColor: '#40b0ff', micro: 0, retro: 0, backOn: false, backColor: '#c8402a', noRepeat: false, decal: 'None', decColor: '#f2c21a', decSize: 1, decWear: .15, toonSteps: 3, toonInk: .5, roomsLit: .55,
     density: 1000, friction: .5, bounce: .3, frictionRule: 'average', bounceRule: 'average', hit: 'concrete' };
   const list = [];
   const M = (id, name, g, color, o) => list.push({ id, name, group: G[g], color, ...o });
@@ -1005,6 +1006,57 @@ const PE_MATLIB = (() => {
   rig('finish.phosphate', 'Gun finish, phosphate grey', '#454745', 'rigphos', null, { metal: .6, rough: .75, ptgIso: 1, ...gm });
   rig('finish.ceramic', 'Gun finish, ceramic coat (tan)', '#6e5e45', 'rigceramic', null, { rough: .6, ptgIso: 1, ...gm });
   rig('finish.edge_wear', 'Edge wear over dark paint', '#1f2124', 'rigwear', null, { rough: .5, ptgIso: 1, ...gm });
+  /* ---- 905 to 911: seven that the library lacked (27 Dec 2026) ---- */
+  M('gem.abalone', 'Abalone shell', 'C', '#7fa8a4', { rough: .14, ior: 1.6, film: 1, filmNm: 520, pattern: 'strata', color2: '#9a86a8', amount: .5, scale: 1.2, bump: .12, coat: .5, coatRough: .05, density: 2700, friction: .4, bounce: .4, hit: 'ceramic' });
+  M('metal.molten_bronze', 'Molten bronze', 'M', '#ff9a3c', { metal: .6, rough: .35, pattern: 'patches', color2: '#3a2618', metal2: .7, rough2: .6, scale: .9, amount: .5, bump: .5, emit: '#ff6a14', glow: 3, emitMask: 2, density: 7700, friction: .3, bounce: 0, hit: 'lava' });
+  M('gem.lava_glass', 'Lava glass (lit from inside)', 'C', '#ff8a60', { rough: .05, ior: 1.5, pattern: 'patches', color2: '#1a0a08', rough2: .05, scale: .8, amount: .62, bump: .05, coat: 1, coatRough: .03, sss: .5, sssColor: '#ff4418', emit: '#ff3208', glow: 1.3, emitMask: 2, density: 2450, friction: .3, bounce: .4, hit: 'glass' });
+  M('special.fibre_optic', 'Fibre-optic bundle (carrying light)', 'X', '#0c1620', { rough: .25, pattern: 'grid', variant: 3, color2: '#04070b', rough2: .5, bump: .3, emit: '#7ae0ff', glow: 1.6, emitMask: 1, density: 1200, friction: .4, bounce: .3, hit: 'plastic' });
+  M('organic.mycelium', 'Glowing mycelium', 'O', '#1a2418', { rough: .8, pattern: 'nebula', variant: 4, color2: '#2f4a2c', scale: 1.1, amount: .8, bump: .8, emit: '#8cff3c', glow: 1.9, emitMask: 1, density: 400, friction: .7, bounce: .1, hit: 'flesh' });
+  M('liquid.pool', 'Swimming pool (light on the floor)', 'L', '#1c9cb4', { rough: .04, ior: 1.33, coat: 1, coatRough: .02, pattern: 'nebula', variant: 3, color2: '#1c9cb4', amount: 0, scale: 1, bump: .15, emit: '#7fe6e6', glow: .55, emitMask: 1, density: 1000, friction: .1, bounce: 0, hit: 'water' });
+  M('stone.celadon', 'Celadon glaze', 'S', '#a9cdb9', { rough: .08, ior: 1.52, coat: 1, coatRough: .02, sss: .35, sssColor: '#d8f4e4', pattern: 'patches', color2: '#7fae98', rough2: .08, scale: .7, amount: .4, bump: .04, density: 2400, friction: .35, bounce: .3, hit: 'ceramic' });
+  /* ---- 912 to 928: top layers, second highlights, hair and eyes (27 Dec 2026) ---- */
+  const hair = (id, name, color, o) => M('hair.' + id, 'Hair (' + name + ')', 'A', color, { shade: 'Hair', rough: .32, density: 1300, friction: .4, bounce: .1, hit: 'cloth', ...o });
+  const eye = (id, name, color, color2, o) => M('eye.' + id, name, 'A', color, { shade: 'Eye', color2, amount: .34, rough: .3, bump: 0, coat: 1, coatRough: .015, sss: .3, sssColor: '#ff9a80', density: 1100, friction: .1, bounce: .2, hit: 'flesh', ...o });
+  M('layer.shellac', 'Walnut under amber shellac', 'I', '#6e4a30', { rough: .5, pattern: 'wood', color2: '#3a2416', amount: .7, bump: .3, layer: 1, layColor: '#e08a2c', layThick: .55, layRough: .05, layUneven: .5, density: 650, friction: .4, bounce: .3, hit: 'wood' });
+  M('layer.candy_blue', 'Blue lacquer over brushed metal', 'V', '#e4e6e8', { metal: 1, rough: .28, aniso: .6, pattern: 'brushed', amount: .6, bump: .3, layer: 1, layColor: '#1450d8', layThick: .7, layRough: .03, layUneven: .15, density: 2700, friction: .35, bounce: .4, hit: 'metal' });
+  M('layer.ice_rock', 'Rock under a sheet of ice', 'L', '#6a6058', { rough: .85, pattern: 'speckle', color2: '#33302c', amount: .5, bump: 1.2, layer: 1, layColor: '#a8d8ea', layThick: .7, layRough: .05, layMilk: .05, layUneven: .9, density: 2300, friction: .06, bounce: .15, hit: 'ice' });
+  M('layer.frosted_steel', 'Steel behind frosted film', 'I', '#c4c6c7', { metal: 1, rough: .15, aniso: .5, pattern: 'brushed', amount: .5, bump: .3, layer: 1, layColor: '#e6f0f2', layThick: .8, layRough: .42, layMilk: .07, layUneven: 0, density: 7000, friction: .5, bounce: .4, hit: 'metal' });
+  M('layer.resin_brass', 'Brass in green resin', 'X', '#d8b45c', { metal: 1, rough: .3, pattern: 'flakes', amount: .8, scale: .6, layer: 1, layColor: '#1f9a58', layThick: .9, layRough: .02, layUneven: .4, density: 1800, friction: .4, bounce: .4, hit: 'plastic' });
+  M('metal.chrome_hazy', 'Hazy chrome (second highlight)', 'M', '#d6d7d9', { metal: 1, rough: .04, lob2: .5, lobRough: .42, density: 7190, friction: .45, bounce: .4, hit: 'metal' });
+  M('metal.gold_rose_edge', 'Two-tone gold (pink at the edges)', 'M', '#e8b84c', { metal: 1, rough: .2, lob2: .3, lobRough: .5, edge: '#ff5a7a', density: 15000, friction: .45, bounce: .3, hit: 'metal' });
+  hair('black', 'black', '#0c0a0a');
+  hair('brown', 'dark brown', '#2e1a10');
+  hair('auburn', 'auburn', '#6a2410', { rough: .3 });
+  hair('blonde', 'blonde', '#b98d4e', { rough: .36 });
+  hair('silver', 'silver', '#a9abb0', { rough: .4 });
+  eye('brown', 'Eye (brown)', '#5a3014', '#8a4a18');
+  eye('blue', 'Eye (blue)', '#3f7fc0', '#a8b48c');
+  eye('green', 'Eye (green)', '#4f8a48', '#b08a34');
+  eye('cat', 'Eye (cat, slit pupil)', '#c8b020', '#6fae30', { variant: 1, amount: .3 });
+  eye('dragon', 'Eye (dragon)', '#d83a08', '#ffb400', { variant: 1, amount: .16, coatRough: .01 });
+  /* ---- 929 to 932: thin leaves with the light coming through, and plain unlit colour ---- */
+  const leaf = (id, name, color, color2, glow, o) => M('leaf.' + id, name, 'O', color, { shade: 'Thin leaf', color2, sssColor: glow, rough: .42, amount: .8, bump: 0, density: 600, friction: .4, bounce: .05, hit: 'cloth', ...o });
+  leaf('maple', 'Maple leaf (light through)', '#a8300c', '#6a1a08', '#ff7a20');
+  leaf('beech', 'Beech leaf (light through)', '#4c8420', '#2c5210', '#c4f03c');
+  leaf('petal', 'Flower petal (light through)', '#e47aa4', '#b03a70', '#ffa0b8', { rough: .55, amount: .35 });
+  M('special.unlit', 'Unlit white', 'X', '#e8e8e8', { shade: 'Unlit', rough: 1, spec: 0, density: 1000, friction: .5, bounce: .3, hit: 'plastic' });
+  /* ---- 933 to 946: cartoons, clouds, rooms behind windows, heat, sign film, jelly that moves ---- */
+  const toon = (id, name, color, o) => M('toon.' + id, 'Cartoon ' + name, 'X', color, { shade: 'Cartoon', rough: .35, density: 1000, friction: .5, bounce: .4, hit: 'plastic', ...o });
+  toon('red', 'red', '#d8262a');
+  toon('blue', 'blue', '#2a7ad8');
+  toon('skin', 'skin', '#f0b48c', { rough: .9, toonSteps: 2 });
+  toon('metal', 'metal', '#b9c0c8', { rough: .12, toonSteps: 5 });
+  const cloud = (id, name, color, color2, o) => M('cloud.' + id, name, 'X', color, { shade: 'Cloud', color2, amount: .5, rough: 1, spec: 0, sss: .01, density: 1, friction: .02, bounce: 0, hit: 'cloth', ...o });
+  cloud('white', 'White cloud', '#ffffff', '#9fb0c8');
+  cloud('storm', 'Storm cloud', '#8c929c', '#2c313a', { amount: .85 });
+  cloud('smoke', 'Orange signal smoke', '#ff8a2c', '#8a2c08', { amount: .7, scale: 1.4 });
+  M('rooms.office', 'Office windows at night (rooms inside)', 'S', '#8d9096', { shade: 'Rooms behind windows', rough: .6, roomsLit: .7, density: 2300, friction: .6, bounce: .1, hit: 'glass' });
+  M('rooms.brick', 'Apartment windows (rooms inside)', 'S', '#8a4632', { shade: 'Rooms behind windows', rough: .85, roomsLit: .4, density: 1900, friction: .6, bounce: .1, hit: 'glass' });
+  M('heat.iron_900', 'Iron at 900 degrees', 'M', '#3a3532', { metal: .6, rough: .7, pattern: 'patches', color2: '#5a4a40', amount: .3, bump: .4, heat: 900, density: 7800, friction: .5, bounce: .1, hit: 'metal' });
+  M('heat.steel_1300', 'Steel at 1,300 degrees', 'M', '#4a4540', { metal: .6, rough: .6, pattern: 'patches', color2: '#2c2622', amount: .25, bump: .4, heat: 1300, density: 7800, friction: .5, bounce: .1, hit: 'metal' });
+  M('sign.film_yellow', 'Road-sign film (yellow)', 'V', '#f2b90c', { rough: .35, retro: .9, coat: .5, density: 1300, friction: .5, bounce: .2, hit: 'plastic' });
+  M('sign.film_white', 'Road-sign film (white)', 'V', '#e8eaec', { rough: .35, retro: .8, coat: .5, density: 1300, friction: .5, bounce: .2, hit: 'plastic' });
+  M('organic.jelly_wobble', 'Wobbling jelly', 'O', '#d81c3a', { trans: .7, ior: 1.35, depth: .9, absorb: '#e0203c', rough: .04, sss: .4, sssColor: '#ff4a5a', move: 'Jelly', moveAmt: .55, density: 1050, friction: .2, bounce: .6, hit: 'flesh' });
   const byId = new Map(list.map((m, i) => [m.id, i]));
   const byName = new Map(list.map((m, i) => [m.name.toLowerCase(), i]));
   const lin = h => {

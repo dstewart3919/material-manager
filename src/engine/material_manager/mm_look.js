@@ -235,6 +235,11 @@
         /* the same slab the shape tool leans back, with its foot where the shape's middle puts it */
         const u = y * cs - z * sn - 1, v = y * sn + z * cs, a = A(x) - 1, b = A(u) - 1, c = A(v) - .008;
         return H(X(a, 0), X(b, 0), X(c, 0));
+      } : id === 'knot' ? (x, y, z) => H(X(H(x, y - 1.13) - .85, .35 - H(x, y - 1.13), 0), X(A(z) - .22, 0)) - .2 : geo.planes ? (x, y, z) => {
+        let d = -9;
+        for (const p of geo.planes)
+          d = X(d, p[0] * x + p[1] * y + p[2] * z - p[3]);
+        return d;
       } : (x, y, z) => H(x, y - 1, z) - 1;
       const R = [], n = 56;
       for (let i = 0; i < n; i++) {

@@ -33,8 +33,8 @@ if '--ptg' in sys.argv:
     ne65 = rd('new_effects65.js')
     i = ne65.index('const PTG_MAKE=function(self,postMessage){'); j = ne65.index('\n', ne65.index('const PTG=PTG_MAKE(', i))
     ptg = ne65[i:j] + '\n'
-mode = ''.join(rd(f) + '\n' for f in ['engine/assets/pe_ptg_rig_shared.js', 'engine/assets/pe_matlib_shared.js', 'engine/material_manager/pe_shapes.js', 'engine/material_manager/mm_look_glsl_shared.js', 'engine/material_manager/pe_mat_glsl_shared.js', 'engine/assets/pe_matinfo_shared.js', 'engine/assets/pe_matbake_shared.js', 'engine/material_manager/mm_env.js',
-                                      'engine/material_manager/mm_shader_catalog.js', 'engine/material_manager/material_manager.js', 'engine/material_manager/mm_fast.js', 'engine/material_manager/mm_phone.js', 'engine/material_manager/mm_sky_pics.js', 'engine/material_manager/mm_sky.js', 'engine/material_manager/mm_look.js', 'engine/material_manager/mm_tools.js', 'engine/material_manager/mm_export.js', 'engine/material_manager/mm_speed.js', 'engine/material_manager/mm_build.js'])
+mode = ''.join(rd(f) + '\n' for f in ['engine/assets/pe_ptg_rig_shared.js', 'engine/assets/pe_matlib_shared.js', 'engine/material_manager/pe_shapes.js', 'engine/material_manager/mm_extra_glsl_shared.js', 'engine/material_manager/mm_more_glsl_shared.js', 'engine/material_manager/mm_plus_glsl_shared.js', 'engine/material_manager/mm_look_glsl_shared.js', 'engine/material_manager/pe_mat_glsl_shared.js', 'engine/assets/pe_matinfo_shared.js', 'engine/assets/pe_matbake_shared.js', 'engine/material_manager/mm_env.js',
+                                      'engine/material_manager/mm_shader_catalog.js', 'engine/material_manager/material_manager.js', 'engine/material_manager/mm_fast.js', 'engine/material_manager/mm_phone.js', 'engine/material_manager/mm_sky_pics.js', 'engine/material_manager/mm_sky.js', 'engine/material_manager/mm_look.js', 'engine/material_manager/mm_tools.js', 'engine/material_manager/mm_export.js', 'engine/material_manager/mm_speed.js', 'engine/material_manager/mm_build.js', 'engine/material_manager/mm_extra.js', 'engine/material_manager/mm_more.js', 'engine/material_manager/mm_plus.js'])
 def one(s, pat, rep, what):
     out, n = re.subn(pat, lambda m: rep, s, count=1, flags=re.S)
     assert n == 1, what
@@ -42,7 +42,7 @@ def one(s, pat, rep, what):
 tail = one(tail, r'const EFFECTS=\[[^\n]*\];\n', 'const CATEGORIES={};\nconst EFFECTS=[MaterialManagerFX];\n', 'the effect list')
 tail = one(tail, r"\nCATEGORIES\['three-particles'\][^\n]*\nCATEGORIES\['Effekseer'\][^\n]*\nCATEGORIES\['Fire & Smoke'\][^\n]*\n", '\n', 'the category lines')
 tail = one(tail, r"\[\['Effects',[^\n]*?\['Material Manager',mm,\(\)=>\{ location\.hash='material_manager'; \}\]\]\.forEach", "[['Material Manager',mm,()=>{ location.hash='material_manager'; }]].forEach", 'the mode switch')
-SEARCH = ('Material Manager for FX Lab: a WebGL material viewer. Pick one of eight shapes (sphere, torus, cube, pyramid, plane, cylinder, vase or cloth) and one of 904 real-world materials such as steel, oak, glass, '
+SEARCH = ('Material Manager for FX Lab: a WebGL material viewer. Pick one of eight shapes (sphere, torus, cube, pyramid, plane, cylinder, vase or cloth) and one of 946 real-world materials such as steel, oak, glass, '
           'concrete, gold or lava, then change any of its numbers with sliders and see it lit in 17 surroundings. Compare two side by side, recolour, share a link, save a picture or export a 3D model. A dark tool page with a 3D preview and a settings panel; '
           'also known as a material library, PBR material editor or shader ball viewer.')
 head = one(head, r'<title>[^<]*</title>', '<title>Material Manager · FX Lab</title>\n<meta name="claude:search" content="' + SEARCH + '">', 'the title')

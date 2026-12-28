@@ -360,3 +360,45 @@ Not tested: a real phone; the building app itself.
 - **Files:** `rig-textures/` in the material-manager repo. 1024 px for all, 2048 for 20, two trim sheets, one manifest.
 - **Changed look, a fix:** the sphere, cylinder, vase and cloth showed textures mirrored (writing read backwards). They are now the right way round, so a picture with a direction is flipped from before.
 - **Checked:** 524 files, no seams (the raw tiles; lossy WebP moves an edge by about one level of 255), green up in all, the four hull tiles meet each other, 20 strips repeat. 1,514 bakes at 128 px without a seam. Before the mirror fix 11 of 12 old views were identical to v222 pixel by pixel (lava moves by itself and differs from itself as much). Phone, tools, flow and full-app tests pass, engine "errors recorded: 0". Not tested: a real phone, a graphics chip, the Rig & Motion Lab itself.
+
+## v224: the useful ideas from LUCENT (27 Dec 2026)
+
+LUCENT (the user's shader studio, 176 shaders) was read and drawn; six ideas were worth having. All of it is written fresh here, none of its code is used.
+
+- **Patchy rainbow** (`lkPatch`, on): opal, pearls, mother of pearl, oil slick and beetle shell have a film of uneven thickness. 0 = one even film as before.
+- **Light travels along lines** (`lkPulse`, on): force field, holographic grid, rune stone, sign band, veins, threads. Off = as before.
+- **Lying on top** (`lkTop`, off): snow, moss or dust on the sides that face up, on any material, with an amount.
+- **Check view** (`lkView`): plain clay, surface direction, texture squares with a letter F (a mirrored or stretched texture shows at once).
+- **Three shapes**: knot, cone, cut gem. Eleven in all.
+- **Seven materials**, 904 -> 911: abalone shell, molten bronze, lava glass, fibre-optic bundle, glowing mycelium, swimming pool, celadon glaze. New pattern kinds: grid 3 (threads), nebula 3 (pool light) and 4 (branching threads).
+- New files `mm_extra.js`, `mm_extra_glsl_shared.js`; one-line hooks elsewhere.
+- **Checked:** 11 of 12 old views identical to v223 pixel by pixel (lava moves by itself: at most 2 levels of 255). Every covering on brick, glass, chain-link, velvet and lava builds and draws without an error. 1,521 bakes without a seam. Phone, tools, flow and full-app tests pass, engine "errors recorded: 0". Not tested: a real phone. The 3D-model export and the kit do not carry the coverings or the patches.
+
+## v225: layers, blending, second highlight, hair, eyes and leaves (27 Dec 2026)
+
+From the comparison with Unreal's materials. All of it is off unless a material or a setting asks for it.
+
+- **Top layer** (`layer`, colour, thickness, roughness, milkiness, uneven thickness): varnish, lacquer, ice, frosted film over any material. It tints by thickness, blurs what is under it when rough, and has its own reflection.
+- **Blend with another** (`mixWith`): any library material over any other, with its own texture, relief and shine, laid seven ways (patches, streaks, from the bottom, top sides, speckle, bands, half and half). The shape is drawn twice while one is chosen. Not in 3D-model export, library pictures or MatKit bakes.
+- **Second highlight** (`lob2`, `lobRough`) and **reflection colour at the edges** (`edge`).
+- **Kind of surface** (`shade`): Normal, Hair, Eye, Thin leaf, Unlit. Hair has two highlights along the strands and light from behind; an eye has a clear bulge over an iris that shifts with the view, and follows the viewer.
+- **21 materials**, 911 -> 932. Three presets with blends.
+- New files `mm_more.js`, `mm_more_glsl_shared.js`; one-line hooks elsewhere; `apply` split so `fill` can be used alone; the export note lists what a model leaves out.
+- **Cost**, whole frame on a software renderer (no GPU here): plain 34 ms, second highlight 36, layer 38, hair 41, leaf 43, eye 45; brick 51, brick with moss 79. Nothing is added when unused.
+- **Checked:** 11 of 12 old views identical to v224 pixel by pixel; lava moves with the clock. 1,542 bakes without a seam. Blends of solid on solid, glass on glass, lava on gold, with snow on top: no GL error. Phone, tools, flow and full-app tests pass, engine "errors recorded: 0". Not tested: a real phone.
+- **Still not here, Unreal has it:** fog or cloud as a material inside a shape; a surface that really moves or gets displaced (its outline stays the shape's own); in the engine: live bounced light, automatic detail for any mesh, cloth, soft bodies, ragdolls, foot IK, hair made of strands, rectangle lights, virtual textures, a cutscene timeline, gamepad, VR, reverb, save games.
+
+## v226: the second, closer look at Unreal's materials (27 Dec 2026)
+
+All of it is off unless a material or a setting asks for it. New files `mm_plus.js`, `mm_plus_glsl_shared.js`; short hooks elsewhere.
+
+- **Kinds of surface**: Cartoon (steps of light, inked outline), Cloud (twenty steps through the shape, see-through against what is behind), Rooms behind windows (a room worked out behind every pane, some lit).
+- **Moves** (`move`): wind, ripples, breathing, jelly, waves, twist. Shadow and mirror image move with it. Flat shapes get more corners first.
+- **Raised by its texture** (`raise`): the height of the texture or pattern pushes the surface out, so the outline changes. Heights are read once from the graphics card for a finer copy (up to 140,000 triangles, 40,000 in low memory mode), 20 to 75 ms.
+- **Glow and burning**: heat in degrees, rim glow, burnt away with a glowing edge (the shadow has the holes too).
+- **Decals** (six), **close-up detail**, **hide the texture's repeats**, **sign film**, **other colour on the back**.
+- **Light comes through** (a view setting): window, blinds, leaves, fence, water; on the shape and the floor; can move.
+- **14 materials**, 932 -> 946. Four presets. Presets now keep what they set for v225's and v226's settings.
+- **Cost**, whole frame on a software renderer: plain 34 ms; cartoon, rooms, heat, decal 33 to 36; leaves in the light 49; cloud 59; burnt away 71; moving 75. Brick 46, repeats hidden 53, raised 92.
+- **Checked:** 11 of 12 old views identical to v225 pixel by pixel, lava at most 2 levels (moves by itself). 1,556 bakes without a seam. Raised on all eleven shapes, five new kinds on all eleven shapes, everything switched on at once: no GL error. Phone, tools, flow, blend and full-app tests pass, engine "errors recorded: 0". Not tested: a real phone.
+- **Engine**, separately: game controllers and the echo of the place, on a branch of their own (`pad-and-echo`).

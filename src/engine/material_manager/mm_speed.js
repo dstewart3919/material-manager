@@ -286,7 +286,7 @@
         K.key = null;
         return null;
       }
-      const m = C.m, cam = C.cam, L = C.L, clip = [cx ? Math.floor(cx[0] * w) : 0, 0, cx ? Math.ceil(cx[1] * w) : w, h], fz = this.lookU(m).fuzz, pad = .015 + (fz && P.lkFuzz > 0 ? fz[0] * P.lkFuzz : 0);
+      const m = C.m, cam = C.cam, L = C.L, clip = [cx ? Math.floor(cx[0] * w) : 0, 0, cx ? Math.ceil(cx[1] * w) : w, h], fz = this.lookU(m).fuzz, pad = .015 + (this.plusPad || 0) + (fz && P.lkFuzz > 0 ? fz[0] * P.lkFuzz : 0);
       let box = F.edge ? this.boxOf(cam, w, h, pad) : [0, 0, w, h];
       box = [Math.max(box[0], clip[0]), box[1], Math.min(box[2], clip[2]), box[3]];
       const calm = K.C === C && K.gen === this.fitGen && K.rt === rt && K.sky === this.sky && K.caus === this.lkC && K.clip === clip.join(), held = F.under && calm && (!floorOn || this.roundFloor(m, MU));
@@ -343,6 +343,7 @@
       }
       Object.assign(K, { C, gen: this.fitGen, rt, sky: this.sky, caus: this.lkC, clip: clip.join(), box: box.join() });
       /* the shape, with four samples a pixel, and what is behind it */
+      O.scene = from.T[0]; /* what is behind the shape, for clouds (mm_plus.js) */
       target(ms);
       this.scissor(box);
       gl.enable(gl.DEPTH_TEST);

@@ -2,8 +2,8 @@
    Predator Engine · material manager · the Material Manager mode (material_manager/material_manager.js): MaterialManagerFX. v220.
    The fourth top-level mode of FX Lab (beside Effects, Game Engine and WebGPU Engine): one shape, one material, a room to reflect, and the library to pick from.
    What is in it:
-   the shape tool     sphere, torus, square (cube), pyramid, plane, cylinder, vase, cloth (PE_SHAPES, pe_shapes.js)
-   the library        904 known materials (PE_MATLIB, assets/pe_matlib_shared.js); a browser with a small rendered ball of each, drawn with its baked
+   the shape tool     sphere, torus, square (cube), pyramid, plane, cylinder, vase, cloth, knot, cone, gem (PE_SHAPES, pe_shapes.js)
+   the library        946 known materials (PE_MATLIB, assets/pe_matlib_shared.js); a browser with a small rendered ball of each, drawn with its baked
    texture where it has one (a small set of maps is baked for the picture, one material at a time, and freed again);
    Previous / Next step through one group or all: two arrows on the screen itself, with where you are between them (tap that for the library); the shape has its own two arrows at the top of the view; every number of the chosen material is a slider, so it can be changed and saved
    as one of "My materials" (kept in this browser)
@@ -26,8 +26,8 @@
 /* metal under a baked texture: one number for all of it, or -1 where the texture has its own metal and glow maps (pe_ptg_rig_shared.js) */
 const PTG_MET = m => m.ptg && typeof PTG !== 'undefined' && PTG.rig && PTG.rig.has(m.ptg) ? -1 : m.ptgMetal >= 0 ? m.ptgMetal : m.metal;
 const MaterialManagerFX = {
-  id: 'material_manager', name: 'Material Manager', tag: '904 known materials · shape tool · every material shader',
-  blurb: 'Pick a shape and a material. The library holds 904 materials, each with its look (colour, metal, roughness, how it bends and tints light, coat, sheen, glow, pattern) and its feel (density, friction, bounce). Every number is a slider: change one and save it as your own. Drag to orbit, pinch or scroll to zoom.',
+  id: 'material_manager', name: 'Material Manager', tag: '946 known materials · shape tool · every material shader',
+  blurb: 'Pick a shape and a material. The library holds 946 materials, each with its look (colour, metal, roughness, how it bends and tints light, coat, sheen, glow, pattern) and its feel (density, friction, bounce). Every number is a slider: change one and save it as your own. Drag to orbit, pinch or scroll to zoom.',
   postDefaults: { renderScale: 1, bloom: .3, bloomThresh: 1.6, vignette: .15, grain: 0, tonemap: 'PBR Neutral' },
   MASKS: ['All over', 'In the cracks', 'Where the second colour is not'],
   HITS: ['metal', 'concrete', 'wood', 'glass', 'plastic', 'rubber', 'ceramic', 'cloth', 'flesh', 'dirt', 'water', 'ice', 'snow', 'lava'],
@@ -57,7 +57,7 @@ const MaterialManagerFX = {
       Material: {
         material: { v: m.name, options: [...names, ...this.custom.map(c => c.name)], label: 'Material', rebuild: 1 },
         group: { v: 'All', options: ['All', 'Favourites', ...L.groups], label: 'Group for Next / Previous' },
-        _note: 'Library opens all 904 with a picture of each. Changing a slider below changes this copy only; Save as mine keeps it.'
+        _note: 'Library opens all 946 with a picture of each. Changing a slider below changes this copy only; Save as mine keeps it.'
       },
       Shape: {
         shape: { v: PE_SHAPES.names[0], options: PE_SHAPES.names, label: 'Shape', rebuild: 1, keep: 1 },
@@ -172,7 +172,7 @@ const MaterialManagerFX = {
   get buttons() {
     const M = MaterialManagerFX;
     /* Previous and Next are on the screen (nav), so they can be used with the panel shut; with that turned off they are put back here (panelSync) */
-    return [['Library (904)', () => M.openLibrary(), 'pri'], ['Shaders found', () => M.openCatalog()],
+    return [['Library (946)', () => M.openLibrary(), 'pri'], ['Shaders found', () => M.openCatalog()],
       ['Save as mine', () => M.saveMine()], ['Material JSON', () => M.openJson()], ['Reset view', () => M.resetView()]];
   },
   /* ---------- set-up ---------- */
@@ -308,9 +308,20 @@ const MaterialManagerFX = {
   },
   /* the material's numbers into the settings (and the sliders) */
   apply(P, name) {
+    if (!this.fill(P, name))
+      return;
+    this.curMat = name;
+    if (typeof cur !== 'undefined' && cur === this) {
+      refresh([...this.KEYS, 'material', 'parallax', 'tile', 'tint', 'puddle']);
+      save();
+    }
+    this.info(P);
+  },
+  /* the numbers alone, into any set of settings (also used for a second material: mm_more.js) */
+  fill(P, name) {
     const m = this.record(name);
     if (!m)
-      return;
+      return false;
     const D = PE_MATLIB.defaults;
     for (const k of this.KEYS) {
       let v = m[k] ?? D[k];
@@ -335,12 +346,7 @@ const MaterialManagerFX = {
     P.tint = m.ptgTint || 0;
     P.puddle = m.ptgPuddle || 0;
     P.material = name;
-    this.curMat = name;
-    if (typeof cur !== 'undefined' && cur === this) {
-      refresh([...this.KEYS, 'material', 'parallax', 'tile', 'tint', 'puddle']);
-      save();
-    }
-    this.info(P);
+    return true;
   },
   pick(name) {
     const P = state[this.id].fx;
@@ -568,7 +574,7 @@ const MaterialManagerFX = {
   },
   /* the shape with a material: back (when the material lets light through), then the picture into dst */
   drawShape(mesh, m, MU, cam, L, dst, o) {
-    const M = o.M || this.model(o.spin), needBack = m.trans > 0 || m.sss > 0, holes = MU.uLkC && MU.uLkC[0] > 0, two = mesh.geo.twoSided || holes, F = this.F || {};
+    const M = o.M || this.model(o.spin), needBack = m.trans > 0 || m.sss > 0, holes = MU.uLkC && MU.uLkC[0] > 0, two = mesh.geo.twoSided || holes || m.dissolve > 0, F = this.F || {};
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LESS);
     gl.depthMask(true);
@@ -583,7 +589,15 @@ const MaterialManagerFX = {
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.FRONT);
       use(this.p.back, { uVP: cam.VP, uM: M, uEye: cam.eye });
+      /* a cloud fills the whole shape: its far side, not the first wall behind */
+      if (m.shade === 'Cloud') {
+        gl.clearDepth(0);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.clearDepth(1);
+        gl.depthFunc(gl.GREATER);
+      }
       mesh.draw();
+      gl.depthFunc(gl.LESS);
       if (this.scOn)
         gl.enable(gl.SCISSOR_TEST);
     }
@@ -601,7 +615,7 @@ const MaterialManagerFX = {
     if (!o.out)
       this.fitNow = prog !== this.p.mat;
     /* 3: a shape that covers itself (the torus) has its depth laid down first, so each pixel is shaded once */
-    const pre = F.pre && !o.out && !holes && (mesh.geo.id === 'torus' || mesh.geo.id === 'vase');
+    const pre = F.pre && !o.over && !o.out && !holes && !(m.dissolve > 0) && ['torus', 'vase', 'knot'].includes(mesh.geo.id);
     if (pre) {
       gl.colorMask(false, false, false, false);
       use(this.p.depth, { uVP: cam.VP, uM: M });
@@ -633,16 +647,30 @@ const MaterialManagerFX = {
     U.uBackOn = bk ? I1 : I0;
     U.uOut = o.out ? I1 : I0;
     U.uExpo = o.expo || 1;
+    U.uScene = o.scene || this.white;
     use(prog, U);
     this.bindLight(prog);
     /* a shape with holes: their edges are smoothed by the 4x samples (what is behind shows through part of a pixel) */
-    const a2c = holes && o.msaa;
+    const a2c = holes && o.msaa && !o.over;
+    /* a second material over the first (mm_more.js): mixed in where it covers, at the same depth */
+    if (o.over) {
+      gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(false);
+      gl.enable(gl.BLEND);
+      gl.blendColor(0, 0, 0, Math.min(1, o.over));
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.CONSTANT_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    }
     if (a2c)
       gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     mesh.draw();
     if (a2c)
       gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    if (pre)
+    if (o.over) {
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    }
+    if (pre || o.over)
       gl.depthFunc(gl.LESS);
     return lay;
   },
@@ -1418,4 +1446,4 @@ const MaterialManagerFX = {
     };
   }
 };
-CREDITS[0][1].push(['Material Manager', 'A shape tool (sphere, torus, cube, pyramid, plane), a library of 904 known materials and one material shader (GGX reflection, clear coat, sheen, thin film, light under the surface, two-surface refraction with Beer–Lambert tint, 21 solid patterns), five lighting rooms prefiltered on the GPU, and the Parallax Texture Generator\u2019s tileable maps drawn with that tool\u2019s parallax occlusion mapping (occlusion and relief walks, self-shadow, puddles), laid without a seam. Written for FX Lab. Metal reflectances, indices of refraction and densities are typical published values; the split-sum environment approximation is after Karis (2013, 2014) and the cloth sheen after Estevez and Kulla (2017).', '', 'Material Manager']);
+CREDITS[0][1].push(['Material Manager', 'A shape tool (sphere, torus, cube, pyramid, plane), a library of 946 known materials and one material shader (GGX reflection, clear coat, sheen, thin film, light under the surface, two-surface refraction with Beer–Lambert tint, 21 solid patterns), five lighting rooms prefiltered on the GPU, and the Parallax Texture Generator\u2019s tileable maps drawn with that tool\u2019s parallax occlusion mapping (occlusion and relief walks, self-shadow, puddles), laid without a seam. Written for FX Lab. Metal reflectances, indices of refraction and densities are typical published values; the split-sum environment approximation is after Karis (2013, 2014) and the cloth sheen after Estevez and Kulla (2017).', '', 'Material Manager']);

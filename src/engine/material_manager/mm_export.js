@@ -398,6 +398,16 @@
         no.push('The bumps of the drawn pattern: colour, roughness and metal are there, the relief is not.');
       if (m.glow > 0 && m.emitMask && !R.glow)
         no.push('Where the glow shows: the whole surface glows in the model.');
+      if (m.layer > 0)
+        no.push('The top layer: the model has the material under it.');
+      if (P.mixWith && P.mixWith !== 'None')
+        no.push('The second material: the model has the first one only.');
+      if (m.shade && !['Normal', 'Unlit'].includes(m.shade))
+        no.push('Hair, eye, leaf, cartoon, cloud and room shading: the model has the plain colour.');
+      if ((m.move && m.move !== 'Still') || m.raise > 0)
+        no.push('Moving and raised surface: the model has the plain shape.');
+      if (m.heat > 0 || m.rim > 0 || m.dissolve > 0 || m.retro > 0 || (m.decal && m.decal !== 'None'))
+        no.push('Heat, rim glow, burning, sign film and decals.');
       no.push('The Finish settings (worn edges, fingerprints, fuzz, holes, glints).');
       F.push(['READ ME.txt', TE.encode(`${m.name}, on the ${P.shape.toLowerCase()}\nMade with Material Manager\n\nmodel.glb      the shape with its material. In Blender: File, Import, glTF 2.0. Units are metres, Y is up.\n${has.length ? 'maps           ' + has.join(', ') + ', ' + N + ' pixels square' + (T ? '; they repeat without a seam. In Unity or Unreal, switch off sRGB for all but colour. The normal map is the OpenGL kind (green is up); Unreal wants green turned over.' : '; laid out for this shape only.') + '\n' : ''}material.json  every number\nthree.js.txt   the material as three.js code\n\nNot carried over:\n- ${no.join('\n- ')}\n`)]);
       return { blob: zip(F), files: F.map(f => [f[0], f[1].length]), no };

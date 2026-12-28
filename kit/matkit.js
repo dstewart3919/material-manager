@@ -2982,6 +2982,7 @@ const G = { M: 'Metal', S: 'Stone and masonry', W: 'Wood', P: 'Plastic and rubbe
 B: 'Walls and roofs', I: 'Interior finishes', A: 'Skin and creatures', V: 'Vehicles and armour', K: 'Spacecraft', T: 'Rig and hull detail' };
 const defaults = { metal: 0, rough: .5, ior: 1.5, spec: 1, coat: 0, coatRough: .06, sheen: 0, sheenColor: '#ffffff', sss: 0, sssColor: '#ffffff', trans: 0, absorb: '#ffffff', depth: 1, disp: 0, thin: 0,
 emit: '#000000', glow: 0, emitMask: 0, aniso: 0, film: 0, filmNm: 380, pattern: 'none', scale: 1, amount: .5, variant: 0, bump: .5, color2: '#808080', rough2: -1, metal2: -1, ptg: '', ptgP: null, ptgIso: 0, ptgAuto: 1, ptgMetal: -1, ptgTint: 0, ptgPuddle: 0,
+layer: 0, layColor: '#d08030', layThick: .6, layRough: .05, layMilk: 0, layUneven: .3, lob2: 0, lobRough: .5, edge: '#ffffff', shade: 'Normal', mixWith: 'None', mixHow: 'Patches', mixAmt: .5, mixSize: 1, mixSoft: .15, move: 'Still', moveAmt: .5, moveSpeed: 1, raise: 0, dissolve: 0, disColor: '#ff7a18', disSize: 1, heat: 0, rim: 0, rimColor: '#40b0ff', micro: 0, retro: 0, backOn: false, backColor: '#c8402a', noRepeat: false, decal: 'None', decColor: '#f2c21a', decSize: 1, decWear: .15, toonSteps: 3, toonInk: .5, roomsLit: .55,
 density: 1000, friction: .5, bounce: .3, frictionRule: 'average', bounceRule: 'average', hit: 'concrete' };
 const list = [];
 const M = (id, name, g, color, o) => list.push({ id, name, group: G[g], color, ...o });
@@ -3897,6 +3898,53 @@ rig('finish.blued', 'Gun finish, polished blue', '#131726', 'rigblued', null, { 
 rig('finish.phosphate', 'Gun finish, phosphate grey', '#454745', 'rigphos', null, { metal: .6, rough: .75, ptgIso: 1, ...gm });
 rig('finish.ceramic', 'Gun finish, ceramic coat (tan)', '#6e5e45', 'rigceramic', null, { rough: .6, ptgIso: 1, ...gm });
 rig('finish.edge_wear', 'Edge wear over dark paint', '#1f2124', 'rigwear', null, { rough: .5, ptgIso: 1, ...gm });
+M('gem.abalone', 'Abalone shell', 'C', '#7fa8a4', { rough: .14, ior: 1.6, film: 1, filmNm: 520, pattern: 'strata', color2: '#9a86a8', amount: .5, scale: 1.2, bump: .12, coat: .5, coatRough: .05, density: 2700, friction: .4, bounce: .4, hit: 'ceramic' });
+M('metal.molten_bronze', 'Molten bronze', 'M', '#ff9a3c', { metal: .6, rough: .35, pattern: 'patches', color2: '#3a2618', metal2: .7, rough2: .6, scale: .9, amount: .5, bump: .5, emit: '#ff6a14', glow: 3, emitMask: 2, density: 7700, friction: .3, bounce: 0, hit: 'lava' });
+M('gem.lava_glass', 'Lava glass (lit from inside)', 'C', '#ff8a60', { rough: .05, ior: 1.5, pattern: 'patches', color2: '#1a0a08', rough2: .05, scale: .8, amount: .62, bump: .05, coat: 1, coatRough: .03, sss: .5, sssColor: '#ff4418', emit: '#ff3208', glow: 1.3, emitMask: 2, density: 2450, friction: .3, bounce: .4, hit: 'glass' });
+M('special.fibre_optic', 'Fibre-optic bundle (carrying light)', 'X', '#0c1620', { rough: .25, pattern: 'grid', variant: 3, color2: '#04070b', rough2: .5, bump: .3, emit: '#7ae0ff', glow: 1.6, emitMask: 1, density: 1200, friction: .4, bounce: .3, hit: 'plastic' });
+M('organic.mycelium', 'Glowing mycelium', 'O', '#1a2418', { rough: .8, pattern: 'nebula', variant: 4, color2: '#2f4a2c', scale: 1.1, amount: .8, bump: .8, emit: '#8cff3c', glow: 1.9, emitMask: 1, density: 400, friction: .7, bounce: .1, hit: 'flesh' });
+M('liquid.pool', 'Swimming pool (light on the floor)', 'L', '#1c9cb4', { rough: .04, ior: 1.33, coat: 1, coatRough: .02, pattern: 'nebula', variant: 3, color2: '#1c9cb4', amount: 0, scale: 1, bump: .15, emit: '#7fe6e6', glow: .55, emitMask: 1, density: 1000, friction: .1, bounce: 0, hit: 'water' });
+M('stone.celadon', 'Celadon glaze', 'S', '#a9cdb9', { rough: .08, ior: 1.52, coat: 1, coatRough: .02, sss: .35, sssColor: '#d8f4e4', pattern: 'patches', color2: '#7fae98', rough2: .08, scale: .7, amount: .4, bump: .04, density: 2400, friction: .35, bounce: .3, hit: 'ceramic' });
+const hair = (id, name, color, o) => M('hair.' + id, 'Hair (' + name + ')', 'A', color, { shade: 'Hair', rough: .32, density: 1300, friction: .4, bounce: .1, hit: 'cloth', ...o });
+const eye = (id, name, color, color2, o) => M('eye.' + id, name, 'A', color, { shade: 'Eye', color2, amount: .34, rough: .3, bump: 0, coat: 1, coatRough: .015, sss: .3, sssColor: '#ff9a80', density: 1100, friction: .1, bounce: .2, hit: 'flesh', ...o });
+M('layer.shellac', 'Walnut under amber shellac', 'I', '#6e4a30', { rough: .5, pattern: 'wood', color2: '#3a2416', amount: .7, bump: .3, layer: 1, layColor: '#e08a2c', layThick: .55, layRough: .05, layUneven: .5, density: 650, friction: .4, bounce: .3, hit: 'wood' });
+M('layer.candy_blue', 'Blue lacquer over brushed metal', 'V', '#e4e6e8', { metal: 1, rough: .28, aniso: .6, pattern: 'brushed', amount: .6, bump: .3, layer: 1, layColor: '#1450d8', layThick: .7, layRough: .03, layUneven: .15, density: 2700, friction: .35, bounce: .4, hit: 'metal' });
+M('layer.ice_rock', 'Rock under a sheet of ice', 'L', '#6a6058', { rough: .85, pattern: 'speckle', color2: '#33302c', amount: .5, bump: 1.2, layer: 1, layColor: '#a8d8ea', layThick: .7, layRough: .05, layMilk: .05, layUneven: .9, density: 2300, friction: .06, bounce: .15, hit: 'ice' });
+M('layer.frosted_steel', 'Steel behind frosted film', 'I', '#c4c6c7', { metal: 1, rough: .15, aniso: .5, pattern: 'brushed', amount: .5, bump: .3, layer: 1, layColor: '#e6f0f2', layThick: .8, layRough: .42, layMilk: .07, layUneven: 0, density: 7000, friction: .5, bounce: .4, hit: 'metal' });
+M('layer.resin_brass', 'Brass in green resin', 'X', '#d8b45c', { metal: 1, rough: .3, pattern: 'flakes', amount: .8, scale: .6, layer: 1, layColor: '#1f9a58', layThick: .9, layRough: .02, layUneven: .4, density: 1800, friction: .4, bounce: .4, hit: 'plastic' });
+M('metal.chrome_hazy', 'Hazy chrome (second highlight)', 'M', '#d6d7d9', { metal: 1, rough: .04, lob2: .5, lobRough: .42, density: 7190, friction: .45, bounce: .4, hit: 'metal' });
+M('metal.gold_rose_edge', 'Two-tone gold (pink at the edges)', 'M', '#e8b84c', { metal: 1, rough: .2, lob2: .3, lobRough: .5, edge: '#ff5a7a', density: 15000, friction: .45, bounce: .3, hit: 'metal' });
+hair('black', 'black', '#0c0a0a');
+hair('brown', 'dark brown', '#2e1a10');
+hair('auburn', 'auburn', '#6a2410', { rough: .3 });
+hair('blonde', 'blonde', '#b98d4e', { rough: .36 });
+hair('silver', 'silver', '#a9abb0', { rough: .4 });
+eye('brown', 'Eye (brown)', '#5a3014', '#8a4a18');
+eye('blue', 'Eye (blue)', '#3f7fc0', '#a8b48c');
+eye('green', 'Eye (green)', '#4f8a48', '#b08a34');
+eye('cat', 'Eye (cat, slit pupil)', '#c8b020', '#6fae30', { variant: 1, amount: .3 });
+eye('dragon', 'Eye (dragon)', '#d83a08', '#ffb400', { variant: 1, amount: .16, coatRough: .01 });
+const leaf = (id, name, color, color2, glow, o) => M('leaf.' + id, name, 'O', color, { shade: 'Thin leaf', color2, sssColor: glow, rough: .42, amount: .8, bump: 0, density: 600, friction: .4, bounce: .05, hit: 'cloth', ...o });
+leaf('maple', 'Maple leaf (light through)', '#a8300c', '#6a1a08', '#ff7a20');
+leaf('beech', 'Beech leaf (light through)', '#4c8420', '#2c5210', '#c4f03c');
+leaf('petal', 'Flower petal (light through)', '#e47aa4', '#b03a70', '#ffa0b8', { rough: .55, amount: .35 });
+M('special.unlit', 'Unlit white', 'X', '#e8e8e8', { shade: 'Unlit', rough: 1, spec: 0, density: 1000, friction: .5, bounce: .3, hit: 'plastic' });
+const toon = (id, name, color, o) => M('toon.' + id, 'Cartoon ' + name, 'X', color, { shade: 'Cartoon', rough: .35, density: 1000, friction: .5, bounce: .4, hit: 'plastic', ...o });
+toon('red', 'red', '#d8262a');
+toon('blue', 'blue', '#2a7ad8');
+toon('skin', 'skin', '#f0b48c', { rough: .9, toonSteps: 2 });
+toon('metal', 'metal', '#b9c0c8', { rough: .12, toonSteps: 5 });
+const cloud = (id, name, color, color2, o) => M('cloud.' + id, name, 'X', color, { shade: 'Cloud', color2, amount: .5, rough: 1, spec: 0, sss: .01, density: 1, friction: .02, bounce: 0, hit: 'cloth', ...o });
+cloud('white', 'White cloud', '#ffffff', '#9fb0c8');
+cloud('storm', 'Storm cloud', '#8c929c', '#2c313a', { amount: .85 });
+cloud('smoke', 'Orange signal smoke', '#ff8a2c', '#8a2c08', { amount: .7, scale: 1.4 });
+M('rooms.office', 'Office windows at night (rooms inside)', 'S', '#8d9096', { shade: 'Rooms behind windows', rough: .6, roomsLit: .7, density: 2300, friction: .6, bounce: .1, hit: 'glass' });
+M('rooms.brick', 'Apartment windows (rooms inside)', 'S', '#8a4632', { shade: 'Rooms behind windows', rough: .85, roomsLit: .4, density: 1900, friction: .6, bounce: .1, hit: 'glass' });
+M('heat.iron_900', 'Iron at 900 degrees', 'M', '#3a3532', { metal: .6, rough: .7, pattern: 'patches', color2: '#5a4a40', amount: .3, bump: .4, heat: 900, density: 7800, friction: .5, bounce: .1, hit: 'metal' });
+M('heat.steel_1300', 'Steel at 1,300 degrees', 'M', '#4a4540', { metal: .6, rough: .6, pattern: 'patches', color2: '#2c2622', amount: .25, bump: .4, heat: 1300, density: 7800, friction: .5, bounce: .1, hit: 'metal' });
+M('sign.film_yellow', 'Road-sign film (yellow)', 'V', '#f2b90c', { rough: .35, retro: .9, coat: .5, density: 1300, friction: .5, bounce: .2, hit: 'plastic' });
+M('sign.film_white', 'Road-sign film (white)', 'V', '#e8eaec', { rough: .35, retro: .8, coat: .5, density: 1300, friction: .5, bounce: .2, hit: 'plastic' });
+M('organic.jelly_wobble', 'Wobbling jelly', 'O', '#d81c3a', { trans: .7, ior: 1.35, depth: .9, absorb: '#e0203c', rough: .04, sss: .4, sssColor: '#ff4a5a', move: 'Jelly', moveAmt: .55, density: 1050, friction: .2, bounce: .6, hit: 'flesh' });
 const byId = new Map(list.map((m, i) => [m.id, i]));
 const byName = new Map(list.map((m, i) => [m.name.toLowerCase(), i]));
 const lin = h => {
@@ -3927,6 +3975,208 @@ m = typeof m === 'string' ? this.get(m) : { ...defaults, ...m };
 return { friction: m.friction, restitution: m.bounce, frictionRule: m.frictionRule, restitutionRule: m.bounceRule, density: m.density };
 } };
 })();
+const MM_EXTRA_GLSL = {
+flags: [['LK_PATCH', 'uLkE.x'], ['LK_TOP', 'uLkE.z'], ['LK_VIEW', 'uLkD.w']],
+decl: `uniform vec4 uLkE;
+#define LK_PATCH (uLkE.x>0.)
+#define LK_TOP (uLkE.z>0.)
+#define LK_VIEW (uLkD.w>0.)
+float mmNm,mmFy;   /* the film's thickness here (nm) and how much film there is */
+`,
+mat: `
+/* a film that is thicker in some places than in others. Opal: small patches, each its own colour, that light up at different angles. Shell and oil: slow bands */
+void mmPatch(vec3 p,float c,inout vec3 base){ float k=floor(uLkE.x), s=fract(uLkE.x);
+  if(k<1.5){ vec3 w=p*5.2+(mmN(p*4.)-.5)*1.6, V=mmV(w); float e=smoothstep(.0,.16,V.y-V.x), h=fract(V.z*7.31), on=smoothstep(.25,.85,.5+.5*sin(V.z*41.+c*9.));
+    mmNm*=1.+s*(h*1.5-.62); vec3 f=mmFilm(c,250.+h*330.); base=mix(base,base*(.25+f*1.5),s*e*(.25+.75*on)); }
+  else { float a=mmF(p*1.5+vec3(3.,7.,1.),4), b=mmF(p*vec3(3.2,4.4,3.2)+a*5.,4); float t=a*.9+b*.6; mmNm*=1.+s*(t*2.4-1.7);
+    base=mix(base,base*(.45+1.1*mmFilm(c,220.+520.*t)),s*.45); } }
+/* what has settled on the sides that face up. Gives how much of this point it covers, and turns the surface into it */
+float mmTop(vec3 p,float ny,float nyb,float occ,inout vec3 base,inout float rough,inout float metal,out float h){
+  float k=uLkE.z, n=mmF(p*3.1+5.,4), f=mmN(p*70.), g=mmN(p*17.+2.), up=mix(ny,nyb,.3);
+  float e=up+(n-.5)*(k<1.5?.55:.95)+(1.-occ)*.12-(1.1-1.35*uLkE.w), c=k<1.5?smoothstep(.0,.17,e):k<2.5?smoothstep(.0,.2,e+(g-.5)*.25):smoothstep(-.1,.75,e)*(.72+.28*f);
+  vec3 b=k<1.5?vec3(.84,.88,.93)*(.95+.05*f):k<2.5?mix(vec3(.035,.07,.012),vec3(.17,.24,.05),clamp(g*.8+f*.5-.15,0.,1.)):vec3(.4,.345,.27)*(.9+.2*f);
+  base=mix(base,b,c); rough=mix(rough,k<1.5?.7:k<2.5?1.:.95,c); metal*=1.-c;
+  h=k<1.5?smoothstep(.0,.4,e)*.03+n*.012+f*.0006:k<2.5?smoothstep(.0,.3,e)*.012+g*.007+f*.004:0.; return c; }
+/* one square of the test pattern: colours that grow along u (red) and v (green), and a letter F, so a mirrored, turned or stretched texture shows at once */
+vec3 mmSquares(vec2 u){ vec2 f=fract(u), q=floor(f*4.); float k=mod(q.x+q.y,2.); vec3 c=mix(vec3(.1,.11,.14),vec3(.5),k)+vec3(f.x,f.y,.12)*.45;
+  bool F=(f.x>.3&&f.x<.42&&f.y>.18&&f.y<.82)||(f.x>.3&&f.x<.74&&f.y>.7&&f.y<.82)||(f.x>.3&&f.x<.64&&f.y>.45&&f.y<.56);
+  float ed=min(min(f.x,1.-f.x),min(f.y,1.-f.y)); return F?vec3(1.):ed<.012?vec3(1.,.75,.1):c; }
+`,
+flow: `if(k>3.5){ if(k>6.5) return 1.; float x=k<4.5?p.y*.62+.05*sin(p.x*7.+p.z*5.):k<5.5?atan(p.z,p.x)*.31831+floor(p.y*3.)*.37:mmF(p*1.5+4.,3)*3.2;
+    float d=fract((k<4.5?x:-x)-t*(k>5.5?.24:.3)); d=k<4.5?d:1.-d; float w=exp(-d*6.)*smoothstep(0.,.2,d); return .55+3.6*w; }
+  `,
+main: `
+  mmNm=uFx.z; mmFy=uFx.y; float cov=0.; if(LK_PATCH) mmPatch(vO,max(dot(N,V),0.),base);
+  if(LK_TOP){ float th; cov=mmTop(vO,Ng.y,N.y,ao,base,rough,metal,th); vec3 Nt=normalize(mix(Ng,mmBump(Ng,th),gz)); N=normalize(mix(N,Nt,cov)); ao=mix(ao,1.,cov*.8); }
+  if(LK_VIEW){ cov=1.; base=vec3(.42); rough=.72; metal=0.; }
+  float bare=1.-cov; mmFy*=bare; pt.n*=bare;`,
+end: `
+  if(LK_VIEW){ if(uLkD.w>2.5){ vec2 u=tri?(an.x>an.y&&an.x>an.z?pX:an.y>an.z?pY:pZ):uvm; col=mmSquares(u)*(.25+1.3*dot(col,vec3(.333))); } else if(uLkD.w>1.5) col=pow(N*.5+.5,vec3(2.2)); }`
+};
+const MM_MORE_GLSL = {
+flags: [['LK_LAYER', 'uLay.x'], ['LK_LOBE', 'uLob.x'], ['LK_SHADE', 'uLob.z'], ['LK_EDGE', 'uEdge.a'], ['LK_MIX', 'uMix.x']],
+decl: `uniform vec4 uLay,uLayC,uLob,uEdge,uMix;
+#define LK_LAYER (uLay.x>0.)
+#define LK_LOBE (uLob.x>0.)
+#define LK_SHADE (uLob.z>0.)
+#define LK_EDGE (uEdge.a>0.)
+#define LK_MIX (uMix.x>0.)
+float mmHh=.5,mmMk=1.;   /* the height of the surface here (0..1), how much of the material under this one is covered */
+`,
+mat: `
+/* where a material laid over another shows. Its own high parts come through first, so stones, rust and paint break along their own shapes */
+float mmMixAt(vec3 p,float ny,float h){ float k=uMix.x, s=uMix.z, f, n=mmF(p*1.7*s+11.,5);
+  if(k<1.5) f=(n-.5)*2.1; else if(k<2.5) f=(mmF(vec3(p.x*7.*s,p.y*.4*s,p.z*7.*s)+3.,4)-.5)*2.+(p.y-1.)*.35; else if(k<3.5) f=1.-p.y+(n-.5)*.8;
+  else if(k<4.5) f=ny*.8+(n-.5)*.9; else if(k<5.5) f=(mmN(p*19.*s)-.5)*1.7+(n-.5)*.7; else if(k<6.5) f=(abs(fract(p.y*1.6*s)-.5)-.25)*3.6; else f=p.x*2.;
+  f+=(h-.5)*(k>5.5?.0:.7)+(uMix.y-.5)*(k>6.5?2.:2.3); float w=max(uMix.w*.6,.012); return smoothstep(-w,w,f); }
+/* an eye. d: the direction from the middle of the ball, Vo: the way to the viewer, Lo: to the light, all in the shape's own space. The iris lies behind a clear bulge
+   and is seen through it, so it shifts as the view moves; light entering on one side brightens the other. Gives how much this is cornea; n is the tilt of the bulge */
+float mmEye(vec3 d,vec3 Vo,vec3 Lo,inout vec3 base,inout float rough,out vec3 n){ const float A=.56, S=.5312, C=.8473;   /* half the iris's angle, its sine, its cosine */
+  float c=clamp(d.z,-1.,1.), r=acos(c)/A; n=vec3(d.xy,0.)*(1.-smoothstep(.72,1.12,r))*.55*smoothstep(0.,.3,r);
+  /* the white: a little yellow and pink away from the iris, with fine blood vessels that thin out towards it */
+  vec3 q=d*3.2; q+=(vec3(mmN(q*1.7),mmN(q*1.7+5.),mmN(q*1.7+9.))-.5)*1.1; float v1=pow(1.-abs(mmN(q*1.9)*2.-1.),26.), v2=pow(1.-abs(mmN(q*4.3+4.)*2.-1.),18.)*.55;
+  vec3 w=mix(vec3(.80,.77,.73),vec3(.74,.60,.52),smoothstep(1.,3.6,r)); w=mix(w,vec3(.55,.06,.04),clamp((v1+v2)*smoothstep(1.15,2.6,r)*.75,0.,1.));
+  vec3 R=refract(-Vo,normalize(d+n),1./1.376); float t=(C-.05-c)/min(R.z,-.12); vec2 p=(d.xy+R.xy*max(t,0.))/S; float ir=length(p), an=atan(p.y,p.x)*.1591549;
+  float slit=uPatP.z, pr=uPatP.y, pd=slit>.5?length(vec2(p.x/(.16+.5*pr),p.y/.92))*pr*1.35:ir;   /* the pupil: round, or an upright slit */
+  float f1=mmNp(vec2(an*90.,ir*2.2),vec2(90.,64.),3.), f2=mmNp(vec2(an*210.+f1*2.,ir*5.),vec2(210.,64.),8.), f3=mmNp(vec2(an*26.,ir*3.),vec2(26.,64.),5.);
+  float fib=f1*.5+f2*.3+f3*.35, col1=smoothstep(pr+.34,pr+.06,ir+(f1-.5)*.16);
+  vec3 I=mix(uBase,uBase2,col1*.85)*(.28+1.45*fib*fib+.25*f3); I*=mix(1.,.16,smoothstep(.76,1.,ir)); I*=.62+1.15*clamp(.45-dot(p,Lo.xy)*.75,0.,1.);
+  float pu=smoothstep(pr-.02,pr+.035,pd); I*=pu; float in1=1.-smoothstep(.93,1.06,r+(f3-.5)*.05);
+  base=mix(w*(1.-.45*smoothstep(1.35,1.,r)),I,in1); rough=mix(.28,.6,in1); return in1; }
+/* hair: strands run along B. Two highlights, one white and moved towards the root, one in the hair's colour and moved towards the tip; light behind glows through */
+vec3 mmHair(vec3 base,vec3 Bt,vec3 Ng,vec3 V,vec3 L,vec3 E,vec3 K,float s1,float s2,float ao,float ro,vec3 P){
+  vec3 H=normalize(L+V), T1=normalize(Bt+Ng*(-.10+(s1-.5)*.5+(s2-.5)*.09)), T2=normalize(Bt+Ng*(.17+(s1-.5)*.6+(s2-.5)*.09)); float e1=mix(420.,24.,ro), h1=dot(T1,H), h2=dot(T2,H);
+  float a=pow(max(1.-h1*h1,0.),e1*.5)*sqrt(e1)*.05, b=pow(max(1.-h2*h2,0.),e1*.11)*sqrt(e1)*.028*(.35+1.3*s1), nl=dot(Ng,L), tl=dot(Bt,L);
+  vec3 tint=pow(max(base,1e-3),vec3(.62)), c=base*(E*(.25+.75*sqrt(max(1.-tl*tl,0.)))*clamp((nl+.35)/1.35,0.,1.)*.36+mmIrr(Ng)*ao*.8);
+  float w=smoothstep(-.1,.35,nl); c+=E*w*(a+tint*b*2.2); c+=K*tint*tint*pow(max(dot(-V,L),0.),5.)*(1.-abs(dot(Ng,V)))*.55;
+  /* the room in the strands: what a thin rod mirrors is spread across it, so the reflection is taken with the strand's direction removed */
+  vec3 n1=normalize(V-T1*dot(V,T1)), n2=normalize(V-T2*dot(V,T2)); n1=normalize(mix(n1,Ng,.55)); n2=normalize(mix(n2,Ng,.55));
+  float fr=.045+.5*pow(1.-max(dot(Ng,V),0.),5.); return c+(mmEnv(reflect(-V,n1),clamp(ro+.12,0.,1.))*fr*1.6+mmEnv(reflect(-V,n2),clamp(ro+.4,0.,1.))*tint*.17*(.4+1.2*s1))*ao; }
+`,
+first: `
+  if(LK_MIX){ mmHh=uTexOn==1?mmHh:pt.h; mmMk=mmMixAt(vO,Ng.y,mmHh); if(mmMk<.004) discard; }
+  float eyeC=0., hs1=.5, hs2=.5, lfV=0.; if(LK_SHADE){ mat3 R3=mat3(uM);
+    if(LK_KF>1.5&&LK_KF<2.5){ vec3 en, Vo=normalize(V*R3), d=normalize(vNo)*side; vec3 gz=normalize(mix(vec3(.36,0.,.93),normalize((uEye-(uM*vec4(0.,.7,0.,1.)).xyz)*R3),.82)), gx=normalize(cross(vec3(0.,1.,0.),gz)); mat3 G=transpose(mat3(gx,cross(gz,gx),gz));   /* it follows the viewer, with a little sway as the shape turns */
+      eyeC=mmEye(G*d,G*Vo,G*normalize(uKeyD*R3),base,rough,en); metal=0.; N=normalize(N+R3*(en*G)); }
+    else if(LK_KF>2.5){ if(LK_KF<3.5){ vec2 q=vUv*uMap.xy*vec2(2.,1.); float lx=abs(fract(q.x)-.5)*2., sy=abs(fract(q.y*9.-pow(lx,1.25)*2.2)-.5), wx=fwidth(q.x)*2., wy=fwidth(q.y)*9.;   /* a midrib, side veins that rise from it, a fine net between */
+        vec3 c=mmV(vO*21.); float ft=1.-smoothstep(.2,.8,length(fwidth(vO))*21.); lfV=max(max((1.-smoothstep(.02,.045+wx,lx))*min(1.,.14/(wx+.001)),(1.-smoothstep(.02,.055+wy,sy))*min(1.,.3/(wy+.001))*.8*(1.-.55*lx)),(1.-smoothstep(.0,.09,c.y-c.x))*.38*ft);
+        base=mix(uBase*(.8+.4*mmF(vO*3.,3)),uBase2,lfV*uPatP.y); N=normalize(N+T0*sign(fract(q.x)-.5)*(1.-smoothstep(.0,.12,lx))*.35*min(1.,.05/(wx+.001))); } }
+    else if(LK_KF<1.5){ bool al=uLob.w>.5; vec2 hq=al?vUv.yx*uMap.yx:vUv*uMap.xy, hw=al?ceil(uPatR.yx):ceil(uPatR), hf=al?vec2(56.,2.):vec2(96.,2.);   /* x across the strands, y along them */
+      float wv=(mmNp(hq*vec2(5.,1.),vec2(hw.x*5.,hw.y),6.)-.5)*7.; vec2 hu=hq*hf; hu.x+=wv; vec2 hp=hw*hf;
+      float k1=1.-smoothstep(.45,1.1,fwidth(hu.x)), k2=1.-smoothstep(.45,1.1,fwidth(hu.x)*2.), k3=1.-smoothstep(.45,1.1,fwidth(hu.x)*4.);
+      hs1=.5+(mmNp(hu,hp,4.)-.5)*.5*k1+(mmNp(hu*2.,hp*2.,9.)-.5)*.45*k2+(mmNp(hu*4.,hp*4.,2.)-.5)*.4*k3; hs2=mmNp(vec2(hq.x*17.+wv*.5,hq.y),vec2(hw.x*17.,hw.y),2.); metal=0.;
+      base*=(.42+1.*hs1)*(.7+.55*hs2); ao*=.6+.6*hs2; vec3 ac=al?B0:T0; N=normalize(N+ac*((hs2-.5)*.4+(hs1-.5)*.7)); } }`,
+under: `
+  float lyC=0., lyT=0.; if(LK_LAYER){ float n=mmF(vO*2.1+17.,4); lyT=max(uLay.y*(1.+uLay.w*((n-.5)*2.4+(1.-ao)*.9)),.02); lyC=uLay.x>.995?1.:smoothstep(1.-uLay.x-.1,1.-uLay.x+.06,(mmF(vO*1.6+31.,5)-.5)*1.5+.5+(1.-ao)*.15); lyC*=bare;
+    float br=uLay.z*min(lyT,1.5)*.8; rough=mix(rough,min(sqrt(rough*rough+br*br),1.),lyC); }`,
+lobe: `
+  vec3 eR=mmEnvP(vP,Rr,rough); if(LK_LOBE){ float r2=clamp(uLob.y,.02,1.), a2=max(r2*r2,.0015); eR=mix(eR,mmEnvP(vP,Rr,r2),uLob.x); spec=mix(spec,Fh*mmD(a2,nh)*mmVis(a2,nv,nl),uLob.x); }
+  if(LK_EDGE){ Fe*=mix(vec3(1.),uEdge.rgb,pow(1.-nv,2.5)); spec*=mix(vec3(1.),uEdge.rgb,pow(1.-vh,2.5)); }`,
+hair: `
+  if(LK_SHADE&&LK_KF<1.5) col=mix(col,mmHair(base,uLob.w>.5?T0:B0,normalize(mix(Ng,Nb,.6)),V,L,E,uKeyC*mix(sh,1.,.4),hs1,hs2,ao,rough,vP),bare);
+  /* a thin leaf: light on the far side comes through in the light-through colour, darker along the veins. Unlit: the colour as it is, no light sums */
+  if(LK_SHADE&&LK_KF>2.5){ if(LK_KF<3.5){ vec3 tt=uSss.rgb*(.55+.45*clamp(base*2.2,0.,1.))*(1.-.6*lfV); col+=tt*(uKeyC*max(dot(-Nb,L)*.85+.15,0.)*.3183099+mmIrr(-Nb)*.55)*bare; } else if(LK_KF<4.5) col=mix(col,base,bare); }`,
+over: `
+  if(LK_LAYER&&lyC>0.){ vec3 Nl=normalize(mix(N,Ng,clamp(.35+lyT,0.,.92))); float lr=clamp(uLay.z,.02,1.), la=max(lr*lr,.0015), lv=max(dot(Nl,V),1e-4), ll=max(dot(Nl,L),0.), lh=max(dot(Nl,H),0.);
+    float cv=sqrt(1.-(1.-lv*lv)*.444), F1=.04+.96*pow(1.-lv,5.)*(1.-.6*lr), Fk=.04+.96*pow(1.-vh,5.), pa=lyT*(.55/cv+.55), mk=1.-exp(-uLayC.a*lyT*3.);
+    vec3 Tl=pow(max(uLayC.rgb,vec3(1e-3)),vec3(pa)), mc=mix(vec3(.85),uLayC.rgb,.75)*(uKeyC*sh*(ll*.75+.25*max(dot(Ng,L)*.5+.5,0.))*.3183099+mmIrr(Nl)*mix(ao,1.,.6));
+    vec3 cl=mix(col*Tl*(1.-F1)*.96,mc*(1.-F1),mk)+uKeyC*ll*sh*Fk*mmD(la,lh)*mmVis(la,lv,ll)*uKeySpec+mmEnvP(vP,reflect(-V,Nl),lr)*F1; col=mix(col,cl,lyC); lum*=mix(vec3(1.),Tl*(1.-mk),lyC); }`,
+out: ` if(LK_MIX) o.a=mmMk;`
+};
+const MM_PLUS_GLSL = {
+flags: [['LK_DIS', 'uPa.x'], ['LK_HEAT', 'uPa.y'], ['LK_RIM', 'uPa.z'], ['LK_FINE', 'uPa.w'], ['LK_RETRO', 'uPb.a'], ['LK_BACKC', 'uPc.a'], ['LK_HEX', 'uTn.w'], ['LK_DECAL', 'uDe.x']],
+decl: `uniform vec4 uPa,uPaC,uPb,uPc,uTn,uDe,uDeC; uniform sampler2D uScene;
+#define LK_DIS (uPa.x>0.)
+#define LK_HEAT (uPa.y>0.)
+#define LK_RIM (uPa.z>0.)
+#define LK_FINE (uPa.w>0.)
+#define LK_RETRO (uPb.a>0.)
+#define LK_BACKC (uPc.a>0.)
+#define LK_HEX (uTn.w>0.)
+#define LK_DECAL (uDe.x>0.)
+#define LK_KF (uLob.z)
+`,
+move: `
+layout(location=4) in vec3 aO; uniform vec4 uMv;
+vec3 mmDef(vec3 p,vec3 n){ float k=uMv.x, a=uMv.y, t=uMv.z;
+  if(k<1.5){ float g=.55+.45*sin(t*.7+sin(t*.31)*2.), y=p.y*p.y*.25; return p+vec3(a*(g*.9+.18*sin(t*3.1+p.y*2.)),0.,a*.35*sin(t*1.3+1.))*y+n*a*.05*sin(t*7.+p.x*5.+p.y*6.)*g*y; }
+  if(k<2.5){ float d=length(p-vec3(.3,2.,.4)); return p+n*a*.16*sin(d*11.-t*4.)*exp(-d*.35); }
+  if(k<3.5){ float s=.5+.5*sin(t*1.6); s=s*s*(3.-2.*s); return p+n*a*.28*(s-.35)*smoothstep(0.,.5,p.y); }
+  if(k<4.5){ float s=sin(t*5.)*a*.3, l=sin(t*5.-1.1)*a*.22; float y=p.y*(1.+s); return vec3(p.x/sqrt(1.+s)+l*y*y*.35,y,p.z/sqrt(1.+s)); }
+  if(k<5.5) return p+n*a*.3*(sin(p.x*3.4-t*3.4+p.y*.8)*.7+sin(p.z*4.1-t*2.7+p.x*1.9)*.3);
+  float w=sin(t*1.1)*a*1.5*p.y, c=cos(w), s=sin(w); return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x); }
+/* the moved point, and the way the moved surface faces: from two neighbours a little way along it */
+void mmMove(inout vec3 p,inout vec3 n,vec3 t){ const float e=.012; vec3 T=normalize(t-n*dot(t,n)+vec3(1e-6)), B=cross(n,T), q=mmDef(p,n), a=mmDef(p+T*e,n)-q, b=mmDef(p+B*e,n)-q, m=cross(a,b); float l=dot(m,m); p=q; if(l>1e-14) n=m/sqrt(l); }
+`,
+gobo: `
+uniform vec4 uGo; float mmGh(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float mmGo(vec3 P){ if(uGo.x<.5) return 1.; vec3 r=normalize(cross(vec3(0.,1.,.001),uKeyD)), u=cross(uKeyD,r); vec2 q=vec2(dot(P,r),dot(P,u)-.8)/uGo.y; float s=.02+uGo.z*.22, k=uGo.x, o;
+  if(k<1.5){ vec2 a=abs(q); o=(1.-smoothstep(1.2-s,1.2+s,a.x))*(1.-smoothstep(1.5-s,1.5+s,a.y))*smoothstep(.05-s*.4,.05+s,abs(a.x-.0))*smoothstep(.05-s*.4,.05+s,abs(a.y-.5)); }
+  else if(k<2.5) o=smoothstep(.5-s*2.4,.5+s*2.4,abs(fract(q.y*3.4)-.5)*2.)*(1.-smoothstep(.0,.05+s,.04-abs(abs(q.x)-.8)));
+  else if(k<3.5){ o=1.; for(int l=0;l<3;l++){ float z=1.6+float(l)*.9; vec2 c=q*z+float(l)*7.3+vec2(sin(uGo.w*.9+float(l)),cos(uGo.w*.7+float(l)*2.))*.07, id=floor(c);
+      for(int i=0;i<9;i++){ vec2 g=id+vec2(i%3-1,i/3-1); float h=mmGh(g+float(l)*31.); if(h>.62) continue; vec2 d=c-g-vec2(mmGh(g+3.),mmGh(g+9.)); float an=h*20.+sin(uGo.w*1.7+h*30.)*.12; d=vec2(cos(an)*d.x+sin(an)*d.y,cos(an)*d.y-sin(an)*d.x);
+        float w=.2*(1.-d.x*d.x*4.6); o*=1.-(1.-smoothstep(-s,s,abs(d.y)-w))*step(abs(d.x),.47)*.92; } } }
+  else if(k<4.5){ vec2 a=abs(fract(vec2(q.x*2.2,q.y*.9))-.5); o=smoothstep(.13-s,.13+s,a.x)*smoothstep(.04-s*.5,.04+s*.5,a.y); }
+  else { vec3 w=vec3(q*3.4,1.7); float c=0., z=1.; for(int i=0;i<3;i++){ w+=.6*sin(w.yzx*1.7+vec3(1.,2.3,4.1)*float(i)+uGo.w*vec3(.8,-.66,.57)); vec2 a=abs(sin(w.xy)); c+=pow(1.-min(a.x,a.y),mix(9.,3.,uGo.z))*z; z*=.6; } return .45+min(pow(c*.6,1.5),1.4)*1.5; }   /* light on the floor of a pool */
+  return mix(.05,1.,o); }
+`,
+mat: `
+float mmDn(vec3 p,float s){ return clamp((mmF(p*2.6*s+5.,5)-.22)/.56,0.,1.); }
+/* the colour of something that glows from heat, and how strongly */
+vec3 mmHeat(float k){ float t=k*10.; vec3 c=vec3(1.,clamp(.3901*log(max(t,1.))-.6318,0.,1.),t<20.?0.:clamp(.5432*log(max(t-10.,1.))-1.1963,0.,1.)); if(k>6.6) c=vec3(.75,.85,1.); return pow(c,vec3(1.,1.75,1.7))*min(pow(k/1.25,4.4)*.55,12.); }
+/* decals: x how much of it is here, y how much of that is its dark part, z bare metal */
+vec3 mmDecalAt(vec3 p,vec3 n){ float k=uDe.x, s=uDe.y, y=p.y-uDe.w; vec2 q=vec2(n.z<0.?-p.x:p.x,y)/(s*.6); float f=smoothstep(.12,.3,abs(n.z)), w=max(fwidth(q.y),.004)*1.2; vec3 r=vec3(0.);
+  if(k<1.5){ float x=abs(abs(p.x)-.17*s); r.x=1.-smoothstep(.11*s,.11*s+w*s*.6,x); }
+  else if(k<2.5){ float a=atan(p.x,p.z)*1.6, b=abs(y)/(s*.24); r.x=1.-smoothstep(1.,1.+w*2.5,b); float d=fract(a*1.9+y*2.6/s), dw=min(fwidth(a*1.9+y*2.6/s),.3); r.y=smoothstep(0.,dw,d)*(1.-smoothstep(.5,.5+dw,d)); r.y=max(r.y,smoothstep(.86,.86+w*2.,b)); }
+  else if(k<3.5){ float a=atan(q.x,q.y), c=mod(a+.6283185,1.2566371)-.6283185; vec2 v=length(q)*vec2(cos(c),abs(sin(c))); float e=dot(v-vec2(1.,0.),normalize(vec2(.2245,.6910))); e=(v.x-1.)*.5878*1.0+v.y*1.18; r.x=(1.-smoothstep(-w,w,e+.13))*f; }
+  else if(k<4.5){ vec2 a=vec2(abs(q.x),q.y); float h=max(a.x-.24,abs(a.y+.4)-.55), t=max(a.x*.82+a.y*.7-.72,-a.y+.02); r.x=(1.-smoothstep(-w,w,min(h,t)))*f; }
+  else if(k<5.5){ for(int i=0;i<9;i++){ float fi=float(i); vec2 c=vec2(mmH(vec3(fi,3.,1.)),mmH(vec3(fi,7.,2.)))*2.-1.; float sd=.6+.7*mmH(vec3(fi,1.,5.)), d=length(q-c)/(.13*sd), a=atan(q.y-c.y,q.x-c.x), e=d+(mmN(vec3(a*3.,fi,1.))-.5)*.35; float in1=1.-smoothstep(.5,.6,e), ri=1.-smoothstep(.95,1.2,e); r.x=max(r.x,ri*f); r.y=max(r.y,in1*f); r.z=max(r.z,ri*(1.-in1)*f); } }
+  else { float d=length(q), a=atan(q.y,q.x), e=d-.5-.32*pow(mmN(vec3(cos(a)*2.6,sin(a)*2.6,4.)),2.)*2.-.1*mmN(vec3(cos(a)*9.,sin(a)*9.,1.)); float dr=0.; for(int i=0;i<5;i++){ float x=(float(i)-2.)*.23+.05, l=.55+.9*mmH(vec3(float(i),2.,8.)); dr=max(dr,(1.-smoothstep(.035,.035+w,abs(q.x-x)))*step(q.y,0.)*(1.-smoothstep(l,l+w,-q.y))); }
+    vec2 g=floor(q*5.), o=fract(q*5.)-.5; float dt=(1.-smoothstep(.16,.16+w*5.,length(o)))*step(.86,mmH(vec3(g,3.)))*step(d,1.5); r.x=max(max(1.-smoothstep(-w,w,e),dr),dt)*f; }
+  if(uDe.z>0.) r.x*=smoothstep(uDe.z*.75-.06,uDe.z*.75+.06,mmF(p*7.,4)*.75+mmN(p*47.)*.25); return r; }
+/* a room behind a window: where the view ray meets its walls. f where on the window, d the ray going in; gives the colour, and in a how much of it is lamplight */
+vec4 mmRoom(vec2 f,vec3 d,vec2 id,vec3 day){ vec3 h3=mmH3(vec3(id,4.)); float dp=1.15; vec3 t3=vec3((d.x>0.?1.-f.x:-f.x)/(abs(d.x)<1e-4?1e-4:d.x),(d.y>0.?1.-f.y:-f.y)/(abs(d.y)<1e-4?1e-4:d.y),dp/max(d.z,.02)); float t=min(t3.x,min(t3.y,t3.z)); vec3 p=vec3(f,0.)+d*t; float z=p.z/dp;
+  vec3 wall=mix(vec3(.62,.55,.45),mix(vec3(.45,.55,.62),vec3(.66,.42,.34),step(.6,h3.y)),step(.35,h3.x)), c=wall; float lamp=0.;
+  if(t==t3.y){ if(d.y<0.) c=vec3(.26,.17,.1)*(.8+.4*step(.5,fract(p.x*4.))); else { c=vec3(.8); lamp=1.-smoothstep(.12,.16,length((p.xz-vec2(.5,.55))*vec2(1.,.8))); } }
+  else if(t==t3.z){ vec2 q=p.xy; float pic=step(abs(q.x-.35-.3*h3.z),.13)*step(abs(q.y-.62),.12); c=mix(c,mmH3(vec3(id,9.))*.7+.1,pic); c=mix(c,vec3(.16,.1,.06),step(q.y,.62)*step(abs(q.x-.85+.3*h3.x),.12)); }
+  float tf=.62*dp/max(d.z,.02); vec2 q=f+d.xy*tf; if(tf<t){ float so=step(q.y,.3)*step(abs(q.x-.3-.4*h3.y),.24), pe=step(.55,h3.z)*max(step(length((q-vec2(.72-.4*h3.x,.56))*vec2(1.,1.)),.065),step(abs(q.x-.72+.4*h3.x),.085)*step(q.y,.49)); if(so+pe>.5){ c=mix(vec3(.3,.12,.1),vec3(.12,.16,.26),h3.y)*(pe>.5?.25:1.); z=.62; lamp=0.; } }
+  float on=step(1.-uTn.z,mmH(vec3(id,11.))); vec3 warm=mix(vec3(1.,.74,.42),vec3(.86,.93,1.),step(.7,h3.x)); float cu=step(.72,mmH(vec3(id,13.))), bl=cu*step(.45+.4*h3.y,f.y);   /* a blind part of the way down */
+  vec3 r=c*(day*(1.-.75*z)*.5+on*warm*(.55+.5*(1.-abs(z-.5))))+on*warm*lamp*5.; r=mix(r,vec3(.7,.66,.58)*(.55+.45*step(.4,fract(f.y*22.)))*(day*.5+on*warm*.35),bl); return vec4(r,on); }
+`,
+lay: `
+/* the maps laid a second time, shifted, in patches: the eye no longer finds the tile that repeats */
+void mmLayR(inout MMS S,float w,vec2 uv,vec2 gx,vec2 gy,vec3 T,vec3 B,vec3 Ng,vec3 V,vec3 L){
+  if(LK_HEX){ float k=smoothstep(.44,.56,mmN(vO*1.9+7.)*.65+mmN(vO*5.3)*.35); if(k<1.) mmLay(S,w*(1.-k),uv,gx,gy,T,B,Ng,V,L); if(k>0.) mmLay(S,w*k,uv+vec2(.373,.619),gx,gy,T,B,Ng,V,L); }
+  else mmLay(S,w,uv,gx,gy,T,B,Ng,V,L); }
+`,
+first: `
+  float disE=0., rmW=0.; vec4 rmC=vec4(0.);
+  if(LK_DIS){ float n=mmDn(vO,uPaC.a), c=uPa.x*1.08-.04; if(n<c) discard; disE=1.-smoothstep(0.,.07,n-c); base*=1.-.9*smoothstep(0.,1.,1.-smoothstep(.0,.2,n-c)); }
+  if(LK_BACKC&&side<0.){ base=uPc.rgb; }
+  if(LK_FINE){ float px=max(length(dFdx(vO)),length(dFdy(vO))), k=uPa.w*(1.-smoothstep(.003,.014,px)); if(k>0.){ float n=mmN(vO*64.)*.5+mmN(vO*141.)*.3+mmN(vO*310.)*.2; N=normalize(mix(N,mmBump(N,n*.004*k),gz)); base*=1.+(n-.5)*.5*k; rough=clamp(rough*(1.+(n-.5)*.7*k),.02,1.); } }
+  if(LK_DECAL){ vec3 d=mmDecalAt(vO,vNo); base=mix(base,mix(uDeC.rgb,vec3(.02),d.y),d.x); base=mix(base,vec3(.6),d.z); metal=mix(metal,d.z,d.x); rough=mix(rough,.42,d.x*.8); pt.n*=1.-d.x; }
+  if(LK_SHADE&&LK_KF>6.5){ vec2 q=uvm*2., f=fract(q), id=mod(floor(q),max(ceil(uPatR),vec2(1.))*2.), g=abs(f-.5); vec2 fw=fwidth(q); float w=max(fw.x,fw.y); rmW=(1.-smoothstep(.41,.41+w,g.x))*(1.-smoothstep(.39,.39+w,g.y))*smoothstep(.008,.008+w,g.x)*step(abs(vNo.y),.72);   /* not on a roof */
+    vec3 d=vec3(-dot(V,T0),-dot(V,B0),max(dot(V,Ng),.04)); rmC=mmRoom(clamp((f-.09)/.82,0.,1.),d,id,mmIrr(Ng)); base=mix(base*(.85+.3*mmN(vO*31.)),vec3(.015),rmW); rough=mix(rough,.04,rmW); metal*=1.-rmW; }`,
+kinds: `
+  if(LK_SHADE&&LK_KF>4.5){
+    if(LK_KF<5.5){ float n=max(uTn.x,1.5), l=clamp(dot(Nb,L)*.5+.5,0.,1.), s=l*n, w=max(fwidth(s),.02), q=clamp((floor(s)+smoothstep(1.-w,1.,fract(s)))/(n-1.),0.,1.);   /* cartoon: light in steps, shade leaning to blue, a hard shine, an inked edge */
+      vec3 am=mix(mmIrr(vec3(0.,1.,0.)),mmIrr(vec3(0.,-1.,0.)),.4), c=base*mix(vec3(.62,.66,.92),vec3(1.),q)*(am*(.5+.5*q)+uKeyC*.3183099*q);
+      float sp=pow(nh,mix(260.,9.,rough)); c+=(uKeyC*.12+am*.35)*smoothstep(.5,.5+max(fwidth(sp),.02),sp)*sh*(1.-.7*rough);
+      float ri=1.-nv; c+=base*am*.8*smoothstep(.7,.72,ri*(.55+.45*dot(Ng,L))); c*=mix(vec3(.6,.62,.78),vec3(1.),sh); c*=smoothstep(uTn.y*.13,uTn.y*.13+.05,max(dot(Ng,V),0.)+step(uTn.y,0.)); col=mix(col,c,bare); }
+    else if(LK_KF<6.5){ mat3 R3=mat3(uM); vec3 vo=-V*R3, lo=L*R3, ac=vec3(0.); float len=thick, st=len/20., tr=1., j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), g=dot(-V,L), ph=.55+.9*pow(max(g*.5+.5,0.),6.);   /* a cloud: twenty steps through the shape, each lit by how thin it is towards the light */
+      vec3 am=mmIrr(vec3(0.,1.,0.)), am2=mmIrr(vec3(0.,-1.,0.)); float sc=uPatP.x*1.9, dn=mix(4.,30.,uPatP.y);
+      for(int i=0;i<20;i++){ float t=(float(i)+j)*st; vec3 p=vO+vo*t, q=p*sc+vec3(0.,-uPatP.w*.07,uPatP.w*.05); float ed=min(min(t,len-t)*1.05,.5)-.44, n=(mmF(q,5)-.5)*1.55+.5+ed, d=max(n-.40,0.)*dn; if(d>.01){ float n2=(mmF(q+lo*.34,3)-.5)*1.55+.5+ed+dot(normalize(p-vec3(0.,1.,0.)+1e-4),lo)*-.10, li=clamp(.52+(n-n2)*2.6,0.,1.), hp=clamp(p.y*.5,0.,1.), a1=1.-exp(-d*st*2.6); li*=li*(3.-2.*li); vec3 e=mix(uBase2,uBase,li)*(uKeyC*(.1+li)*ph*.42+mix(am2,am,hp)*(.62+.75*li))+uEmit.rgb*pt.e; ac+=e*a1*tr; tr*=1.-a1; if(tr<.02) break; } }
+      vec3 bk=uDeC.a>.5?texture(uScene,gl_FragCoord.xy/uRes).rgb:mmEnvP(vP,-V,0.); col=ac+bk*tr; }
+    else { float k=rmW*(1.-Fv.r); col+=rmC.rgb*k; } }`,
+glow: `
+  if(LK_HEAT||LK_RIM||LK_DIS||LK_RETRO||(LK_SHADE&&LK_KF>6.5)){ vec3 l2=vec3(0.);
+    if(LK_HEAT) l2+=mmHeat(uPa.y*(.76+.36*mmF(vO*1.9+3.,4)-.08*pt.m-.05*(1.-nv)))*bare;
+    if(LK_RIM) l2+=uPb.rgb*uPa.z*pow(1.-max(dot(Nb,V),0.),2.6)*2.2;
+    if(LK_DIS) l2+=uPaC.rgb*disE*disE*7.;
+    if(LK_RETRO){ vec2 q=vUv*uMap.xy*90.; q.x+=.5*mod(floor(q.y),2.); float c=1.-smoothstep(.3,.5,length(fract(q)-.5)), kf=1.-smoothstep(.3,.9,fwidth(q.x)); col+=base*(mmEnv(V,.3)*1.4+uKeyC*pow(max(dot(V,L),0.),10.)*.8+.55*mmIrr(V))*uPb.a*mix(.75,.55+.6*c,kf)*max(nv,.15); }
+    if(LK_SHADE&&LK_KF>6.5) lum+=rmC.rgb*rmC.a*rmW*.35;
+    lum+=l2; col+=l2; }`
+};
 const MM_LOOK_GLSL = {
 flags: ['LK_WEAR', 'LK_SMUDGE', 'LK_VARY', 'LK_HJOIN', 'LK_ROUGH', 'LK_SKIN', 'LK_FILM', 'LK_GLINT', 'LK_HOLE', 'LK_FLOW', 'LK_JIT', 'LK_STEP'],
 decl: `uniform vec4 uLkA,uLkB,uLkC,uLkD;
@@ -3984,7 +4234,7 @@ float mmGlint(vec3 p,vec3 N,vec3 H){ float px=max(length(dFdx(p)),length(dFdy(p)
   return mix(mmGl(p,exp2(a),N,H),mmGl(p,exp2(a+1.),N,H),f); }
 /* glow that moves: heat drifting through lava, embers breathing, lightning in slow pulses (under one a second, never a flicker) */
 float mmFlow(vec3 p,float t){ float k=uLkC.y;
-  if(k<1.5) return .3+1.45*smoothstep(.3,.72,mmF(p*2.1+vec3(.06*t,-.11*t,.05*t),3));
+  ${MM_EXTRA_GLSL.flow}  if(k<1.5) return .3+1.45*smoothstep(.3,.72,mmF(p*2.1+vec3(.06*t,-.11*t,.05*t),3));
   if(k<2.5) return .25+1.5*smoothstep(.28,.75,mmF(p*3.4+vec3(0.,-.32*t,.12*t),3));
   float a=fract(t*.31), b=fract(t*.47+.4); return .4+1.3*exp(-a*3.5)*smoothstep(0.,.06,a)+.8*exp(-b*4.)*smoothstep(0.,.06,b); }
 `,
@@ -4036,7 +4286,7 @@ void main(){ vec3 V=normalize(uEye-vP); vec2 c=vP.xz-uObj.xz; GND G; vec3 N=vec3
   if(LF_GROUND) G=ground(vP.xz); else { G.c=uFloorC; G.h=0.; G.r=.24; G.g=uKind==0?.36:uKind==10||uKind==4||uKind==16?.6:0.; G.s=0.; }
   vec3 dx=dFdx(vP), dy=dFdy(vP); float hx=dFdx(G.h), hy=dFdy(G.h), det=dx.x*dy.z-dx.z*dy.x;
   if(abs(det)>1e-12){ vec2 g=vec2(hx*dy.z-hy*dx.z,hy*dx.x-hx*dy.x)/det; N=normalize(vec3(-g.x,1.,-g.y)); } }
-  float sh=mix(1.,LF_SOFT?softShadow(vP):mmShadow(vP,vec3(0.,1.,0.)),uFloorP.w), nl=max(dot(N,uKeyD),0.), ao, oc;
+  float sh=mix(1.,LF_SOFT?softShadow(vP)*mmGo(vP):mmShadow(vP,vec3(0.,1.,0.)),uFloorP.w), nl=max(dot(N,uKeyD),0.), ao, oc;
   if(LF_AO){ vec2 q=vec2(c.x*uAoR.x-c.y*uAoR.y,c.x*uAoR.y+c.y*uAoR.x)/uAoE; float k=1.-smoothstep(.8,1.,LF_NEAR?length(q):max(abs(q.x),abs(q.y))); ao=mix(1.,texture(uAoT,q*.5+.5).r,k); oc=1.-ao; }
   else { vec3 D=uObj.xyz-vP; float d=length(D); oc=clamp(uObj.w*uObj.w/max(d*d,1e-3),0.,1.)*max(D.y/d,0.); ao=1.-uFloorP.z*oc; }
   vec3 key=uKeyC*nl*sh*.3183099;
@@ -4119,7 +4369,7 @@ const PE_MAT_GLSL = (() => {
 const head = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube; precision highp sampler2DShadow;
 uniform vec4 uFast,uFast2;
-${MM_LOOK_GLSL.decl}`;
+${MM_LOOK_GLSL.decl}${MM_EXTRA_GLSL.decl}${MM_MORE_GLSL.decl}${MM_PLUS_GLSL.decl}`;
 const noise = `
 float mmH(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 vec3 mmH3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));
@@ -4219,6 +4469,8 @@ MMPat mmPat2(vec2 u,float n3){
   else if(uPat==31){ /* grid: variant 0 thin glowing lines, 1 screen pixels, 2 solar cells */
     if(va<.5){ vec2 f=abs(fract(u*8.)-.5); float d=.5-max(f.x,f.y); P.e=1.-smoothstep(.02,.06,d); P.m=P.e; }
     else if(va<1.5){ vec2 b=u*30., f=abs(fract(b)-.5); float r=mmNp(u*5.,uPatR*5.,3.); P.e=(1.-smoothstep(.3,.42,max(f.x,f.y)))*(.25+1.1*r); P.m=1.-P.e; }
+    else if(va>2.5){ vec2 b=u*vec2(1.,44.); float id=mod(floor(b.y),uPatR.y*44.), y=abs(fract(b.y)-.5), k=1.-smoothstep(.2,.7,fwidth(b.y)), h=mmH(vec3(id,7.,2.)), g=fract(u.x-uPatP.w*(.16+.12*h)+h*7.); g=exp(-g*9.)*smoothstep(0.,.02,g);   /* 3 light-carrying threads */
+      float s=mix(.4,1.-smoothstep(.1,.42,y),k); P.e=s*(.22+.3*h+3.*g); P.m=1.-s; P.h=s; }
     else { vec2 f=fract(u*5.), g=fract(u*vec2(5.,60.)); float d=min(min(f.x,1.-f.x),min(f.y,1.-f.y)), k=1.-smoothstep(.2,.6,fwidth(u.y)*60.);
       P.m=clamp(1.-smoothstep(.012,.025,d)+(1.-smoothstep(.01,.02,abs(abs(f.x-.5)-.18)))*.8+mix(.12,1.-step(.18,g.y),k)*.35,0.,1.)*am; P.h=.5; } }
   else if(uPat==32){ /* motif: variant 0 damask, 1 rug, 2 houndstooth, 3 dots, 4 argyle */
@@ -4326,6 +4578,9 @@ MMPat mmPattern(vec3 p){
     if(va<.5){ float c=mmF(q*2.+vec3(n1,n2,n1)*2.6,5); vec3 sc3=q*22., st=mmH3(floor(sc3)); float sr=length(fract(sc3)-.5);
       P.e=pow(smoothstep(.4,.75,c),1.6)*.9+step(.965,st.x)*(1.-smoothstep(.08,.3,sr))*2.5; P.m=smoothstep(.35,.7,c)*am; }
     else if(va<1.5){ float r1=1.-abs(mmF(q*1.7+vec3(0.,tm*.15,0.),5)*2.-1.), r2=1.-abs(mmF(q*3.1+9.,4)*2.-1.); P.e=pow(r1,26.)+pow(r2,40.)*.5; P.m=P.e; }
+    else if(va>3.5){ vec3 w=q+(vec3(mmN(q*1.9),mmN(q*1.9+5.),mmN(q*1.9+9.))-.5)*.7+(vec3(mmN(q*7.),mmN(q*7.+4.),mmN(q*7.+8.))-.5)*.12; vec3 A=mmV(w*2.6), B=mmV(w*6.5+3.);   /* 4 branching threads: a coarse net and a fine one that comes and goes */
+      float k=smoothstep(.38,.62,n1), a=1.-smoothstep(.0,.05+.05*n2,A.y-A.x), b=(1.-smoothstep(.0,.1,B.y-B.x))*k; P.e=clamp(a*a+b*b*.45,0.,1.); P.m=smoothstep(.35,.7,n2)*am; P.h=.35+.25*n2+.5*P.e; }
+    else if(va>2.5){ vec3 w=q*2.6; float c=0., s=1.; for(int i=0;i<3;i++){ w+=.55*sin(w.yzx*1.7+vec3(1.,2.3,4.1)*float(i)+tm*vec3(.5,-.42,.36)); vec3 z=abs(sin(w)); c+=pow(1.-min(z.x,min(z.y,z.z)),7.)*s; s*=.62; } P.e=pow(clamp(c*.62,0.,1.5),1.6); P.h=.5+.1*n1; }   /* 3 light on the floor of a pool */
     else { float r=length(q.xy)*2., a=atan(q.y,q.x); P.e=pow(.5+.5*sin(a*3.+r*9.-tm*1.5+n1*4.),2.)*(.4+n2); P.m=1.-P.e; } }
   return P; }
 `;
@@ -4388,7 +4643,7 @@ vec3 mmRot(vec3 d){ return vec3(d.x*uEnvR.x-d.z*uEnvR.y,d.y,d.x*uEnvR.y+d.z*uEnv
 vec3 mmEnv(vec3 d,float rough){ return textureLod(uEnv,mmRot(d),rough*uEnvLod).rgb*uEnvI; }
 vec3 mmIrr(vec3 n){ return texture(uIrr,mmRot(n)).rgb*uEnvI; }
 /* the key light's shadow: uShP = on, one texel, softness in texels, bias along the normal */
-float mmShadow(vec3 P,vec3 N){ if(uShP.x<.5) return 1.;
+${MM_PLUS_GLSL.gobo}float mmShadow0(vec3 P,vec3 N){ if(uShP.x<.5) return 1.;
   vec4 s=uShM*vec4(P+N*uShP.w,1.); vec3 q=s.xyz/s.w*.5+.5; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||q.z>1.) return 1.;
   const vec2 pk[12]=vec2[12](vec2(-.326,-.406),vec2(-.840,-.074),vec2(-.696,.457),vec2(-.203,.621),vec2(.962,-.195),vec2(.473,-.480),
     vec2(.519,.767),vec2(.185,-.893),vec2(.507,.064),vec2(.896,.412),vec2(-.322,-.933),vec2(-.792,-.598));
@@ -4399,6 +4654,7 @@ float mmShadow(vec3 P,vec3 N){ if(uShP.x<.5) return 1.;
     for(int i=0;i<12;i++){ if(i==1||i==4||i==6||i==10) continue; lit+=texture(uSh,vec3(q.xy+pk[i]*r,zc)); }
     return lit/12.; }
   for(int i=0;i<12;i++) lit+=texture(uSh,vec3(q.xy+pk[i]*r,zc)); return lit/12.; }
+float mmShadow(vec3 P,vec3 N){ return mmShadow0(P,N)*mmGo(P); }
 `;
 const ground = `
 uniform vec4 uGndC,uGndP;
@@ -4423,20 +4679,19 @@ vec3 mmFilm(float c,float nm){ float ct=sqrt(1.-(1.-c*c)/1.7689); vec3 ph=16.713
 `;
 const vary = 'vec3 vP,vN,vO,vNo; ';
 const vs = head + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUv; layout(location=3) in vec4 aT;
-uniform mat4 uVP,uM; out ${vary}out vec4 vT; out vec2 vUv;
-invariant gl_Position;
-void main(){ vec4 w=uM*vec4(aP,1.); vP=w.xyz; mat3 m=mat3(uM); vN=m*aN; vNo=aN; vT=vec4(m*aT.xyz,aT.w); vUv=aUv; vO=aP; gl_Position=uVP*w; }`;
+uniform mat4 uVP,uM; out ${vary}out vec4 vT; out vec2 vUv;${MM_PLUS_GLSL.move}invariant gl_Position;
+void main(){ vec3 p=aP, n=aN; if(uMv.x>.5) mmMove(p,n,aT.xyz); vec4 w=uM*vec4(p,1.); vP=w.xyz; mat3 m=mat3(uM); vN=m*n; vNo=aN; vT=vec4(m*aT.xyz,aT.w); vUv=aUv; vO=uMv.w>.5?aO:aP; gl_Position=uVP*w; }`;
 const fs = head + `in ${vary}in vec4 vT; in vec2 vUv; out vec4 o;
 uniform mat4 uVP,uM; uniform vec3 uEye; uniform vec2 uRes; uniform vec4 uMap;
 uniform vec3 uBase,uBase2; uniform vec4 uSurf,uSurf2,uCoat,uSheen,uSss,uTrans,uAbsorb,uEmit,uFx;
 uniform int uTexOn,uBackOn,uOut; uniform sampler2D uBack; uniform float uExpo;
-${noise}${pattern}${pom}${light}${ground}${brdf}${MM_LOOK_GLSL.mat}
+${noise}${pattern}${pom}${light}${ground}${brdf}${MM_LOOK_GLSL.mat}${MM_EXTRA_GLSL.mat}${MM_MORE_GLSL.mat}${MM_PLUS_GLSL.mat}${MM_PLUS_GLSL.lay}
 vec3 mmBump(vec3 N,float h){ vec3 dx=dFdx(vP), dy=dFdy(vP); float hx=dFdx(h), hy=dFdy(h);
   vec3 r1=cross(dy,N), r2=cross(N,dx); float det=dot(dx,r1); vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-g); }
 /* Fresnel, with the thin film's colours mixed in when the material has one */
 vec3 mmFr(vec3 f0,float c){ vec3 F=f0+(1.-f0)*pow(1.-c,5.);
-  if(uFx.y>0.&&LK_FILM) return mix(F,mmFilmC(F,f0,c,uFx.z),uFx.y);
-  if(uFx.y>0.) F=mix(F,mmFilm(c,uFx.z)*(.45+.55*pow(1.-c,3.)),uFx.y); return F; }
+  if(uFx.y>0.&&LK_FILM) return mix(F,mmFilmC(F,f0,c,mmNm),mmFy);
+  if(uFx.y>0.) F=mix(F,mmFilm(c,mmNm)*(.45+.55*pow(1.-c,3.)),mmFy); return F; }
 /* light that went through the shape: in at the front (bent by ior), out at the back (bent again, or bounced inside if it cannot leave) */
 vec3 mmThrough(vec3 N,vec3 V,float ior,float rough,out float d){
   d=.03; if(uAbsorb.a>.5) return mmEnvP(vP,-V,rough);
@@ -4475,15 +4730,15 @@ void main(){
   vec3 hot=vec3(0.);
   if(uTexOn==1){ /* the baked maps */
     MMS S; S.alb=vec3(0.); S.n=vec3(0.); S.ao=0.; S.ro=0.; S.sh=0.; S.wet=0.; S.h=0.; S.mg=vec2(0.);
-    if(!tri) mmLay(S,1.,uvm,gmx,gmy,T0,B0,Ng,V,uKeyD);
+    if(!tri) mmLayR(S,1.,uvm,gmx,gmy,T0,B0,Ng,V,uKeyD);
     else {
       if(LK_HJOIN){ vec3 t2=clamp((an-(max(an.x,max(an.y,an.z))-.24))/.24,0.,1.);   /* where two lays meet the higher one shows: stones stay whole */
         if(max(t2.x,max(t2.y,t2.z))>=1.&&t2.x+t2.y+t2.z>1.001){ vec3 hh=vec3(-9.); if(t2.x>0.) hh.x=t2.x*1.5+textureGrad(uTH,pX,dOx.zy,dOy.zy).r; if(t2.y>0.) hh.y=t2.y*1.5+textureGrad(uTH,pY,dOx.xz,dOy.xz).r;
           if(t2.z>0.) hh.z=t2.z*1.5+textureGrad(uTH,pZ,dOx.xy,dOy.xy).r; tw=max(hh-(max(hh.x,max(hh.y,hh.z))-.2),0.)*step(1e-5,t2)*min(t2*8.,1.); tw/=max(tw.x+tw.y+tw.z,1e-5); } }
-      if(tw.x>0.) mmLay(S,tw.x,pX,vec2(-sg.x*dOx.z,dOx.y),vec2(-sg.x*dOy.z,dOy.y),TX,BX,Ng,V,uKeyD);
-      if(tw.y>0.) mmLay(S,tw.y,pY,vec2(dOx.x,-sg.y*dOx.z),vec2(dOy.x,-sg.y*dOy.z),TY,BY,Ng,V,uKeyD);
-      if(tw.z>0.) mmLay(S,tw.z,pZ,vec2(sg.z*dOx.x,dOx.y),vec2(sg.z*dOy.x,dOy.y),TZ,BZ,Ng,V,uKeyD); }
-    base=S.alb; rough=clamp(S.ro,.03,1.); psh=S.sh; wet=S.wet; metal=uSurf2.z<0.?S.mg.x:uSurf2.z; N=normalize(S.n);
+      if(tw.x>0.) mmLayR(S,tw.x,pX,vec2(-sg.x*dOx.z,dOx.y),vec2(-sg.x*dOy.z,dOy.y),TX,BX,Ng,V,uKeyD);
+      if(tw.y>0.) mmLayR(S,tw.y,pY,vec2(dOx.x,-sg.y*dOx.z),vec2(dOy.x,-sg.y*dOy.z),TY,BY,Ng,V,uKeyD);
+      if(tw.z>0.) mmLayR(S,tw.z,pZ,vec2(sg.z*dOx.x,dOx.y),vec2(sg.z*dOy.x,dOy.y),TZ,BZ,Ng,V,uKeyD); }
+    base=S.alb; rough=clamp(S.ro,.03,1.); psh=S.sh; wet=S.wet; metal=uSurf2.z<0.?S.mg.x:uSurf2.z; N=normalize(S.n); mmHh=S.h;
     if(LK_HOLE){ hole=1.-smoothstep(uLkC.x*.5-.08,uLkC.x*.5+.08,textureGrad(uTH,uvm,gmx,gmy).r); if(hole>.98) discard; }
     ao=mix(S.ao,1.,uSss.a*.7);                                   /* light under the surface fills the hollows (snow, wax, marble) */
     hot=uSurf2.z<0.?base*S.mg.y*1.6:base*smoothstep(.03,.15,base.r-base.b*2.)*3.;            /* where the colour map itself is red-hot */
@@ -4494,11 +4749,13 @@ void main(){
     /* water: puddles in the low parts lie flat, dark and smooth; rain darkens and smooths everything a little */
     N=normalize(mix(N,Ng,wet)); base*=mix(1.,.6,uWet.y)*mix(1.,.42,wet); rough=mix(rough*mix(1.,.45,uWet.y),.03,wet); }
   if(uTexOn!=1&&uPat!=0&&uFx.w>0.) N=normalize(mix(Ng,mmBump(Ng,pt.h*uFx.w*.03),gz));
+${MM_MORE_GLSL.first}${MM_PLUS_GLSL.first}
   if(LK_VARY) base*=1.+uLkA.z*(mmN(vO*1.25+3.)*.6+mmN(vO*2.9+8.)*.4-.5)*vec3(.62,.56,.46);
   if(LK_SKIN){ float px=max(length(dFdx(vO)),length(dFdy(vO))), k=1.-smoothstep(.004,.014,px); if(k>0.){ float po=smoothstep(.62,.9,mmN(vO*150.));   /* pores, and skin that is oilier in places */
       N=normalize(mix(N,mmBump(N,-po*.0013*k),gz)); rough*=1.+.35*po*k; } rough*=.82+.4*mmN(vO*4.+2.); }
   if(LK_WEAR) mmWear(vO,vUv,uTexOn==1?clamp(ao,0.,1.):pt.h,ao,Ng.y,base,rough,metal);
   float smC=0.; if(LK_SMUDGE){ vec3 sm=mmSmudge(vO,abs(vNo),Ng.y)*uLkA.y; smC=sm.x; rough+=(sm.x+sm.y*.12)*(1.-rough); if(uTrans.x<=0.){ base=mix(base,vec3(.42,.4,.37),sm.z*.16); metal*=1.-.16*sm.z; rough=mix(rough,.8,sm.z*.12); } }
+${MM_EXTRA_GLSL.main}${MM_MORE_GLSL.under}
   vec3 Nb=N; if(dot(pt.n,pt.n)>0.) Nb=normalize(N+(T0*pt.n.x+B0*pt.n.y)*gz);
   rough=clamp(rough,.02,1.);
   vec3 ao3=vec3(ao); float fine=uCoat.z;                        /* 1: the finer light sums below */
@@ -4506,9 +4763,9 @@ void main(){
     rough=sqrt(sqrt(min(rough*rough*rough*rough+va*va*4.,1.)));
     ao3=max(ao3,((ao*(2.0404*base-.3324)+(.6417-4.7951*base))*ao+(2.7552*base+.6903))*ao); }   /* light bounced about in a hollow keeps its colour */
   float a=max(rough*rough,.0015), nv=max(dot(Nb,V),1e-4);
-  vec3 f0=mix(vec3(uSurf.z*uSurf.w),base,metal), dif=base*(1.-metal); float trans=uTrans.x*(1.-metal);
+  vec3 f0=mix(vec3(uSurf.z*uSurf.w),base,metal), dif=base*(1.-metal); float trans=uTrans.x*(1.-metal)*bare;
   vec3 L=uKeyD, H=normalize(L+V); float nl=max(dot(Nb,L),0.), nh=max(dot(Nb,H),0.), vh=max(dot(V,H),0.);
-  float sh=(uFast2.w>.5?smoothstep(-.12-.6*uSss.a,.2+.15*uSss.a,dot(Ng,L)):mmShadow(vP,Ng))*psh;   /* a shape with no hollows cannot shadow itself: no reads */ vec3 E=uKeyC*nl*sh, Fh=mmFr(f0,vh), Fv=mmFr(f0,nv);
+  float sh=(uFast2.w>.5?smoothstep(-.12-.6*uSss.a,.2+.15*uSss.a,dot(Ng,L))*mmGo(vP):mmShadow(vP,Ng))*psh;   /* a shape with no hollows cannot shadow itself: no reads */ vec3 E=uKeyC*nl*sh, Fh=mmFr(f0,vh), Fv=mmFr(f0,nv);
   vec3 T=T0, B=B0; if(pt.t>.5){ T=B0; B=-T0; }
   /* how thick the shape is behind this pixel (for light under the surface and for tinting what comes through) */
   float thick=.03; if(uBackOn==1){ vec4 bk=texture(uBack,gl_FragCoord.xy/uRes); if(bk.a>0.) thick=max(bk.a-length(uEye-vP),.03); }
@@ -4520,7 +4777,7 @@ void main(){
   float kd=1.-max(Fv.r,max(Fv.g,Fv.b));
   vec3 body=E*dif*.3183099*kd*(LK_ROUGH?mmRough(rough,nl,nv,dot(L,V)):1.)+dif*mmIrr(Nb)*ao3*kd;
   /* light under the surface: wraps past the shadow line and shines through thin parts */
-  if(uSss.a>0.){ float w=uSss.a*(1.-metal); float wrap=max((dot(Nb,L)+.6)/1.6,0.);
+  if(uSss.a>0.){ float w=uSss.a*(1.-metal)*bare; float wrap=max((dot(Nb,L)+.6)/1.6,0.);
     vec3 thru=uSss.rgb*exp(-thick*2.2*(1.05-uSss.rgb));
     if(LK_SKIN){ vec3 ws=vec3(.5,.2,.12), wl=max((vec3(dot(mix(Nb,Ng,.6),L),dot(mix(Nb,Ng,.25),L),dot(Nb,L))+ws)/(1.+ws),0.); wl*=mix(wl,vec3(1.),.35);   /* red light travels furthest in skin: a warm edge to every shadow */
       body=mix(body,dif*kd*(uKeyC*psh*(uFast2.w>.5?1.:mix(sh,1.,.25))*wl*.3183099+mmIrr(normalize(mix(Nb,Ng,.5)))*mix(vec3(ao),vec3(1.),vec3(.45,.15,.1))),w); }
@@ -4537,25 +4794,26 @@ void main(){
   /* reflections of the room, bent along the brushing where there is any */
   vec3 Nr=Nb; if(abs(uFx.x)>.01){ vec3 ad=uFx.x>=0.?B:T, at2=cross(ad,V), an2=cross(at2,ad);
     Nr=normalize(mix(Nb,an2,abs(uFx.x)*clamp(5.*rough,0.,1.))); }
-  vec2 dfg=mmDfg(rough,nv); vec3 Fe=uFx.y>0.?mix(f0*dfg.x+dfg.y,Fv,uFx.y):f0*dfg.x+dfg.y;
+  vec2 dfg=mmDfg(rough,nv); vec3 Fe=uFx.y>0.?mix(f0*dfg.x+dfg.y,Fv,mmFy):f0*dfg.x+dfg.y;
   float so=clamp(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao,0.,1.);
   vec3 Rr=reflect(-V,Nr);
   if(fine>.5){ vec3 ms=1.+f0*(1./max(dfg.x+dfg.y,.2)-1.); Fe*=ms; spec*=ms;   /* rough metal: the light that bounces twice is put back */
     float hz=clamp(1.+1.3*dot(Rr,Ng),0.,1.); so*=hz*hz; }                     /* no reflection from below the surface */
-  col+=mmEnvP(vP,Rr,rough)*Fe*so+E*spec*uKeySpec;
+${MM_MORE_GLSL.lobe}
+  col+=eR*Fe*so+E*spec*uKeySpec;${MM_MORE_GLSL.hair}${MM_PLUS_GLSL.kinds}
   /* cloth sheen */
-  if(uSheen.r+uSheen.g+uSheen.b>0.) col+=(E*uSheen.rgb*mmDc(clamp(uSheen.a,.07,1.),nh)*mmVn(nv,nl)+mmIrr(Nb)*uSheen.rgb*pow(1.-nv,3.)*.7*ao)*(1.-wet);
+  if(uSheen.r+uSheen.g+uSheen.b>0.) col+=(E*uSheen.rgb*mmDc(clamp(uSheen.a,.07,1.),nh)*mmVn(nv,nl)+mmIrr(Nb)*uSheen.rgb*pow(1.-nv,3.)*.7*ao)*(1.-wet)*bare;
   /* clear coat: its own sharp reflection on the smooth top surface; what is underneath loses that much light */
   if(uCoat.x>0.){ float cR=min(uCoat.y+smC,1.), ca=max(cR*cR,.0015), cv=max(dot(N,V),1e-4), cl=max(dot(N,L),0.), ch=max(dot(N,H),0.);
-    float Fc=(.04+.96*pow(1.-vh,5.))*uCoat.x, Fce=(.04+.96*pow(1.-cv,5.))*uCoat.x;
+    float Fc=(.04+.96*pow(1.-vh,5.))*uCoat.x*bare, Fce=(.04+.96*pow(1.-cv,5.))*uCoat.x*bare;
     col=col*(1.-Fce)+uKeyC*cl*sh*Fc*mmD(ca,ch)*mmVis(ca,cv,cl)*uKeySpec+mmEnvP(vP,reflect(-V,N),cR)*Fce; }
-  if(LK_GLINT) col+=uKeyC*sh*smoothstep(0.,.15,nl)*uLkB.w*mmGlint(vO,Ng,H)*mix(vec3(1.),base*1.5,metal*.7+.2);
+  if(LK_GLINT) col+=bare*uKeyC*sh*smoothstep(0.,.15,nl)*uLkB.w*mmGlint(vO,Ng,H)*mix(vec3(1.),base*1.5,metal*.7+.2);
   /* glow: uEmit.a 0 all over, 1 in the pattern's cracks, 2 where the second colour is not. Under baked maps a masked glow follows the map's
      own hot colours instead (lava), as strong as the material's glow. */
-  vec3 lum=uTexOn==1&&uEmit.a>.5?hot*(uSurf2.z<0.?uEmit.rgb:vec3(dot(uEmit.rgb,vec3(.5)))):uEmit.rgb*(uEmit.a<.5?1.:uEmit.a<1.5?pt.e:1.-pt.m); if(LK_FLOW) lum*=mmFlow(vO,uPatP.w); col+=lum;
+  vec3 lum=uTexOn==1&&uEmit.a>.5?hot*(uSurf2.z<0.?uEmit.rgb:vec3(dot(uEmit.rgb,vec3(.5)))):uEmit.rgb*(uEmit.a<.5?1.:uEmit.a<1.5?pt.e:1.-pt.m); if(LK_FLOW) lum*=mmFlow(vO,uPatP.w); lum*=bare; col+=lum;${MM_PLUS_GLSL.glow}${MM_MORE_GLSL.over}${MM_EXTRA_GLSL.end}
   if(uOut==1){ col*=uExpo; col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.); col=pow(col,vec3(1./2.2)); }
   if(uFast2.z>.5) col=vec3(mmIt);                               /* for measuring: the picture is the number of relief steps taken */
-  o=vec4(col,uOut==1?1.:1.+max(lum.r,max(lum.g,lum.b))); if(LK_HOLE&&hole>0.) o.a=1.-hole; }`;
+  o=vec4(col,uOut==1?1.:1.+max(lum.r,max(lum.g,lum.b))); if(LK_HOLE&&hole>0.) o.a=1.-hole;${MM_MORE_GLSL.out} }`;
 const floorFs = head + `in vec3 vP; out vec4 o; uniform vec3 uEye,uFloorC; uniform vec4 uObj,uFloorP; uniform int uBgMode; uniform vec3 uBgC,uGlowC; uniform vec4 uGndP; uniform samplerCube uSky;
 ${light}
 vec3 mmBg(vec3 d){ return uBgMode==0?texture(uSky,mmRot(d)).rgb*uEnvI:uBgMode==1?uBgC*(.55+.45*smoothstep(-.3,.6,d.y)):mmEnv(d,uFloorP.y); }
@@ -4664,7 +4922,7 @@ const GROUP = { Metal: 'metal', 'Stone and masonry': 'stone', Wood: 'wood', 'Pla
 const NAMED = { gem: 'gem.diamond', food: 'food.strawberry prop.play_dough', plastic: 'plastic.toy_brick car.tail_light car.headlight car.indicator car.reflector car.matrix_led car.grille special.led', sheet: 'plane.skin plant.excavator plant.bucket plant.hydraulic ship.barnacles paint.enamel train.coal_wagon', cloth: 'truck.curtain space.quilt_blanket space.mli_black space.gold_foil space.solar_sail boat.sail wood.wicker wood.white_wicker',
 liquid: 'special.oil_slick', plant: 'organic.leaf', leather: 'car.seat_perforated', rubber: 'boat.inflatable prop.basketball prop.football prop.beach_ball', flesh: 'organic.skin special.alien special.toxic special.beetle organic.scales organic.snake', wood: 'paint.piano special.urushi', composite: 'special.circuit prop.pcb_black tank.composite', board: 'paint.whiteboard', softplastic: 'plastic.polycarbonate fabric.bubble_wrap',
 ice: 'ground.hail', glass: 'space.cryo_pod car.dash_screen', laminated: 'space.suit_visor', metal: 'prop.wine_cork_foil' };
-Object.assign(NAMED, { cloth: NAMED.cloth + ' wrap.cord_diamond wrap.paracord', leather: NAMED.leather + ' wrap.leather_strip', plastic: NAMED.plastic + ' grip.stippled mech.cable_bundle', darkwood: 'grip.checkered', rubber: NAMED.rubber + ' grip.ribbed mech.bellows', flesh: NAMED.flesh + ' alien.carapace alien.sinew alien.vein_flesh alien.spines alien.suckers', softstone: 'alien.bone_cracked',
+Object.assign(NAMED, { wood: (NAMED.wood || '') + ' layer.shellac', cloth: NAMED.cloth + ' wrap.cord_diamond wrap.paracord', leather: NAMED.leather + ' wrap.leather_strip', plastic: NAMED.plastic + ' grip.stippled mech.cable_bundle', darkwood: 'grip.checkered', rubber: NAMED.rubber + ' grip.ribbed mech.bellows', flesh: NAMED.flesh + ' alien.carapace alien.sinew alien.vein_flesh alien.spines alien.suckers', softstone: 'alien.bone_cracked',
 armour: 'ship.armour_layers', sheet: NAMED.sheet + ' mech.vent_slats mech.louvres mech.panel_hatches ship.machinery_a ship.machinery_b ship.machinery_c ship.machinery_d ship.windows_low ship.windows_mid ship.windows_high ship.hangar_trim', solidmetal: 'blade.scrollwork blade.sign_band blade.fuller finish.blued finish.phosphate finish.ceramic mech.rail' });
 const byName = new Map(Object.entries(NAMED).flatMap(([k, v]) => v.split(' ').filter(Boolean).map(id => [id, k])));
 const RULE = [[/^skin|^hide|^scale|^feather|^insect|^sea\.|^beast\.(?!ghost)/, 'flesh'], [/brick(?!_street)|sooty|pave\.basket|pave\.charcoal/, 'brick'], [/road\.brick_street|pave\.brick/, 'brick'], [/cmu|split_block|hazard_painted/, 'block'], [/concrete|aggregate|pave\.(slabs|hex|interlock|tactile|grass)|road\.(railway|tram)|interior\.grout|special\.hazard|pebbledash/, 'concrete'], [/^stone\.asphalt|^road\.(asphalt|zebra|parking|speed|snowy|manhole|drain|runway|hard_court)/, 'asphalt'],

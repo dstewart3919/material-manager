@@ -1,6 +1,6 @@
 /* =====================================================================
    THE MATERIAL MANAGER: materials for buildings, added to MaterialManagerFX. v222.   @after engine/material_manager/mm_speed.js
-   A panel ("For buildings", among the tools and in the settings) for the material on show: any of the 904 as a seamless tile at its real size, on a wall drawn to
+   A panel ("For buildings", among the tools and in the settings) for the material on show: any of the 946 as a seamless tile at its real size, on a wall drawn to
    scale; cracked, scorched, wet or dirty; what is inside it where it breaks; how it breaks; where it belongs; and the sets it is in, each piece a tap away.
    Saves the tile as a zip of maps with its facts. The library gets groups by use: walls, floors, roofs and so on.
    The work is done by engine/assets/pe_matbake_shared.js (the baker) and pe_matinfo_shared.js (the facts), which other apps load as split/matkit.js.

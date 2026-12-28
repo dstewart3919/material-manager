@@ -273,7 +273,7 @@ void main(){ vec3 N=faceDir(gl_FragCoord.xy); if(uRad<.002){ o=vec4(textureLod(u
         gl.uniform3fv(this.p.floor.u.uGlowC, this.glowOf(m));
       was.drawFloor.call(this, cam, L, C, m, bgMode, blur);
     },
-    /* the library's pictures are always taken in the studio, so changing the room does not make 904 of them again */
+    /* the library's pictures are always taken in the studio, so changing the room does not make 946 of them again */
     thumbStep(P) {
       if (!this.libOpen() || !this.env)
         return was.thumbStep.call(this, P);

@@ -1,7 +1,7 @@
 /* =====================================================================
    Predator Engine · material manager · the shape tool (material_manager/pe_shapes.js): PE_SHAPES. v220.
-   Eight shapes to put a material on: sphere, torus, square (a cube with slightly rounded edges), pyramid, plane, cylinder, vase and a cloth hanging over
-   a ball. seg: segments round, for shapes that are round; sym: looks the same however it is turned; prof: the outline [radius, height] of a turned shape;
+   Eleven shapes to put a material on: sphere, torus, square (a cube with slightly rounded edges), pyramid, plane, cylinder, vase, a cloth hanging over
+   a ball, a knot, a cone and a cut gem. seg: segments round, for shapes that are round; sym: looks the same however it is turned; prof: the outline [radius, height] of a turned shape;
    faces: the first vertex of each part that has texture coordinates of its own (their 0..1 squares lie on top of each other).
    Every shape comes with what a material needs to be judged: positions, normals, texture coordinates and tangents (the direction the texture's
    u runs in, for brushed metal, weaves and normal maps), all about the same size (they fit a ball of radius 1.2) and sitting on the floor (y = 0).
@@ -16,8 +16,8 @@
    (PE_SHAPES.repeats does that sum). base is how many times a flat pattern repeats along u and v at pattern size 1. near is the closest the camera may come to the centre without entering the shape.
    ===================================================================== */
 const PE_SHAPES = {
-  ids: ['sphere', 'torus', 'cube', 'pyramid', 'plane', 'cylinder', 'vase', 'cloth'],
-  names: ['Sphere', 'Torus', 'Square (cube)', 'Pyramid', 'Plane', 'Cylinder', 'Vase', 'Cloth'],
+  ids: ['sphere', 'torus', 'cube', 'pyramid', 'plane', 'cylinder', 'vase', 'cloth', 'knot', 'cone', 'gem'],
+  names: ['Sphere', 'Torus', 'Square (cube)', 'Pyramid', 'Plane', 'Cylinder', 'Vase', 'Cloth', 'Knot', 'Cone', 'Gem (cut)'],
   idOf(name) {
     const i = this.names.indexOf(name);
     return i < 0 ? (this.ids.includes(name) ? name : 'sphere') : this.ids[i];
@@ -342,13 +342,103 @@ const PE_SHAPES = {
     }
     return this._done('cloth', A, { size: [2 * S, 2 * S], base: [2 * S, 2 * S], near: 1.35, twoSided: true, seg: nu, prof });
   },
+  /* a tube tied in a trefoil knot, standing up. u runs along it by true length, v round it; both ways it meets itself */
+  knot(detail = 1) {
+    const nu = [96, 200, 320, 480][detail], nv = [12, 24, 40, 64][detail], A = this._acc(), R = .66, r = .215, T2 = Math.PI * 2, P = [], D = [];
+    const at = u => {
+      const c = 2 + Math.cos(1.5 * u);
+      return [R * c * .5 * Math.cos(u), R * c * .5 * Math.sin(u), R * Math.sin(1.5 * u) * .5];
+    }, crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], nz = v => {
+      const l = Math.hypot(v[0], v[1], v[2]);
+      return v.map(x => x / l);
+    };
+    let len = 0;
+    const L = [0];
+    for (let i = 0; i <= nu; i++) {
+      const u = i / nu * 2 * T2, a = at(u - 1e-4), b = at(u + 1e-4);
+      P.push(at(u));
+      D.push(nz(b.map((x, k) => x - a[k])));
+      if (i)
+        L.push(len += Math.hypot(...P[i].map((x, k) => x - P[i - 1][k])));
+    }
+    /* a direction carried along the tube without twisting; what is left over at the end is spread along the whole length */
+    let e = nz(crs(D[0], [0, 0, 1]));
+    const E = [e];
+    for (let i = 1; i <= nu; i++) {
+      const k = dot(e, D[i]);
+      E.push(e = nz(e.map((x, j) => x - D[i][j] * k)));
+    }
+    const off = Math.atan2(dot(crs(E[nu], E[0]), D[0]), dot(E[nu], E[0]));
+    for (let i = 0; i <= nu; i++) {
+      const w = off * L[i] / len, e1 = E[i], s0 = crs(D[i], e1), a = e1.map((x, k) => x * Math.cos(w) + s0[k] * Math.sin(w)), b = crs(a, D[i]);
+      for (let j = 0; j <= nv; j++) {
+        const v = j / nv * T2, c = Math.cos(v), s = Math.sin(v), n = a.map((x, k) => x * c + b[k] * s);
+        A.v(P[i].map((x, k) => x + n[k] * r), n, D[i], [L[i] / len, j / nv]);
+      }
+    }
+    for (let i = 0; i < nu; i++)
+      for (let j = 0; j < nv; j++) {
+        const p = i * (nv + 1) + j, q = p + nv + 1;
+        A.quad(p, q, q + 1, p + 1);
+      }
+    return this._done('knot', A, { size: [len, T2 * r], wrap: [true, true], base: [Math.round(len), 1], near: 1.42 });
+  },
+  /* a cone with a soft rim and a soft tip */
+  cone(detail = 1) {
+    const nu = [32, 96, 160, 256][detail], A = this._acc(), K = [3, 5, 7, 8][detail], nx = .889, ny = .458, th = Math.atan2(ny, nx), b = .05, rc = .85, rt = .06, yt = (rc * nx + b * ny + b - rt) / ny, prof = [];
+    for (let k = 0; k <= K; k++) {
+      const a = -Math.PI / 2 + k / K * (th + Math.PI / 2), c = Math.cos(a), s = Math.sin(a);
+      prof.push([rc + b * c, b + b * s, c, s]);
+    }
+    for (let k = 1; k < 8; k++) {
+      const f = k / 8, p = prof[K];
+      prof.push([p[0] + (rt * nx - p[0]) * f, p[1] + (yt + rt * ny - p[1]) * f, nx, ny]);
+    }
+    for (let k = 0; k <= K; k++) {
+      const a = th + k / K * (Math.PI / 2 - th), c = k === K ? 0 : Math.cos(a), s = Math.sin(a);
+      prof.push([rt * c, yt + rt * s, c, s]);
+    }
+    const L = this._lathe(A, prof, nu), U = Math.PI * .95, m = A.pos.length / 3, mid = A.v([0, 0, 0], [0, -1, 0], [1, 0, 0], [.5, .5]);
+    for (let i = 0; i <= nu; i++) {
+      const a = i / nu * Math.PI * 2, x = rc * Math.cos(a), z = rc * Math.sin(a), k = A.v([x, 0, z], [0, -1, 0], [1, 0, 0], [x / U + .5, z / L + .5]);
+      if (i)
+        A.idx.push(mid, k - 1, k);
+    }
+    return this._done('cone', A, { size: [U, L], wrap: [true, false], base: [Math.round(U), Math.round(U) * L / U], near: 1.35, seg: nu, sym: true, faces: [0, m], prof: [[0, 0], ...prof.map(p => [p[0], p[1]])] });
+  },
+  /* a cut stone standing on its point: a table, sixteen crown facets, a thin girdle and eight long facets below. Every facet is flat and laid in metres */
+  gem() {
+    const A = this._acc(), n = 8, ring = (r, y, o) => Array.from({ length: n }, (_, k) => [r * Math.cos((k + o) * Math.PI * 2 / n), y, r * Math.sin((k + o) * Math.PI * 2 / n)]), T = ring(.62, 1.5, 0), G = ring(1.04, 1.12, .5), H = ring(1.04, 1.06, .5), tip = [0, 0, 0], F = [T], starts = [], planes = [];
+    for (let k = 0; k < n; k++) {
+      const q = (k + 1) % n;
+      F.push([T[k], T[q], G[k]], [G[k], T[q], G[q]], [G[k], G[q], H[q], H[k]], [H[k], H[q], tip]);
+    }
+    for (let f of F) {
+      const c = [0, 1, 2].map(k => f.reduce((s, p) => s + p[k], 0) / f.length), a = f[1].map((x, k) => x - f[0][k]), b = f[2].map((x, k) => x - f[0][k]);
+      let N = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const l = Math.hypot(...N), out = N[0] * c[0] + N[1] * (c[1] - 1) + N[2] * c[2] > 0 ? 1 : -1;
+      N = N.map(x => x / l * out);
+      if (out < 0)
+        f = [...f].reverse();
+      const hl = Math.hypot(N[0], N[2]), t = hl < .01 ? [1, 0, 0] : [N[2] / hl, 0, -N[0] / hl], v = [N[1] * t[2] - N[2] * t[1], N[2] * t[0] - N[0] * t[2], N[0] * t[1] - N[1] * t[0]], s0 = A.pos.length / 3;
+      starts.push(s0);
+      planes.push([...N, N[0] * c[0] + N[1] * c[1] + N[2] * c[2]]);
+      for (const p of f) {
+        const d = p.map((x, k) => x - c[k]);
+        A.v(p, N, t, [.5 + (d[0] * t[0] + d[1] * t[1] + d[2] * t[2]) / 2, .5 + (d[0] * v[0] + d[1] * v[1] + d[2] * v[2]) / 2]);
+      }
+      for (let k = 2; k < f.length; k++)
+        A.idx.push(s0, s0 + k - 1, s0 + k);
+    }
+    return this._done('gem', A, { size: [2, 2], base: [2, 2], near: 1.4, faces: starts, planes });
+  },
   /* detail 3 is finer still, for a round outline when the shape fills the screen (Finish: rounder outline). round: rounded edges on the pyramid */
   make(id, detail = 1, round = false) {
     id = this.idOf(id);
     detail = Math.max(0, Math.min(3, detail | 0));
     if (id === 'pyramid' && round)
       return this.pyramidRound(detail);
-    return id === 'torus' ? this.torus(detail) : id === 'cube' ? this.cube(detail) : id === 'pyramid' ? this.pyramid() : id === 'plane' ? this.plane(detail) : id === 'cylinder' || id === 'vase' || id === 'cloth' ? this[id](detail) : this.sphere(detail);
+    return id === 'torus' ? this.torus(detail) : id === 'cube' ? this.cube(detail) : id === 'pyramid' ? this.pyramid() : id === 'plane' ? this.plane(detail) : ['cylinder', 'vase', 'cloth', 'knot', 'cone', 'gem'].includes(id) ? this[id](detail) : this.sphere(detail);
   },
   /* how many times something `tile` metres across repeats over the shape (or: `raw` repeats, made to fit): a whole number (a multiple of `mult`)
      wherever the surface meets itself */
