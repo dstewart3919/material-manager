@@ -2982,7 +2982,7 @@ const G = { M: 'Metal', S: 'Stone and masonry', W: 'Wood', P: 'Plastic and rubbe
 B: 'Walls and roofs', I: 'Interior finishes', A: 'Skin and creatures', V: 'Vehicles and armour', K: 'Spacecraft', T: 'Rig and hull detail' };
 const defaults = { metal: 0, rough: .5, ior: 1.5, spec: 1, coat: 0, coatRough: .06, sheen: 0, sheenColor: '#ffffff', sss: 0, sssColor: '#ffffff', trans: 0, absorb: '#ffffff', depth: 1, disp: 0, thin: 0,
 emit: '#000000', glow: 0, emitMask: 0, aniso: 0, film: 0, filmNm: 380, pattern: 'none', scale: 1, amount: .5, variant: 0, bump: .5, color2: '#808080', rough2: -1, metal2: -1, ptg: '', ptgP: null, ptgIso: 0, ptgAuto: 1, ptgMetal: -1, ptgTint: 0, ptgPuddle: 0,
-layer: 0, layColor: '#d08030', layThick: .6, layRough: .05, layMilk: 0, layUneven: .3, lob2: 0, lobRough: .5, edge: '#ffffff', shade: 'Normal', mixWith: 'None', mixHow: 'Patches', mixAmt: .5, mixSize: 1, mixSoft: .15, move: 'Still', moveAmt: .5, moveSpeed: 1, raise: 0, dissolve: 0, disColor: '#ff7a18', disSize: 1, heat: 0, rim: 0, rimColor: '#40b0ff', micro: 0, retro: 0, backOn: false, backColor: '#c8402a', noRepeat: false, decal: 'None', decColor: '#f2c21a', decSize: 1, decWear: .15, toonSteps: 3, toonInk: .5, roomsLit: .55,
+layer: 0, layColor: '#d08030', layThick: .6, layRough: .05, layMilk: 0, layUneven: .3, lob2: 0, lobRough: .5, edge: '#ffffff', shade: 'Normal', mixWith: 'None', mixHow: 'Patches', mixAmt: .5, mixSize: 1, mixSoft: .15, move: 'Still', moveAmt: .5, moveSpeed: 1, raise: 0, dissolve: 0, disColor: '#ff7a18', disSize: 1, heat: 0, rim: 0, rimColor: '#40b0ff', micro: 0, retro: 0, backOn: false, backColor: '#c8402a', noRepeat: false, decal: 'None', decColor: '#f2c21a', decSize: 1, decWear: .15, toonSteps: 3, toonInk: .5, roomsLit: .55, strands: 0, strLen: .35, strCurl: .2, strDroop: .7, strWide: 1,
 density: 1000, friction: .5, bounce: .3, frictionRule: 'average', bounceRule: 'average', hit: 'concrete' };
 const list = [];
 const M = (id, name, g, color, o) => list.push({ id, name, group: G[g], color, ...o });
@@ -4177,6 +4177,42 @@ glow: `
     if(LK_SHADE&&LK_KF>6.5) lum+=rmC.rgb*rmC.a*rmW*.35;
     lum+=l2; col+=l2; }`
 };
+const MM_PHYS_GLSL = {
+light: `
+uniform vec4 uAr0,uAr1,uAr2,uAr3;
+vec3 mmArE(vec3 a,vec3 b){ float x=dot(a,b), y=abs(x), v=(.8543985+(.4965155+.0145206*y)*y)/(3.4175940+(4.1616724+y)*y); return cross(a,b)*(x>0.?v:.5*inversesqrt(max(1.-x*x,1e-7))-v); }
+/* how much of what a point sees is the lit rectangle, weighted by the way it faces: the exact sum over the four edges */
+float mmArD(vec3 P,vec3 N){ vec3 c=uAr0.xyz-P, r=uAr1.xyz, u=uAr2.xyz, a=normalize(c-r-u), b=normalize(c+r-u), d=normalize(c+r+u), e=normalize(c-r+u), F=mmArE(a,b)+mmArE(b,d)+mmArE(d,e)+mmArE(e,a);
+  if(dot(F,c)<0.) F=-F; float l=length(F), z=dot(F,N); return max((l*l+z)/(l+1.),0.); }
+float mmArG(float q,float w){ return .5*(tanh(min((1.-q)*w,9.))+tanh(min((1.+q)*w,9.))); }
+/* its mirror image: where the reflected ray meets the rectangle's plane, with edges as soft as the surface is rough */
+float mmArS(vec3 P,vec3 R,float rough){ vec3 c=uAr0.xyz-P, n=normalize(cross(uAr1.xyz,uAr2.xyz)); float d=dot(R,n), t=dot(c,n)/(abs(d)<1e-4?1e-4:d); if(t<=0.) return 0.; vec3 q=R*t-c; float a=max(rough*rough*1.25,.004)*t; vec2 h=vec2(length(uAr1.xyz),length(uAr2.xyz));
+  return mmArG(abs(dot(q,uAr1.xyz))/(h.x*h.x),h.x/a)*mmArG(abs(dot(q,uAr2.xyz))/(h.y*h.y),h.y/a); }
+/* a ball in the way of it, for the floor */
+float mmArO(vec3 P,vec3 c,float r){ vec3 d=uAr0.xyz-P, o=c-P; float L=length(d); d/=L; float t=clamp(dot(o,d),0.,L), m=length(o-d*t), s=max(length(uAr1.xyz),length(uAr2.xyz))/L*t+.03; return smoothstep(r*.86-s,r*.86+s,m); }
+`,
+shape: `
+  if(uAr0.a>.5&&!(LK_SHADE&&LK_KF>3.5)){ vec3 l3=uAr3.rgb; vec3 c3=dif*l3*(mmArD(vP,Nb)*mix(1.,.6,uSss.a*.5)*ao+(uSss.a>0.?uSss.rgb*mmArD(vP,-Nb)*uSss.a*exp(-thick*2.):vec3(0.)))*(1.-trans); c3+=l3*mmArS(vP,Rr,rough)*Fe*so; if(uCoat.x>0.) c3=c3*(1.-.05*uCoat.x)+l3*mmArS(vP,reflect(-V,N),uCoat.y)*(.04+.96*pow(1.-nv,5.))*uCoat.x; col+=c3*bare; }`,
+floor: `
+  if(uAr0.a>.5){ float k3=mmArO(vP,uObj.xyz,uObj.w*.8); col+=G.c*uAr3.rgb*mmArD(vP,N)*k3+uAr3.rgb*mmArS(vP,R,max(rr,.12))*fr*mix(.3,1.,G.g)*k3; }`,
+strandVs: `
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUv; layout(location=3) in vec4 aT;
+uniform mat4 uVP,uM; uniform vec3 uEye; uniform vec4 uSt,uSt2; out vec3 vP,vN,vB; out vec2 vUv; out vec4 vR; out float vH; out float vS;
+vec3 sAt(float t,vec3 T,vec3 B,vec3 n){ float l=uSt.x*(.55+.6*aT.y), g=uSt.z; vec3 dn=vec3(0.,-1.,0.); dn-=n*min(dot(dn,n),0.)*1.04; float a=aT.z*6.2831853; dn+=(T*cos(a)+B*sin(a))*.3;
+  float c=uSt.y*.055, w=a*3.+t*(4.+uSt.y*13.); vec3 p=aP+n*l*t*(1.-.5*g*t)+dn*l*g*t*t*.72+(T*cos(a*5.)+B*sin(a*5.))*l*.13*t+(T*cos(w)+B*sin(w))*c*min(t*2.,1.);
+  p+=vec3(1.,0.,.3)*uSt2.y*l*t*t*(.6+.4*sin(uSt2.x*2.3+aP.x*3.+aP.y*2.+aT.x*1.5)+.15*sin(uSt2.x*7.+aT.w*9.)); p.y=max(p.y,.006); return p; }
+void main(){ int i=gl_VertexID/2; float s=float(gl_VertexID%2)*2.-1., t=float(i)/7.; vec3 n=normalize(aN), T=normalize(abs(n.y)<.9?cross(vec3(0.,1.,0.),n):cross(vec3(1.,0.,0.),n)), B=cross(n,T);
+  vec3 p=sAt(t,T,B,n), q=sAt(t+.03,T,B,n)-sAt(max(t-.03,0.),T,B,n); mat3 m=mat3(uM); vec4 w=uM*vec4(p,1.); vB=normalize(m*q+1e-7); vec3 V=normalize(uEye-w.xyz), sd=normalize(cross(vB,V)+1e-6);
+  w.xyz+=sd*s*uSt.w*(1.-.88*t*t)*(.7+.6*aT.w); vP=w.xyz; vN=normalize(m*n); vUv=aUv; vR=aT; vH=t; vS=s; gl_Position=uVP*w; }`,
+strandFs: `
+in vec3 vP,vN,vB; in vec2 vUv; in vec4 vR; in float vH,vS; out vec4 o; uniform vec3 uEye,uBase,uBase2,uTint; uniform vec4 uMap,uSurf,uSt2; uniform sampler2D uTAlb;
+`,
+strandMain: `
+void main(){ vec3 V=normalize(uEye-vP), L=uKeyD, B=normalize(vB); vec3 c=uSt2.w>.5?textureLod(uTAlb,vUv*uMap.xy,2.).rgb*uTint:mix(uBase,uBase2,vR.x*.6); c*=(.62+.7*vR.w)*mix(.8,1.15,vH);
+  vec3 N=normalize(mix(vN,normalize(cross(B,cross(V,B))),.45)); float ao=mix(.22,1.,smoothstep(0.,.85,vH)), sh=mix(mmShadow(vP,vN*.0),1.,.12), ro=clamp(uSurf.y,.18,.8);
+  float tl=dot(B,L); vec3 dd=c*(uKeyC*sh*mix(.35,1.,vH)*(.3+.7*sqrt(max(1.-tl*tl,0.)))*clamp((dot(vN,L)+.5)/1.5,0.,1.)*.42+mmIrr(N)*ao*1.05);
+  o=vec4(mix(dd,mmHair(c,B,N,V,L,uKeyC*sh*mix(.35,1.,vH),uKeyC*mix(sh,1.,.3),vR.x,vR.w,ao*ao,ro,vP),.24)+(uAr0.a>.5?c*uAr3.rgb*mmArD(vP,N)*ao:vec3(0.)),1.); }`
+};
 const MM_LOOK_GLSL = {
 flags: ['LK_WEAR', 'LK_SMUDGE', 'LK_VARY', 'LK_HJOIN', 'LK_ROUGH', 'LK_SKIN', 'LK_FILM', 'LK_GLINT', 'LK_HOLE', 'LK_FLOW', 'LK_JIT', 'LK_STEP'],
 decl: `uniform vec4 uLkA,uLkB,uLkC,uLkD;
@@ -4300,6 +4336,7 @@ void main(){ vec3 V=normalize(uEye-vP); vec2 c=vP.xz-uObj.xz; GND G; vec3 N=vec3
   col+=en*fr*ks;
   if(uKeySpec>0.&&G.g>0.){ vec3 H=normalize(uKeyD+V); float a=max(G.r*G.r,.02), nh=max(dot(N,H),0.), d=nh*nh*(a*a-1.)+1.; col+=uKeyC*nl*sh*G.g*.04*min(a*a/(3.14159*d*d),60.)*.25/max(nv,.1); }
   if(LF_GLINT&&G.s>0.) col+=uKeyC*sh*G.s*3.*mmGlint(vP,vec3(0.,1.,0.),normalize(uKeyD+V));
+${MM_PHYS_GLSL.floor}
   float k=smoothstep(uFloorP.x,uFloorP.x*.3,length(c)); o=vec4(mix(mmBg(-V),col,k),1.); }`,
 shellVs: `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUv; layout(location=3) in vec4 aT;
@@ -4643,7 +4680,7 @@ vec3 mmRot(vec3 d){ return vec3(d.x*uEnvR.x-d.z*uEnvR.y,d.y,d.x*uEnvR.y+d.z*uEnv
 vec3 mmEnv(vec3 d,float rough){ return textureLod(uEnv,mmRot(d),rough*uEnvLod).rgb*uEnvI; }
 vec3 mmIrr(vec3 n){ return texture(uIrr,mmRot(n)).rgb*uEnvI; }
 /* the key light's shadow: uShP = on, one texel, softness in texels, bias along the normal */
-${MM_PLUS_GLSL.gobo}float mmShadow0(vec3 P,vec3 N){ if(uShP.x<.5) return 1.;
+${MM_PLUS_GLSL.gobo}${MM_PHYS_GLSL.light}float mmShadow0(vec3 P,vec3 N){ if(uShP.x<.5) return 1.;
   vec4 s=uShM*vec4(P+N*uShP.w,1.); vec3 q=s.xyz/s.w*.5+.5; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||q.z>1.) return 1.;
   const vec2 pk[12]=vec2[12](vec2(-.326,-.406),vec2(-.840,-.074),vec2(-.696,.457),vec2(-.203,.621),vec2(.962,-.195),vec2(.473,-.480),
     vec2(.519,.767),vec2(.185,-.893),vec2(.507,.064),vec2(.896,.412),vec2(-.322,-.933),vec2(-.792,-.598));
@@ -4810,7 +4847,7 @@ ${MM_MORE_GLSL.lobe}
   if(LK_GLINT) col+=bare*uKeyC*sh*smoothstep(0.,.15,nl)*uLkB.w*mmGlint(vO,Ng,H)*mix(vec3(1.),base*1.5,metal*.7+.2);
   /* glow: uEmit.a 0 all over, 1 in the pattern's cracks, 2 where the second colour is not. Under baked maps a masked glow follows the map's
      own hot colours instead (lava), as strong as the material's glow. */
-  vec3 lum=uTexOn==1&&uEmit.a>.5?hot*(uSurf2.z<0.?uEmit.rgb:vec3(dot(uEmit.rgb,vec3(.5)))):uEmit.rgb*(uEmit.a<.5?1.:uEmit.a<1.5?pt.e:1.-pt.m); if(LK_FLOW) lum*=mmFlow(vO,uPatP.w); lum*=bare; col+=lum;${MM_PLUS_GLSL.glow}${MM_MORE_GLSL.over}${MM_EXTRA_GLSL.end}
+  vec3 lum=uTexOn==1&&uEmit.a>.5?hot*(uSurf2.z<0.?uEmit.rgb:vec3(dot(uEmit.rgb,vec3(.5)))):uEmit.rgb*(uEmit.a<.5?1.:uEmit.a<1.5?pt.e:1.-pt.m); if(LK_FLOW) lum*=mmFlow(vO,uPatP.w); lum*=bare; col+=lum;${MM_PLUS_GLSL.glow}${MM_PHYS_GLSL.shape}${MM_MORE_GLSL.over}${MM_EXTRA_GLSL.end}
   if(uOut==1){ col*=uExpo; col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.); col=pow(col,vec3(1./2.2)); }
   if(uFast2.z>.5) col=vec3(mmIt);                               /* for measuring: the picture is the number of relief steps taken */
   o=vec4(col,uOut==1?1.:1.+max(lum.r,max(lum.g,lum.b))); if(LK_HOLE&&hole>0.) o.a=1.-hole;${MM_MORE_GLSL.out} }`;

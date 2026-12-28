@@ -402,3 +402,14 @@ All of it is off unless a material or a setting asks for it. New files `mm_plus.
 - **Cost**, whole frame on a software renderer: plain 34 ms; cartoon, rooms, heat, decal 33 to 36; leaves in the light 49; cloud 59; burnt away 71; moving 75. Brick 46, repeats hidden 53, raised 92.
 - **Checked:** 11 of 12 old views identical to v225 pixel by pixel, lava at most 2 levels (moves by itself). 1,556 bakes without a seam. Raised on all eleven shapes, five new kinds on all eleven shapes, everything switched on at once: no GL error. Phone, tools, flow, blend and full-app tests pass, engine "errors recorded: 0". Not tested: a real phone.
 - **Engine**, separately: game controllers and the echo of the place, on a branch of their own (`pad-and-echo`).
+
+## v227: cloth, soft bodies, real strands, a rectangle light (27 Dec 2026)
+
+Third pass over Unreal's list, now the bigger pieces. All off unless asked for. New files `mm_phys.js`, `mm_phys_glsl_shared.js`; short hooks elsewhere.
+
+- **Physics**: cloth falling over a ball, a flag in the wind, and any shape as a soft body that drops and squashes. A tap pushes it; "Drop again" starts over. Fixed steps of 1/120 s on the processor (cloth 1.7 ms, soft body .4 ms a step here), at rest nothing is worked out or drawn.
+- **Hair strands**: up to 40,000 (12,000 in low memory mode) ribbons with length, curl and droop, in the material's colours, lit as hair, with shadows. Not on moving or physics shapes, in library pictures or in 3D-model export.
+- **Rectangle light**: panel, strip or tall strip; exact light on matt surfaces, its mirror image in shiny ones. It has no shadow on the shape itself, a soft round one on the floor.
+- Four presets.
+- **Checked:** 11 of 12 old views identical to v226 pixel by pixel; lava identical with its clock frozen. Soft body on all eleven shapes, tap, switching off, together with raised, blends and presets: no GL error. 1,556 bakes, phone, tools, flow, blend, v226 and full-app tests pass. Not tested: a real phone.
+- **Engine**, on a branch of its own (`cuts-and-saves`): cutscenes and save games.

@@ -146,7 +146,10 @@
       return T;
     },
     raiseStep(P, T) {
-      const own = this.raised, moves = P.move && P.move !== MOVES[0] && P.moveAmt > 0, first = this.mesh === own ? this.raisedOf : this.mesh, want = first && (P.raise > 0 || (moves && first.geo.tris < 5000)); /* a flat side needs corners to bend at */
+      const own = this.raised;
+      if (this.ph && this.mesh === this.ph.mesh)
+        return;
+      const moves = P.move && P.move !== MOVES[0] && P.moveAmt > 0, first = this.mesh === own ? this.raisedOf : this.mesh, want = first && !(P.phys && P.phys !== 'None') && (P.raise > 0 || (moves && first.geo.tris < 5000)); /* a flat side needs corners to bend at */
       this.up = !!want && P.raise > 0;
       if (!want) {
         if (own) {
@@ -188,9 +191,9 @@
       this.sigP = 1;
     },
     /* a finer copy of a shape: every triangle in four, until there are enough */
-    finer(g) {
+    finer(g, limit) {
       let { pos, nrm, uv, tan, idx, verts } = g;
-      const most = this.lowMem && this.lowMem() ? 40000 : 140000;
+      const most = limit || (this.lowMem && this.lowMem() ? 40000 : 140000);
       while (idx.length / 3 * 4 <= most) {
         const E = new Map(), P2 = Array.from(pos), N2 = Array.from(nrm), U2 = Array.from(uv), T2 = Array.from(tan), I2 = new Uint32Array(idx.length * 4);
         const mid = (a, b) => {

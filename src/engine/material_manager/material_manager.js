@@ -540,7 +540,7 @@ const MaterialManagerFX = {
     const g = this.mesh.geo, c = [0, g.centre[1], 0], f = this.free = this.freeRect(), fov = P.fov * Math.PI / 180, asp = w / h, tn = Math.tan(fov / 2);
     if (this.autoFit) {
       /* far enough that the whole shape shows inside the free part of the screen */
-      const need = clamp(1.3 * g.radius * Math.max(1 / (tn * (f.y1 - f.y0)), 1 / (tn * asp * (f.x1 - f.x0))), 2.2, 14);
+      const need = clamp(1.3 * (g.radius + (this.fitPad || 0)) * Math.max(1 / (tn * (f.y1 - f.y0)), 1 / (tn * asp * (f.x1 - f.x0))), 2.2, 14);
       if (Math.abs(need - P.camDist) > .02) {
         P.camDist = Math.round(need * 20) / 20;
         if (typeof cur !== 'undefined' && cur === this)
@@ -559,7 +559,7 @@ const MaterialManagerFX = {
       VP[k * 4] += sx * VP[k * 4 + 3];
       VP[k * 4 + 1] += sy * VP[k * 4 + 3];
     }
-    return { eye, VP, IVP: this.inv4(VP), c, r: g.radius };
+    return { eye, VP, IVP: this.inv4(VP), c, r: g.radius + (this.fitPad || 0) };
   },
   model(a) {
     const c = Math.cos(a), s = Math.sin(a);

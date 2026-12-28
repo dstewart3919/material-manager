@@ -408,7 +408,7 @@
       const P = state[this.id].fx, E = this.env;
       if (E.none)
         return;
-      const f = [P.lkFloor !== false, P.lkShadow !== false, P.lkAo !== false, !!this.lkC, !!this.lkM, P.lkGlint > 0, !!this.gcOn, P.spUnder !== false], any = f.slice(0, 5).some(Boolean);
+      const f = [P.lkFloor !== false, P.lkShadow !== false, P.lkAo !== false && !this.noAo, !!this.lkC, !!this.lkM, P.lkGlint > 0, !!this.gcOn, P.spUnder !== false], any = f.slice(0, 5).some(Boolean);
       const names = ['LF_GROUND', 'LF_SOFT', 'LF_AO', 'LF_CAUS', 'LF_MIR', 'LF_GLINT', 'LF_GC', 'LF_NEAR'], G = PE_MAT_GLSL;
       const X = any && this.lkProg('floor' + E.kind + f.map(v => v ? 1 : 0).join(''), () => G.look.floorFs.replace('const int uKind=0;', `const int uKind=${E.kind};\n` + names.map((n, i) => `#define ${n} ${f[i]}\n`).join('')), G.floorVs);
       if (!X)

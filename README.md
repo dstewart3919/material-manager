@@ -13,6 +13,9 @@ Live: https://dstewart3919.github.io/material-manager/
 - **Hair, eyes, thin leaves, cartoon, clouds, rooms behind windows**: kinds of surface with light sums of their own.
 - **Moves and raised**: the surface can really move (wind, ripples, jelly, waves and more) or be pushed out by its texture, so the outline changes.
 - **Glow, burning, decals**: heat in degrees, rim glow, burning away; stripes, hazard belt, star, arrow, bullet holes, paint splash.
+- **Physics**: cloth falling over a ball, a flag in the wind, and any shape as a soft body that drops and squashes. Tap to push it.
+- **Hair strands**: up to 40,000 real strands with length, curl and droop.
+- **Rectangle light**: a panel or strip light, with its reflection in shiny materials.
 - **Light comes through** a window, blinds, leaves, a fence or water.
 - **Baked textures with relief** for 260 of the materials, from the Parallax Texture Generator, tiled without seams.
 - **Library browser** with a picture of every material.

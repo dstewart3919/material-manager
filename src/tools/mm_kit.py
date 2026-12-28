@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda f: open(os.path.join(ROOT, f), encoding='utf-8').read()
 ne65 = rd('new_effects65.js')
 i = ne65.index('const PTG_MAKE=function(self,postMessage){'); j = ne65.index('\n', ne65.index('const PTG=PTG_MAKE(', i))
-parts = [ne65[i:j] + '\n'] + [rd(f) + '\n' for f in ['engine/assets/pe_ptg_rig_shared.js', 'engine/assets/pe_matlib_shared.js', 'engine/material_manager/mm_extra_glsl_shared.js', 'engine/material_manager/mm_more_glsl_shared.js', 'engine/material_manager/mm_plus_glsl_shared.js', 'engine/material_manager/mm_look_glsl_shared.js', 'engine/material_manager/pe_mat_glsl_shared.js', 'engine/assets/pe_matinfo_shared.js', 'engine/assets/pe_matbake_shared.js', 'engine/assets/pe_matkit_shared.js']]
+parts = [ne65[i:j] + '\n'] + [rd(f) + '\n' for f in ['engine/assets/pe_ptg_rig_shared.js', 'engine/assets/pe_matlib_shared.js', 'engine/material_manager/mm_extra_glsl_shared.js', 'engine/material_manager/mm_more_glsl_shared.js', 'engine/material_manager/mm_plus_glsl_shared.js', 'engine/material_manager/mm_phys_glsl_shared.js', 'engine/material_manager/mm_look_glsl_shared.js', 'engine/material_manager/pe_mat_glsl_shared.js', 'engine/assets/pe_matinfo_shared.js', 'engine/assets/pe_matbake_shared.js', 'engine/assets/pe_matkit_shared.js']]
 p = os.path.join(ROOT, 'split', 'matkit.js')
 os.makedirs(os.path.dirname(p), exist_ok=True)
 body = 'const MatKit=(()=>{\n' + ''.join(parts) + 'return PE_MATKIT;\n})();\nif(typeof globalThis!=="undefined") globalThis.MatKit=MatKit;\n'

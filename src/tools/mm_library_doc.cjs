@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.dirname(__dirname), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(rd('engine/assets/pe_matlib_shared.js') + '\n' + rd('engine/material_manager/mm_extra_glsl_shared.js') + '\n' + rd('engine/material_manager/mm_more_glsl_shared.js') + '\n' + rd('engine/material_manager/mm_plus_glsl_shared.js') + '\n' + rd('engine/material_manager/mm_look_glsl_shared.js') + '\n' + rd('engine/material_manager/pe_mat_glsl_shared.js') + '\nthis.L=PE_MATLIB; this.PAT=PE_MAT_PATTERNS;', ctx);
+vm.runInContext(rd('engine/assets/pe_matlib_shared.js') + '\n' + rd('engine/material_manager/mm_extra_glsl_shared.js') + '\n' + rd('engine/material_manager/mm_more_glsl_shared.js') + '\n' + rd('engine/material_manager/mm_plus_glsl_shared.js') + '\n' + rd('engine/material_manager/mm_phys_glsl_shared.js') + '\n' + rd('engine/material_manager/mm_look_glsl_shared.js') + '\n' + rd('engine/material_manager/pe_mat_glsl_shared.js') + '\nthis.L=PE_MATLIB; this.PAT=PE_MAT_PATTERNS;', ctx);
 const L = ctx.L, PAT = ctx.PAT, bad = [];
 if (L.list.length !== 946)
   bad.push('the library has ' + L.list.length + ' materials, not 946');

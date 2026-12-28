@@ -1,6 +1,6 @@
 /* =====================================================================
    Predator Engine · material manager · the finish, shader text (material_manager/mm_look_glsl_shared.js): MM_LOOK_GLSL. v220.
-   @after engine/material_manager/mm_plus_glsl_shared.js
+   @after engine/material_manager/mm_phys_glsl_shared.js
    Only text; mm_look.js decides what is on for which material and pe_mat_glsl_shared.js calls it.
    MM_LOOK_GLSL.mat     functions the material shader calls. Each has a switch, LK_NAME, read from uLkA..uLkD; a fitted shader has true or false there
    instead, so a material pays only for what it uses. All zero: the shader works as it did in v216.
@@ -135,6 +135,7 @@ void main(){ vec3 V=normalize(uEye-vP); vec2 c=vP.xz-uObj.xz; GND G; vec3 N=vec3
   col+=en*fr*ks;
   if(uKeySpec>0.&&G.g>0.){ vec3 H=normalize(uKeyD+V); float a=max(G.r*G.r,.02), nh=max(dot(N,H),0.), d=nh*nh*(a*a-1.)+1.; col+=uKeyC*nl*sh*G.g*.04*min(a*a/(3.14159*d*d),60.)*.25/max(nv,.1); }
   if(LF_GLINT&&G.s>0.) col+=uKeyC*sh*G.s*3.*mmGlint(vP,vec3(0.,1.,0.),normalize(uKeyD+V));
+${MM_PHYS_GLSL.floor}
   float k=smoothstep(uFloorP.x,uFloorP.x*.3,length(c)); o=vec4(mix(mmBg(-V),col,k),1.); }`,
   /* ---------------------------------------------------------------- fuzz: thin shells round the shape, hairs only near the outline */
   shellVs: `

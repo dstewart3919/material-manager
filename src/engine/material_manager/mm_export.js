@@ -404,6 +404,8 @@
         no.push('The second material: the model has the first one only.');
       if (m.shade && !['Normal', 'Unlit'].includes(m.shade))
         no.push('Hair, eye, leaf, cartoon, cloud and room shading: the model has the plain colour.');
+      if (m.strands > 0)
+        no.push('Hair strands.');
       if ((m.move && m.move !== 'Still') || m.raise > 0)
         no.push('Moving and raised surface: the model has the plain shape.');
       if (m.heat > 0 || m.rim > 0 || m.dissolve > 0 || m.retro > 0 || (m.decal && m.decal !== 'None'))
